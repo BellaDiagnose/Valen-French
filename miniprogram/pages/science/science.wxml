@@ -27,18 +27,9 @@
       </view>
     </scroll-view>
 
+    <!-- 卡头只放「哪一组 + 到期/新卡 + 当前卡阶段」；今日进度由顶栏圆环统一显示，不在这里重复 -->
     <view class="deck-head">
-      <view class="deck-top">
-        <view class="deck-title">{{subject === 'bio' ? '生物' : '化学'}} · {{pointUnitTitle || '今日背诵'}}</view>
-        <view wx:if="{{pointTodayTotal}}" class="deck-frac">
-          <text class="deck-frac-k">今日</text>
-          <text class="deck-done-num">{{pointTodayDone}}</text>
-          <text class="deck-total-num">/{{pointTodayTotal}}</text>
-        </view>
-      </view>
-      <view wx:if="{{pointTodayTotal}}" class="deck-bar">
-        <view class="deck-bar-fill" style="width: {{pointDeckPercent}}%"></view>
-      </view>
+      <view class="deck-title">{{subject === 'bio' ? '生物' : '化学'}} · {{pointUnitTitle || '今日背诵'}}</view>
       <view wx:if="{{point}}" class="deck-meta">
         <view wx:if="{{pointQueueLabel}}" class="queue-tag {{pointQueueTone === 'study' ? 'is-study' : ''}}" data-kind="point" bindtap="exitQueue">{{pointQueueLabel}} ✕</view>
         <view wx:else class="deck-breakdown">

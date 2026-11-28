@@ -171,54 +171,25 @@ struct ScienceView: View {
         return unit.isEmpty ? "\(store.subject.label) · 今日背诵" : "\(store.subject.label) · \(unit)"
     }
 
-    /// 今日卡组头：标题 + 今日进度、全宽进度条、到期/新卡 + 阶段，三级信息一列到底
+    /// 今日卡组头：哪一组 + 到期/新卡 + 当前卡阶段，两行。
+    /// 今日进度统一由顶栏圆环显示（数值 = 已背张数，环 = 百分比），这里不再重复进度条。
     /// （小程序 pages/science 的 .deck-head 同构）
     private var deckHead: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(deckTitle)
-                    .font(.system(size: 14, weight: .bold))
-                    .foregroundColor(Color(hex: 0x14352A))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                    .layoutPriority(1)
-
-                Spacer(minLength: 4)
-
-                if store.deckTotal > 0 { deckFraction }
-            }
-
-            if store.deckTotal > 0 {
-                ProgressTrack(fraction: store.deckProgress,
-                              tint: Color(hex: 0xD5E8DD),
-                              height: 6)
-                    .padding(.top, 7)
-            }
+        VStack(alignment: .leading, spacing: 7) {
+            Text(deckTitle)
+                .font(.system(size: 14, weight: .bold))
+                .foregroundColor(Color(hex: 0x14352A))
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .frame(maxWidth: .infinity, alignment: .leading)
 
             HStack(spacing: 10) {
                 deckQueueTag
                 Spacer(minLength: 0)
                 deckStagePill
             }
-            .padding(.top, 7)
         }
         .padding(.bottom, 4)
-    }
-
-    /// 右上角今日进度：今日 N / 总数
-    private var deckFraction: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 2) {
-            Text("今日")
-                .font(.system(size: 11, weight: .medium))
-                .foregroundColor(Color(hex: 0x7D9187))
-                .padding(.trailing, 3)
-            Text("\(store.reviewedToday)")
-                .font(.system(size: 17, weight: .heavy, design: .rounded))
-                .foregroundColor(Theme.primary)
-            Text("/\(store.deckTotal)")
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundColor(Color(hex: 0x8EA196))
-        }
     }
 
     /// 左下：队列中显示可点的「浏览 · N 条 ✕」，否则显示到期/新卡
@@ -1120,25 +1091,3 @@ struct ScienceView: View {
     }
 }
 
-// MARK: - 进度条
-
-private struct ProgressTrack: View {
-    let fraction: Double
-    var tint: Color = Theme.track
-    var height: CGFloat = 4
-
-    var body: some View {
-        GeometryReader { geo in
-            ZStack(alignment: .leading) {
-                Capsule().fill(tint)
-                Capsule()
-                    .fill(LinearGradient(colors: [Theme.primarySoft, Theme.primary],
-                                         startPoint: .leading,
-                                         endPoint: .trailing))
-                    .frame(width: fraction <= 0 ? 0 : max(6, geo.size.width * min(fraction, 1)))
-                    .animation(.easeOut(duration: 0.45), value: fraction)
-            }
-        }
-        .frame(height: height)
-    }
-}
