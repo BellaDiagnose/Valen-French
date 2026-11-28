@@ -93,8 +93,6 @@ Page(Object.assign({}, NAV.methods, {
     pointStageLabel: '',
     pointNextDue: '',
     // 今日卡组：pointTodayDone = 今天已评过分的张数（顶栏圆环的数值与环进度都取它）
-    pointDeckDue: 0,
-    pointDeckNew: 0,
     pointTodayDone: 0,
 
     // —— 公式卡 ——
@@ -316,8 +314,6 @@ Page(Object.assign({}, NAV.methods, {
     const total = deck.ids.length + done;
     const percent = total ? Math.min(100, Math.round((done / total) * 100)) : 0;
     this.setData({
-      pointDeckDue: deck.due.length,
-      pointDeckNew: deck.newIds.length,
       pointTodayDone: done,
       studiedToday: done,
       ringPercent: percent

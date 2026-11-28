@@ -129,45 +129,24 @@
 }
 
 /* ============ 今日背诵卡头 ============ */
-/* 两段：标题 → 到期/新卡 + 阶段。
-   今日完成度只在顶栏圆环显示（nav-bar 的 ring），这里不放进度条，也不重复计数 */
+/* 单行：左边哪一组，右边当前卡阶段（队列中换成可点的队列标签）。
+   到期/新卡、今日进度都已经在顶栏圆环，这里一个字都不重复 */
 .deck-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14rpx;
   margin-bottom: 18rpx;
 }
 .deck-title {
+  flex: 1;
+  min-width: 0;
   font-size: 28rpx;
   font-weight: 700;
   color: #14352a;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-.deck-meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 14rpx;
-  min-height: 40rpx;
-}
-.deck-breakdown {
-  display: flex;
-  align-items: baseline;
-  font-size: 22rpx;
-  color: #6b8075;
-}
-.deck-k {
-  font-size: 22rpx;
-  color: #7d9187;
-  margin-right: 6rpx;
-}
-.deck-v {
-  font-size: 26rpx;
-  font-weight: 700;
-  color: #14352a;
-}
-.deck-dot {
-  margin: 0 14rpx;
-  color: #c3d4c9;
 }
 
 /* 今日卡组清空 */

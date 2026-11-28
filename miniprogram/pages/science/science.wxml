@@ -27,18 +27,11 @@
       </view>
     </scroll-view>
 
+    <!-- 卡头只留「哪一组 + 当前卡阶段」；到期/新卡与今日进度都在顶栏圆环里，不再重复 -->
     <view class="deck-head">
-      <!-- 今日进度只在顶栏圆环显示；这里只交代「哪一组」和剩余卡片的构成 -->
       <view class="deck-title">{{subject === 'bio' ? '生物' : '化学'}} · {{pointUnitTitle || '今日背诵'}}</view>
-      <view wx:if="{{point}}" class="deck-meta">
-        <view wx:if="{{pointQueueLabel}}" class="queue-tag {{pointQueueTone === 'study' ? 'is-study' : ''}}" data-kind="point" bindtap="exitQueue">{{pointQueueLabel}} ✕</view>
-        <view wx:else class="deck-breakdown">
-          <text class="deck-k">到期</text><text class="deck-v">{{pointDeckDue}}</text>
-          <text class="deck-dot">·</text>
-          <text class="deck-k">新卡</text><text class="deck-v">{{pointDeckNew}}</text>
-        </view>
-        <view class="stage-pill">{{pointStageLabel}}</view>
-      </view>
+      <view wx:if="{{pointQueueLabel}}" class="queue-tag {{pointQueueTone === 'study' ? 'is-study' : ''}}" data-kind="point" bindtap="exitQueue">{{pointQueueLabel}} ✕</view>
+      <view wx:elif="{{point}}" class="stage-pill">{{pointStageLabel}}</view>
     </view>
 
     <view wx:if="{{point}}" class="flashcard {{pointFlipped ? 'is-flipped' : ''}}" bindtap="flipPoint">

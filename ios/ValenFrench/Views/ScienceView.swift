@@ -171,28 +171,26 @@ struct ScienceView: View {
         return unit.isEmpty ? "\(store.subject.label) · 今日背诵" : "\(store.subject.label) · \(unit)"
     }
 
-    /// 今日卡组头：哪一组、剩余卡片的构成（到期/新卡）、当前卡阶段，两行。
-    /// 今日完成度只由顶栏圆环表达，这里不再画进度条（小程序 .deck-head 同构）
+    /// 今日卡组头：单行——左边哪一组，右边当前卡阶段（队列里换成可点的队列标签）。
+    /// 到期/新卡、今日进度都已在顶栏圆环，这里不重复（小程序 .deck-head 同构）
     private var deckHead: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        HStack(alignment: .center, spacing: 10) {
             Text(deckTitle)
                 .font(.system(size: 14, weight: .bold))
                 .foregroundColor(Color(hex: 0x14352A))
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .layoutPriority(1)
 
-            HStack(spacing: 10) {
-                deckQueueTag
-                Spacer(minLength: 0)
-                deckStagePill
-            }
-            .padding(.top, 7)
+            Spacer(minLength: 8)
+
+            deckQueueTag
+            deckStagePill
         }
         .padding(.bottom, 4)
     }
 
-    /// 左下：队列中显示可点的「浏览 · N 条 ✕」，否则显示到期/新卡
+    /// 右侧：队列中显示可点的「浏览 · N 条 ✕」
     @ViewBuilder
     private var deckQueueTag: some View {
         if store.queueKind == .point {
@@ -206,32 +204,13 @@ struct ScienceView: View {
                     .background(Capsule().fill(tone))
             }
             .buttonStyle(.plain)
-        } else {
-            HStack(alignment: .firstTextBaseline, spacing: 5) {
-                Text("到期")
-                    .font(.system(size: 11))
-                    .foregroundColor(Color(hex: 0x7D9187))
-                Text("\(store.deckDue.count)")
-                    .font(.system(size: 13, weight: .bold, design: .rounded))
-                    .foregroundColor(Color(hex: 0x14352A))
-                Text("·")
-                    .font(.system(size: 11))
-                    .foregroundColor(Color(hex: 0xC3D4C9))
-                    .padding(.horizontal, 4)
-                Text("新卡")
-                    .font(.system(size: 11))
-                    .foregroundColor(Color(hex: 0x7D9187))
-                Text("\(store.deckFresh.count)")
-                    .font(.system(size: 13, weight: .bold, design: .rounded))
-                    .foregroundColor(Color(hex: 0x14352A))
-            }
         }
     }
 
-    /// 右下：当前卡的记忆阶段
+    /// 右侧：当前卡的记忆阶段（队列标签在场时让位）
     @ViewBuilder
     private var deckStagePill: some View {
-        if let point = store.currentPoint {
+        if store.queueKind != .point, let point = store.currentPoint {
             Text(store.stageLabel(point.id))
                 .font(.system(size: 11, weight: .bold))
                 .foregroundColor(Color(hex: 0x0D7A50))

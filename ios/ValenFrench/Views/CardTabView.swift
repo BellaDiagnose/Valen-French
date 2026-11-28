@@ -170,52 +170,53 @@ struct FlipCardView: View {
     // MARK: 背面
 
     private var back: some View {
-        ScrollView(showsIndicators: false) {
-            VStack(alignment: .leading, spacing: 14) {
-                Text(word.cn)
-                    .font(.system(size: 26, weight: .bold))
-                    .foregroundColor(Theme.ink)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+        // 背面整张卡都能点：内容撑满卡片高度后挂 tap，滚动区空白处也算命中
+        GeometryReader { geo in
+            ScrollView(showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 14) {
+                    Text(word.cn)
+                        .font(.system(size: 26, weight: .bold))
+                        .foregroundColor(Theme.ink)
+                        .frame(maxWidth: .infinity, alignment: .leading)
 
-                if !word.example.isEmpty {
-                    VStack(alignment: .leading, spacing: 7) {
-                        HStack(alignment: .top, spacing: 8) {
-                            Text(word.example)
-                                .font(.system(size: 15, weight: .medium, design: .serif))
-                                .foregroundColor(Theme.ink)
+                    if !word.example.isEmpty {
+                        VStack(alignment: .leading, spacing: 7) {
+                            HStack(alignment: .top, spacing: 8) {
+                                Text(word.example)
+                                    .font(.system(size: 15, weight: .medium, design: .serif))
+                                    .foregroundColor(Theme.ink)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                Spacer(minLength: 0)
+                                SpeakButton(text: word.example, size: 12)
+                            }
+                            Text(word.exampleCn)
+                                .font(.system(size: 13, weight: .regular))
+                                .foregroundColor(Theme.sub)
                                 .fixedSize(horizontal: false, vertical: true)
-                            Spacer(minLength: 0)
-                            SpeakButton(text: word.example, size: 12)
                         }
-                        Text(word.exampleCn)
-                            .font(.system(size: 13, weight: .regular))
-                            .foregroundColor(Theme.sub)
-                            .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(12)
+                        .background(
+                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .fill(Theme.accentSoft)
+                        )
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(12)
-                    .background(
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .fill(Theme.accentSoft)
-                    )
-                }
 
-                if let forms = store.cardConjugation, !forms.isEmpty {
-                    conjugationTable(forms)
-                }
+                    if let forms = store.cardConjugation, !forms.isEmpty {
+                        conjugationTable(forms)
+                    }
 
-                Button {
-                    store.flipCard()
-                } label: {
-                    Text("点击卡片返回正面")
-                        .font(.system(size: 12, weight: .semibold))
+                    Text("点击卡片任意位置返回正面")
+                        .font(.system(size: 12, weight: .medium))
                         .foregroundColor(Theme.sub)
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 10)
+                        .padding(.top, 4)
                 }
-                .buttonStyle(.plain)
+                .padding(20)
+                .frame(minHeight: geo.size.height, alignment: .top)
+                .contentShape(Rectangle())
+                .onTapGesture { store.flipCard() }
             }
-            .padding(20)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(
