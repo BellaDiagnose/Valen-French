@@ -28,11 +28,8 @@
     </scroll-view>
 
     <view class="deck-head">
-      <view class="deck-top">
-        <view class="deck-title">{{subject === 'bio' ? '生物' : '化学'}} · {{pointUnitTitle || '今日背诵'}}</view>
-        <!-- 今日进度只在顶栏圆环显示，这里只说还剩几张，不再重复一条进度条 -->
-        <view wx:if="{{point}}" class="deck-left">剩余<text class="deck-left-n">{{pointIds.length}}</text>张</view>
-      </view>
+      <!-- 今日进度只在顶栏圆环显示；这里只交代「哪一组」和剩余卡片的构成 -->
+      <view class="deck-title">{{subject === 'bio' ? '生物' : '化学'}} · {{pointUnitTitle || '今日背诵'}}</view>
       <view wx:if="{{point}}" class="deck-meta">
         <view wx:if="{{pointQueueLabel}}" class="queue-tag {{pointQueueTone === 'study' ? 'is-study' : ''}}" data-kind="point" bindtap="exitQueue">{{pointQueueLabel}} ✕</view>
         <view wx:else class="deck-breakdown">

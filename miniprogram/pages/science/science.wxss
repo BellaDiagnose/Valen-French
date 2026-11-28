@@ -134,32 +134,13 @@
 .deck-head {
   margin-bottom: 18rpx;
 }
-.deck-top {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16rpx;
-}
 .deck-title {
-  flex: 1;
-  min-width: 0;
   font-size: 28rpx;
   font-weight: 700;
   color: #14352a;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-.deck-left {
-  flex-shrink: 0;
-  font-size: 22rpx;
-  color: #7d9187;
-}
-.deck-left-n {
-  font-size: 30rpx;
-  font-weight: 800;
-  color: #0f8a5a;
-  margin: 0 4rpx;
 }
 .deck-meta {
   display: flex;
