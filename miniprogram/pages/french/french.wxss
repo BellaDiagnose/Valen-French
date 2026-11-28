@@ -57,8 +57,9 @@
   display: flex;
   white-space: nowrap;
   width: 100%;
+  /* 横向 scroll-view 给死高度，避免重排时高度抖动带动卡片尺寸 */
+  height: 94rpx;
   margin-bottom: 20rpx;
-  padding-bottom: 6rpx;
 }
 .lesson-chip {
   display: inline-flex;

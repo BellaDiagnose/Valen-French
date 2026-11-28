@@ -89,8 +89,10 @@
   display: flex;
   white-space: nowrap;
   width: 100%;
+  /* 横向 scroll-view 必须给死高度，否则重排时会被压成一条 / 撑成两行，
+     卡片高度跟着跳 */
+  height: 94rpx;
   margin-bottom: 20rpx;
-  padding-bottom: 6rpx;
 }
 .unit-chip {
   display: inline-flex;
