@@ -2,7 +2,7 @@
 <import src="../common/recall.wxml" />
 <!-- 顶栏：home 圆钮 + 标题/科目名 + 进度环下拉（navigationStyle: custom） -->
 <include src="../common/nav-bar.wxml" />
-<view class="page" style="padding-top: {{navTotal}}px; min-height: calc(100vh - {{navTotal}}px);">
+<view class="page {{activeTab === 'card' ? 'page-fixed' : ''}}" style="padding-top: {{navTotal}}px; min-height: calc(100vh - {{navTotal}}px);">
 
   <!-- Tab 切换（5个） -->
   <view class="tabs">
@@ -14,7 +14,7 @@
   </view>
 
   <!-- ========== 模块一：单词卡 ========== -->
-  <view wx:if="{{activeTab === 'card' && card}}" class="panel">
+  <view wx:if="{{activeTab === 'card' && card}}" class="panel panel-fill">
     <!-- 简明法语：按课次背诵 -->
     <scroll-view wx:if="{{source === 'simple'}}" class="lesson-picker" scroll-x enable-flex>
       <view
@@ -26,7 +26,7 @@
         <view class="lesson-chip-count">{{item.count}} 词</view>
       </view>
     </scroll-view>
-    <view class="flashcard {{flipped ? 'is-flipped' : ''}}" style="height: {{cardHeight}}px" bindtap="flipCard">
+    <view class="flashcard {{flipped ? 'is-flipped' : ''}}" bindtap="flipCard">
       <view class="face face-front">
         <view class="card-lesson">{{source === 'simple' ? '第 ' + card.unit + ' 课' : '第 ' + card.unit + ' 单元'}} · {{card.cat || card.pos || '词'}}</view>
         <view class="word-fr">{{card.fr}}</view>

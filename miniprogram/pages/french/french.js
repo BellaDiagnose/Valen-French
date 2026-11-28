@@ -64,7 +64,6 @@ Page(Object.assign({}, NAV.methods, {
     ],
     source: 'enavant',
     sourceName: 'En Avant',
-    cardHeight: 420,
 
     // —— 顶栏（home 圆钮 + 标题/科目 + 进度环下拉）——
     navStatusBar: 20, navTotal: 64,
@@ -142,15 +141,6 @@ Page(Object.assign({}, NAV.methods, {
   },
 
   onLoad(options) {
-    // 卡片高度 = 窗口高度 - 顶栏 - 非卡片区占用（tab + 课次条 + 底部按钮/提示 + 页面边距，约 470rpx）
-    const nav = NAV.navMetrics();
-    try {
-      const info = wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync();
-      const rpx = info.windowWidth / 750;
-      this.setData({
-        cardHeight: Math.max(280, Math.round(info.windowHeight - nav.navTotal - 470 * rpx - 40))
-      });
-    } catch (e) { /* 用默认卡片高度 */ }
     const querySource = options && (options.source === 'enavant' || options.source === 'simple')
       ? options.source
       : '';

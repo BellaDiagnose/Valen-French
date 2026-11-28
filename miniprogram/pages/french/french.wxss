@@ -209,6 +209,33 @@
   justify-content: space-between;
   gap: 16rpx;
 }
+
+/* ============ 一屏固定（单词卡） ============ */
+/* 页面锁一屏不滚动：卡片吃掉剩余高度，按钮与提示永远贴底 */
+.page-fixed {
+  /* 100vh 才是可视区（自定义导航下 windowHeight 会少算一个顶栏高度） */
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-bottom: calc(constant(safe-area-inset-bottom) + 8rpx);
+  padding-bottom: calc(env(safe-area-inset-bottom) + 8rpx);
+}
+.page-fixed .panel-fill {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.page-fixed .lesson-picker,
+.page-fixed .card-actions,
+.page-fixed .rate-hint {
+  flex: 0 0 auto;
+}
+.page-fixed .flashcard {
+  flex: 1 1 0;
+  min-height: 0;
+}
 .btn-nav, .btn-master, .btn-outline, .btn-primary {
   text-align: center;
   border-radius: 18rpx;

@@ -115,21 +115,32 @@ struct ScienceView: View {
     // MARK: 模块一 每日背诵
 
     private var pointPane: some View {
-        VStack(spacing: 10) {
-            unitPicker
+        GeometryReader { geo in
+            let cardH = pointCardHeight(available: geo.size.height)
+            VStack(spacing: 10) {
+                unitPicker
 
-            deckHead
+                deckHead
 
-            if store.currentPoint != nil {
-                flashCard(front: pointFront, back: pointBack)
+                if store.currentPoint != nil {
+                    flashCard(front: pointFront, back: pointBack)
+                        .frame(height: cardH)
 
-                actionRow(isFormula: false)
-                rateHint
-            } else {
-                deckEmpty
+                    actionRow(isFormula: false)
+                    rateHint
+                } else {
+                    deckEmpty
+                        .frame(height: cardH)
+                }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    /// 卡片高度 = 面板高度 − 固定占用（章节条 52 + 卡头 21 + 按钮 46 + 提示 14 + 4 段间距 40）
+    /// 卡片高度只跟屏幕有关，翻面 / 换卡都不动，按钮永远贴底
+    private func pointCardHeight(available: CGFloat) -> CGFloat {
+        max(240, available - 173)
     }
 
     /// 章节切换：与法语单词卡的课次 chip 同款（横向滚动、双行、选中实心）
@@ -387,6 +398,17 @@ struct ScienceView: View {
     // MARK: 模块二 公式
 
     private var formulaPane: some View {
+        GeometryReader { geo in
+            formulaBody(cardH: formulaCardHeight(available: geo.size.height))
+        }
+    }
+
+    private func formulaCardHeight(available: CGFloat) -> CGFloat {
+        // 分类条 32 + 计数行 24 + 按钮 46 + 3 段间距 30
+        max(240, available - 132)
+    }
+
+    private func formulaBody(cardH: CGFloat) -> some View {
         VStack(spacing: 10) {
             if store.queueKind == .formula {
                 HStack {
@@ -413,13 +435,14 @@ struct ScienceView: View {
                          queue: store.queueKind == .formula ? store.queueLabel : nil)
 
                 flashCard(front: formulaFront, back: formulaBack)
+                    .frame(height: cardH)
                 actionRow(isFormula: true)
             } else {
                 EmptyHint(text: "该分类下暂无公式")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
     private var formulaFront: some View {
@@ -648,6 +671,8 @@ struct ScienceView: View {
             .font(.system(size: 11, weight: .medium))
             .foregroundColor(Color(hex: 0x8EA196))
             .multilineTextAlignment(.center)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
             .frame(maxWidth: .infinity)
     }
 

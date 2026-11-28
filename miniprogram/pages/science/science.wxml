@@ -2,7 +2,7 @@
 <import src="../common/recall.wxml" />
 <!-- 顶栏：home 圆钮 + 标题/科目名 + 进度环下拉（navigationStyle: custom） -->
 <include src="../common/nav-bar.wxml" />
-<view class="page" style="padding-top: {{navTotal}}px; min-height: calc(100vh - {{navTotal}}px);">
+<view class="page {{activeTab === 'point' || activeTab === 'formula' ? 'page-fixed' : ''}}" style="padding-top: {{navTotal}}px; min-height: calc(100vh - {{navTotal}}px);">
 
   <view class="tabs">
     <view

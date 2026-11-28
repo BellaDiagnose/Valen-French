@@ -232,6 +232,40 @@
 .panel-fill .actions {
   margin-top: auto;
 }
+
+/* ============ 一屏固定（每日背诵 / 公式） ============ */
+/* 页面锁一屏不滚动：卡片吃掉「卡头与按钮之间」的全部高度，
+   内容再长也不会把按钮顶出屏幕，操作区永远贴底 */
+.page-fixed {
+  /* 100vh 才是可视区（自定义导航下 windowHeight 会少算一个顶栏高度） */
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-bottom: calc(constant(safe-area-inset-bottom) + 8rpx);
+  padding-bottom: calc(env(safe-area-inset-bottom) + 8rpx);
+}
+.page-fixed .panel-fill {
+  flex: 1 1 0;
+  min-height: 0;
+}
+.page-fixed .unit-picker,
+.page-fixed .deck-head,
+.page-fixed .chip-row,
+.page-fixed .card-meta,
+.page-fixed .actions,
+.page-fixed .rate-hint {
+  flex: 0 0 auto;
+}
+/* 卡片高度 = 剩余空间（面孔绝对定位，高度不受内容影响） */
+.page-fixed .flashcard {
+  flex: 1 1 0;
+  min-height: 0;
+}
+.page-fixed .deck-empty {
+  flex: 1 1 0;
+  min-height: 0;
+}
 .flashcard {
   width: 100%;
   position: relative;
