@@ -171,25 +171,50 @@ struct ScienceView: View {
         return unit.isEmpty ? "\(store.subject.label) · 今日背诵" : "\(store.subject.label) · \(unit)"
     }
 
-    /// 今日卡组头：哪一组 + 到期/新卡 + 当前卡阶段，两行。
-    /// 今日进度统一由顶栏圆环显示（数值 = 已背张数，环 = 百分比），这里不再重复进度条。
-    /// （小程序 pages/science 的 .deck-head 同构）
+    /// 今日卡组头：标题 + 剩余张数、到期/新卡 + 阶段。
+    /// 今日完成度只由顶栏圆环表达，这里不再画进度条（小程序 .deck-head 同构）
     private var deckHead: some View {
-        VStack(alignment: .leading, spacing: 7) {
-            Text(deckTitle)
-                .font(.system(size: 14, weight: .bold))
-                .foregroundColor(Color(hex: 0x14352A))
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-                .frame(maxWidth: .infinity, alignment: .leading)
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(deckTitle)
+                    .font(.system(size: 14, weight: .bold))
+                    .foregroundColor(Color(hex: 0x14352A))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .layoutPriority(1)
+
+                Spacer(minLength: 4)
+
+                deckLeftCount
+            }
 
             HStack(spacing: 10) {
                 deckQueueTag
                 Spacer(minLength: 0)
                 deckStagePill
             }
+            .padding(.top, 7)
         }
         .padding(.bottom, 4)
+    }
+
+    /// 右上角：今天还剩几张（完成度交给顶栏圆环）
+    @ViewBuilder
+    private var deckLeftCount: some View {
+        if store.currentPoint != nil {
+            HStack(alignment: .firstTextBaseline, spacing: 0) {
+                Text("剩余")
+                    .font(.system(size: 11))
+                    .foregroundColor(Color(hex: 0x7D9187))
+                Text("\(store.deckIDs.count)")
+                    .font(.system(size: 15, weight: .heavy, design: .rounded))
+                    .foregroundColor(Theme.primary)
+                    .padding(.horizontal, 3)
+                Text("张")
+                    .font(.system(size: 11))
+                    .foregroundColor(Color(hex: 0x7D9187))
+            }
+        }
     }
 
     /// 左下：队列中显示可点的「浏览 · N 条 ✕」，否则显示到期/新卡
