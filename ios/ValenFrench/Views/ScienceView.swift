@@ -206,7 +206,7 @@ struct ScienceView: View {
                 Text("剩余")
                     .font(.system(size: 11))
                     .foregroundColor(Color(hex: 0x7D9187))
-                Text("\(store.deckIDs.count)")
+                Text("\(store.pointIDs.count)")
                     .font(.system(size: 15, weight: .heavy, design: .rounded))
                     .foregroundColor(Theme.primary)
                     .padding(.horizontal, 3)

@@ -92,11 +92,10 @@ Page(Object.assign({}, NAV.methods, {
     pointStage: -1,
     pointStageLabel: '',
     pointNextDue: '',
-    // 今日卡组进度：pointTodayDone = 今天已评过分的张数，pointTodayTotal = 今日总量
+    // 今日卡组：pointTodayDone = 今天已评过分的张数（顶栏圆环的数值与环进度都取它）
     pointDeckDue: 0,
     pointDeckNew: 0,
     pointTodayDone: 0,
-    pointTodayTotal: 0,
 
     // —— 公式卡 ——
     formulaUnits: [],
@@ -320,7 +319,6 @@ Page(Object.assign({}, NAV.methods, {
       pointDeckDue: deck.due.length,
       pointDeckNew: deck.newIds.length,
       pointTodayDone: done,
-      pointTodayTotal: total,
       studiedToday: done,
       ringPercent: percent
     }, () => this.syncNav());
