@@ -169,6 +169,108 @@ struct HomeSnapshot {
     }
 }
 
+// MARK: - 每日一词（法语 + 英语）
+
+/// 首页「学习节奏」卡里的每日一词。法语跟随当前词库，英语用内置常用词表；
+/// 两端用同一套 FNV-1a 日期哈希，同一天取到同一个词，跨天自动换。
+struct DailyWordEntry: Identifiable {
+    var id: String { tag + word }
+    let tag: String
+    let word: String
+    let meaning: String
+    let note: String
+}
+
+enum WordOfDay {
+    static func entries(now: Date = Date()) -> [DailyWordEntry] {
+        let seed = hash(StudyEngine.dayString(now))
+
+        var result: [DailyWordEntry] = []
+        let raw = UserDefaults.standard.string(forKey: "french_source_v1") ?? "enavant"
+        let source = WordSource(rawValue: raw) ?? .enavant
+        let pool = WordBank.shared.words(for: source)
+        if let w = pool.isEmpty ? nil : pool[seed % pool.count] {
+            result.append(DailyWordEntry(tag: "FR", word: w.fr,
+                                         meaning: w.cn,
+                                         note: w.example.isEmpty ? w.pos : w.example))
+        }
+        let en = english[seed % english.count]
+        result.append(DailyWordEntry(tag: "EN", word: en.0, meaning: en.1, note: en.2))
+        return result
+    }
+
+    /// 与小程序 home.js 的 hashDate 对齐：ASCII 日期串的 FNV-1a 32 位。
+    private static func hash(_ s: String) -> Int {
+        var h: UInt32 = 2166136261
+        for b in s.utf8 { h = (h ^ UInt32(b)) &* 16777619 }
+        return Int(h % 1_000_000_007)
+    }
+
+    /// 初二常用英语词，带中文与一条短例句；与小程序 english-words.js 同表同序。
+    private static let english: [(String, String, String)] = [
+        ("ability", "能力", "She has the ability to learn quickly."),
+        ("achieve", "实现", "You can achieve your goal with hard work."),
+        ("advice", "建议", "Can you give me some advice?"),
+        ("afford", "负担得起", "I can't afford a new phone."),
+        ("agree", "同意", "I agree with your idea."),
+        ("allow", "允许", "My parents allow me to play sports."),
+        ("already", "已经", "I have already finished my homework."),
+        ("answer", "回答", "Please answer my question."),
+        ("believe", "相信", "I believe you can do it."),
+        ("borrow", "借入", "Can I borrow your pen?"),
+        ("bother", "打扰", "Sorry to bother you."),
+        ("bright", "明亮的", "The sun is bright today."),
+        ("bring", "带来", "Bring your book to class."),
+        ("busy", "忙碌的", "I am busy with my studies."),
+        ("careful", "小心的", "Be careful on the road."),
+        ("certain", "确定的", "I am certain about the answer."),
+        ("change", "改变", "Things change over time."),
+        ("choose", "选择", "Choose the right answer."),
+        ("clear", "清楚的", "The water is clear."),
+        ("collect", "收集", "He likes to collect stamps."),
+        ("common", "常见的", "This is a common mistake."),
+        ("compare", "比较", "Compare the two pictures."),
+        ("complete", "完成", "I complete my homework every day."),
+        ("consider", "考虑", "Please consider my suggestion."),
+        ("continue", "继续", "Continue reading the text."),
+        ("control", "控制", "You should control your temper."),
+        ("correct", "正确的", "Your answer is correct."),
+        ("decide", "决定", "We decide to go hiking."),
+        ("develop", "发展", "The city develops quickly."),
+        ("different", "不同的", "We have different ideas."),
+        ("difficult", "困难的", "This question is difficult."),
+        ("early", "早的", "He gets up early every morning."),
+        ("easy", "容易的", "This exercise is easy."),
+        ("enough", "足够的", "We have enough time."),
+        ("excellent", "优秀的", "She is an excellent student."),
+        ("exercise", "练习", "Do more exercise to keep fit."),
+        ("experience", "经验", "I have no experience in this."),
+        ("famous", "著名的", "He is a famous writer."),
+        ("fast", "快的", "The train is fast."),
+        ("feel", "感觉", "I feel happy today."),
+        ("finish", "完成", "I finish my work at six."),
+        ("forget", "忘记", "Don't forget your keys."),
+        ("friendly", "友好的", "She is friendly to everyone."),
+        ("great", "很棒的", "That's a great idea."),
+        ("happy", "快乐的", "We are happy to see you."),
+        ("hard", "努力地", "He studies hard."),
+        ("help", "帮助", "Can you help me?"),
+        ("important", "重要的", "Sleep is important for health."),
+        ("improve", "提高", "I want to improve my English."),
+        ("interest", "兴趣", "He has an interest in science."),
+        ("keep", "保持", "Keep the room clean."),
+        ("kind", "友善的", "She is kind to animals."),
+        ("learn", "学习", "I learn French every day."),
+        ("listen", "听", "Listen to the teacher carefully."),
+        ("little", "小的", "There is a little milk left."),
+        ("look", "看", "Look at the blackboard."),
+        ("luck", "运气", "Good luck with your exam!"),
+        ("maybe", "也许", "Maybe he is at home."),
+        ("mean", "意味着", "What does this word mean?"),
+        ("meet", "遇见", "Nice to meet you.")
+    ]
+}
+
 // MARK: - 首页
 
 /// Bento landing：Hero + 三层同心环 + 四张模块卡 + 学习节奏
@@ -178,6 +280,7 @@ struct HomeView: View {
     var onOpenScience: (ScienceStore.Subject) -> Void
 
     @State private var snapshot = HomeSnapshot()
+    @State private var dailyWords = WordOfDay.entries()
     @State private var appeared = false
 
     var body: some View {
@@ -190,6 +293,7 @@ struct HomeView: View {
         .background(Theme.bg)
         .onAppear {
             snapshot = HomeSnapshot.load()
+            dailyWords = WordOfDay.entries()
             withAnimation(.easeOut(duration: 0.28)) { appeared = true }
         }
         .opacity(appeared ? 1 : 0)
@@ -357,31 +461,71 @@ struct HomeView: View {
     // MARK: 学习节奏
 
     private var rhythmCard: some View {
-        HStack(alignment: .center, spacing: 8) {
-            VStack(alignment: .leading, spacing: 0) {
-                Text("学习节奏")
-                    .font(.system(size: 11, weight: .bold))
-                    .foregroundColor(Theme.sub)
-                Text("每天一点点，四块都顾到")
-                    .font(.system(size: 13.5, weight: .heavy))
-                    .foregroundColor(Theme.ink)
-                    .padding(.top, 4)
-                    .fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: 9) {
+            HStack(alignment: .center, spacing: 8) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("学习节奏")
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundColor(Theme.sub)
+                    Text("每天一点点，四块都顾到")
+                        .font(.system(size: 13.5, weight: .heavy))
+                        .foregroundColor(Theme.ink)
+                        .padding(.top, 4)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                Spacer(minLength: 4)
+
+                HStack(spacing: 6) {
+                    quickPill("自测", .quiz)
+                    quickPill("变位", .verb)
+                    quickPill("知识点", .points)
+                }
             }
 
-            Spacer(minLength: 4)
-
-            HStack(spacing: 6) {
-                quickPill("自测", .quiz)
-                quickPill("变位", .verb)
-                quickPill("知识点", .points)
-            }
+            dailyWordRows
         }
         .padding(.horizontal, 13)
         .padding(.vertical, 12)
-        .frame(maxWidth: .infinity, minHeight: 78, alignment: .leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 15, style: .continuous).fill(Theme.surface))
         .shadow(color: Theme.ink.opacity(0.07), radius: 13, x: 0, y: 5)
+    }
+
+    private var dailyWordRows: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Text("今日一词 · Word of the Day")
+                .font(.system(size: 9.5, weight: .bold))
+                .foregroundColor(Theme.sub)
+
+            ForEach(dailyWords) { entry in
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text(entry.tag)
+                        .font(.system(size: 9, weight: .heavy))
+                        .foregroundColor(Theme.primary)
+                        .frame(width: 18, alignment: .leading)
+                    Text(entry.word)
+                        .font(.system(size: 12.5, weight: .heavy))
+                        .foregroundColor(Theme.ink)
+                        .lineLimit(1)
+                    Text(entry.meaning)
+                        .font(.system(size: 11))
+                        .foregroundColor(Theme.sub)
+                        .lineLimit(1)
+                    Spacer(minLength: 2)
+                    Text(entry.note)
+                        .font(.system(size: 9.5))
+                        .foregroundColor(Theme.sub.opacity(0.8))
+                        .lineLimit(1)
+                }
+            }
+        }
+        .padding(.top, 8)
+        .overlay(alignment: .top) {
+            Rectangle()
+                .fill(Theme.chip)
+                .frame(height: 1)
+        }
     }
 
     private func quickPill(_ title: String, _ tab: AppStore.Tab) -> some View {

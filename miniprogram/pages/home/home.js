@@ -3,6 +3,7 @@
 
 const { wordList } = require('../french/data.js');
 const { enavantWords } = require('../french/enavant.js');
+const { englishWords } = require('./english-words.js');
 const S = require('../french/study.js');
 const BIO = require('../science/data-bio.js');
 const CHEM = require('../science/data-chem.js');
@@ -24,6 +25,35 @@ const MODULE_META = [
   { key: 'chem', mark: 'CH', name: '化学', accent: '#b8783c', tint: '#fbf0e5', kind: 'sci' },
   { key: 'bio', mark: 'BI', name: '生物', accent: '#3e7f9e', tint: '#e8f2f7', kind: 'sci' }
 ];
+
+// 每日一词：与 iOS WordOfDay 同一套 FNV-1a 日期哈希，同一天两端取到同一个词。
+function todayString() {
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+function hashDate(s) {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h % 1000000007;
+}
+
+function dailyWords(source) {
+  const seed = hashDate(todayString());
+  const frPool = source === 'simple' ? wordList : enavantWords;
+  const out = [];
+  if (frPool.length) {
+    const w = frPool[seed % frPool.length];
+    out.push({ tag: 'FR', word: w.fr, meaning: w.cn, note: w.example || '' });
+  }
+  const en = englishWords[seed % englishWords.length];
+  out.push({ tag: 'EN', word: en[0], meaning: en[1], note: en[2] });
+  return out;
+}
 
 function progressOfIds(ids, memory) {
   const now = Date.now();
@@ -89,7 +119,8 @@ Page({
     streak: 1,
     studiedTotal: 0,
     graduatedTotal: 0,
-    rings: []
+    rings: [],
+    dailyWords: []
   },
 
   onLoad() {
@@ -143,6 +174,7 @@ Page({
       streak: plan.streak || 1,
       studiedTotal,
       graduatedTotal,
+      dailyWords: dailyWords(source),
       rings: [
         { key: 'today', label: '今日新词', value: done + '/' + target, tone: todayPercent, color: '#0f8a5a' },
         { key: 'memory', label: '记忆状态', value: (studiedTotal - due) + '/' + studiedTotal, tone: memoryPercent, color: '#d6a13c' },
