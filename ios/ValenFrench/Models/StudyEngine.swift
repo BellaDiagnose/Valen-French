@@ -351,10 +351,10 @@ struct GlobalCoachSnapshot: Codable {
 
     static func load(now: Date = Date()) -> GlobalCoachSnapshot {
         let day = StudyEngine.dayString(now)
-        let frenchMemory: [String: MemoryRecord] = decode(key: "french_memory_v2")
-        let scienceMemory: [String: MemoryRecord] = decode(key: "science_memory_v1")
-        let frenchPlan: StudyPlan? = decode(key: "french_study_plan_v1")
-        let sciencePlan: SciencePlan? = decode(key: "science_plan_v1")
+        let frenchMemory = decode([String: MemoryRecord].self, key: "french_memory_v2") ?? [:]
+        let scienceMemory = decode([String: MemoryRecord].self, key: "science_memory_v1") ?? [:]
+        let frenchPlan = decode(StudyPlan.self, key: "french_study_plan_v1")
+        let sciencePlan = decode(SciencePlan.self, key: "science_plan_v1")
         let bank = WordBank.shared
         let sci = ScienceBank.shared
 
@@ -405,9 +405,9 @@ struct GlobalCoachSnapshot: Codable {
                                    headline: headline)
     }
 
-    private static func decode<T: Codable>(key: String) -> T? {
+    private static func decode<T: Codable>(_ type: T.Type, key: String) -> T? {
         guard let data = UserDefaults.standard.data(forKey: key) else { return nil }
-        return try? JSONDecoder().decode(T.self, from: data)
+        return try? JSONDecoder().decode(type, from: data)
     }
 }
 
