@@ -46,17 +46,15 @@ INSTALL_IPA="$OUT_DIR/$ASSET"
 if [ -s "$KEY_FILE" ]; then
   KEY="$(tr -d '\r\n ' < "$KEY_FILE")"
   echo "→ 注入本机 Hy4 Key（来自 $(basename "$KEY_FILE")）"
-  STAGE="$OUT_DIR/.inject-stage"
-  rm -rf "$STAGE" && mkdir -p "$STAGE"
+  # 每次用独立临时目录 / 文件名，避免覆盖旧产物（沙箱环境也允许）
+  STAGE="$(mktemp -d "${TMPDIR:-/tmp}/valen-inject.XXXXXX")"
   unzip -q "$OUT_DIR/$ASSET" -d "$STAGE"
   PLIST="$STAGE/Payload/ValenFrench.app/Info.plist"
   [ -f "$PLIST" ] || { echo "ipa 里找不到 Info.plist" >&2; exit 1; }
   /usr/libexec/PlistBuddy -c "Delete :CoachAPIKey" "$PLIST" 2>/dev/null || true
   /usr/libexec/PlistBuddy -c "Add :CoachAPIKey string $KEY" "$PLIST"
-  INSTALL_IPA="$OUT_DIR/ValenFrench-with-key.ipa"
-  rm -f "$INSTALL_IPA"
+  INSTALL_IPA="$STAGE/ValenFrench-with-key.ipa"
   (cd "$STAGE" && zip -qry "$INSTALL_IPA" Payload)
-  rm -rf "$STAGE"
 else
   echo "→ 未找到本机 Key（ios/Tools/.coach-key），App 内可在「今日方案」设置页填写"
 fi
