@@ -79,6 +79,8 @@ struct PrimaryButtonStyle: ButtonStyle {
         configuration.label
             .font(.system(size: 15, weight: .semibold))
             .foregroundColor(.white)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
             .frame(maxWidth: .infinity)
             .frame(height: height)
             .background(
@@ -94,14 +96,44 @@ struct SoftButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 14, weight: .semibold))
+            .font(.system(size: 15, weight: .semibold))
             .foregroundColor(color)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
             .frame(maxWidth: .infinity)
             .frame(height: height)
             .background(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .fill(color.opacity(configuration.isPressed ? 0.16 : 0.1))
             )
+    }
+}
+
+// MARK: - 卡片底部四按钮
+
+/// ← 上一个 / 记住了 ✓ / 忘记了 ↻ / 下一个 →
+/// 法语单词卡、科学「每日背诵」「公式」共用这一份：
+/// 四个按钮同高 46、同圆角 14、同字号 15，任何时候两页看起来都是一个模子
+struct CardActionRow: View {
+    var onPrev: () -> Void
+    var onRemember: () -> Void
+    var onForget: () -> Void
+    var onNext: () -> Void
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Button(action: onPrev) { Text("← 上一个") }
+                .buttonStyle(SoftButtonStyle(height: 46))
+
+            Button(action: onRemember) { Text("记住了 ✓") }
+                .buttonStyle(PrimaryButtonStyle(color: Theme.success))
+
+            Button(action: onForget) { Text("忘记了 ↻") }
+                .buttonStyle(PrimaryButtonStyle(color: Theme.warn))
+
+            Button(action: onNext) { Text("下一个 →") }
+                .buttonStyle(SoftButtonStyle(height: 46))
+        }
     }
 }
 

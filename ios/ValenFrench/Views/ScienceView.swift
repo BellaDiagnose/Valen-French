@@ -44,7 +44,7 @@ struct ScienceView: View {
                 Group {
                     switch store.segment {
                     case .point: pointPane
-                    case .formula: formulaPane
+                    case .formula: formulaBody
                     case .quiz: ScrollView(showsIndicators: false) { quizPane }
                     case .plan: ScrollView(showsIndicators: false) { planPane }
                     }
@@ -52,7 +52,9 @@ struct ScienceView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             .padding(.horizontal, 15)
-            .padding(.bottom, 12)
+            // 每日背诵 / 公式锁一屏：底部只留提示自己的 4pt，按钮真正贴底；
+            // 自测 / 计划是可滚动页，保留 12pt 收尾
+            .padding(.bottom, store.segment == .point || store.segment == .formula ? 0 : 12)
         }
         .toast(text: $store.toast)
         .onAppear {
@@ -115,32 +117,28 @@ struct ScienceView: View {
     // MARK: 模块一 每日背诵
 
     private var pointPane: some View {
-        GeometryReader { geo in
-            let cardH = pointCardHeight(available: geo.size.height)
-            VStack(spacing: 10) {
-                unitPicker
+        VStack(spacing: 10) {
+            unitPicker
 
-                deckHead
+            deckHead
 
-                if store.currentPoint != nil {
-                    flashCard(front: pointFront, back: pointBack)
-                        .frame(height: cardH)
+            if store.currentPoint != nil {
+                // 卡片吃掉「卡头与按钮之间」的全部高度：翻面 / 换卡都不动，按钮与提示永远贴底
+                flashCard(front: pointFront, back: pointBack)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-                    actionRow(isFormula: false)
-                    rateHint
-                } else {
-                    deckEmpty
-                        .frame(height: cardH)
-                }
+                CardActionRow(onPrev: { store.showPoint(store.pointIndex - 1) },
+                              onRemember: { store.rate(1) },
+                              onForget: { store.rate(-1) },
+                              onNext: { store.showPoint(store.pointIndex + 1) })
+
+                rateHint
+            } else {
+                deckEmpty
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
-    }
-
-    /// 卡片高度 = 面板高度 − 固定占用（章节条 52 + 卡头 21 + 按钮 46 + 提示 14 + 4 段间距 40）
-    /// 卡片高度只跟屏幕有关，翻面 / 换卡都不动，按钮永远贴底
-    private func pointCardHeight(available: CGFloat) -> CGFloat {
-        max(240, available - 173)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
     /// 章节切换：与法语单词卡的课次 chip 同款（横向滚动、双行、选中实心）
@@ -397,18 +395,7 @@ struct ScienceView: View {
 
     // MARK: 模块二 公式
 
-    private var formulaPane: some View {
-        GeometryReader { geo in
-            formulaBody(cardH: formulaCardHeight(available: geo.size.height))
-        }
-    }
-
-    private func formulaCardHeight(available: CGFloat) -> CGFloat {
-        // 分类条 32 + 计数行 24 + 按钮 46 + 3 段间距 30
-        max(240, available - 132)
-    }
-
-    private func formulaBody(cardH: CGFloat) -> some View {
+    private var formulaBody: some View {
         VStack(spacing: 10) {
             if store.queueKind == .formula {
                 HStack {
@@ -434,9 +421,14 @@ struct ScienceView: View {
                          stage: store.stageLabel("f" + formula.id),
                          queue: store.queueKind == .formula ? store.queueLabel : nil)
 
+                // 与每日背诵同构：卡片吃掉剩余高度，四按钮贴底
                 flashCard(front: formulaFront, back: formulaBack)
-                    .frame(height: cardH)
-                actionRow(isFormula: true)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+                CardActionRow(onPrev: { store.showFormula(store.formulaIndex - 1) },
+                              onRemember: { store.rate(1) },
+                              onForget: { store.rate(-1) },
+                              onNext: { store.showFormula(store.formulaIndex + 1) })
             } else {
                 EmptyHint(text: "该分类下暂无公式")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -618,53 +610,7 @@ struct ScienceView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// 一行四个按钮：← 上一个 / 记住了 ✓ / 忘记了 ↻ / 下一个 →
-    private func actionRow(isFormula: Bool) -> some View {
-        HStack(spacing: 8) {
-            navButton("← 上一个") {
-                if isFormula { store.showFormula(store.formulaIndex - 1) }
-                else { store.showPoint(store.pointIndex - 1) }
-            }
-            rateButton("记住了 ✓", fill: Theme.primary, text: .white) { store.rate(1) }
-            rateButton("忘记了 ↻", fill: Color(hex: 0xF7EBE3), text: Color(hex: 0xB9683C)) { store.rate(-1) }
-            navButton("下一个 →") {
-                if isFormula { store.showFormula(store.formulaIndex + 1) }
-                else { store.showPoint(store.pointIndex + 1) }
-            }
-        }
-    }
-
-    private func navButton(_ title: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title)
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundColor(Color(hex: 0x445D52))
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
-                .frame(maxWidth: .infinity)
-                .frame(height: 46)
-                .background(RoundedRectangle(cornerRadius: 9, style: .continuous)
-                    .fill(Theme.surface))
-                .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous)
-                    .stroke(Color(hex: 0xE2EFE8), lineWidth: 1))
-        }
-        .buttonStyle(.plain)
-    }
-
-    private func rateButton(_ title: String, fill: Color, text: Color,
-                            action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title)
-                .font(.system(size: 12, weight: .bold))
-                .foregroundColor(text)
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
-                .frame(maxWidth: .infinity)
-                .frame(height: 46)
-                .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(fill))
-        }
-        .buttonStyle(.plain)
-    }
+    // 四按钮走 Design 里的 CardActionRow（与法语单词卡同一份样式）
 
     private var rateHint: some View {
         Text("记住了 → 隔更久再背；忘记了 → 明天重来｜评完自动下一张")
@@ -674,6 +620,7 @@ struct ScienceView: View {
             .lineLimit(1)
             .minimumScaleFactor(0.8)
             .frame(maxWidth: .infinity)
+            .padding(.bottom, 4)
     }
 
     private var emptyTitle: String {

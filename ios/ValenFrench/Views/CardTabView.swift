@@ -4,42 +4,35 @@ struct CardTabView: View {
     @EnvironmentObject private var store: AppStore
 
     var body: some View {
-        GeometryReader { geo in
-            VStack(spacing: 10) {
-                if store.source == .simple {
-                    lessonPicker
-                }
-
-                Group {
-                    if let card = store.card {
-                        FlipCardView(word: card)
-                    } else {
-                        EmptyHint(text: "当前筛选没有词条")
-                            .cardSurface()
-                    }
-                }
-                .frame(maxWidth: .infinity)
-                .frame(height: cardHeight(available: geo.size.height))
-
-                actionRow
-
-                Text("记住了 → 隔更久复习；忘记了 → 缩短间隔")
-                    .font(.system(size: 11, weight: .medium))
-                    .foregroundColor(Theme.sub)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                    .padding(.bottom, 6)
+        VStack(spacing: 10) {
+            if store.source == .simple {
+                lessonPicker
             }
-            .padding(.horizontal, 16)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        }
-    }
 
-    /// 卡片高度 = 面板高度 − 固定占用（课次条 52 + 按钮 46 + 提示 19 + 间距）。
-    /// 高度只跟屏幕有关，翻面 / 换词都不变，按钮永远贴底。
-    private func cardHeight(available: CGFloat) -> CGFloat {
-        let chrome: CGFloat = store.source == .simple ? 147 : 85
-        return max(240, available - chrome)
+            Group {
+                if let card = store.card {
+                    FlipCardView(word: card)
+                } else {
+                    EmptyHint(text: "当前筛选没有词条")
+                        .cardSurface()
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+            CardActionRow(onPrev: store.prevCard,
+                          onRemember: store.markRemembered,
+                          onForget: store.markForgotten,
+                          onNext: store.nextCard)
+
+            Text("记住了 → 隔更久复习；忘记了 → 缩短间隔")
+                .font(.system(size: 11, weight: .medium))
+                .foregroundColor(Theme.sub)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .padding(.bottom, 4)
+        }
+        .padding(.horizontal, 16)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
     // MARK: 课次选择
@@ -75,37 +68,7 @@ struct CardTabView: View {
 
     // MARK: 操作按钮
 
-    private var actionRow: some View {
-        HStack(spacing: 8) {
-            Button {
-                store.prevCard()
-            } label: {
-                Text("← 上一个")
-            }
-            .buttonStyle(SoftButtonStyle(height: 46))
-
-            Button {
-                store.markRemembered()
-            } label: {
-                Text("记住了 ✓")
-            }
-            .buttonStyle(PrimaryButtonStyle(color: Theme.success))
-
-            Button {
-                store.markForgotten()
-            } label: {
-                Text("忘记了 ↻")
-            }
-            .buttonStyle(PrimaryButtonStyle(color: Theme.warn))
-
-            Button {
-                store.nextCard()
-            } label: {
-                Text("下一个 →")
-            }
-            .buttonStyle(SoftButtonStyle(height: 46))
-        }
-    }
+    // 四按钮走 Design 里的 CardActionRow（与科学页同一份样式）
 }
 
 // MARK: - 翻面单词卡
