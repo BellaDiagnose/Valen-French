@@ -320,6 +320,22 @@ final class AppStore: ObservableObject {
         rebuild()
     }
 
+    /// 自测用：把上次打开日期往前挪几天，重跑一遍排卡。
+    /// 不写这个就只能真等三天才能看到「断更复盘」，开发时没法验证。
+    func simulateGap(days: Int = 3) {
+        let target = Calendar.current.date(byAdding: .day, value: -days, to: Date()) ?? Date()
+        var next = plan
+        next.lastOpenDate = StudyEngine.dayString(target)
+        next.today = StudyEngine.dayString(target)   // 让 crossDay 成立，走跨天分支
+        next.forceQuizDone = true                    // 只验复盘，不要被热身自测挡住
+        next.coachDate = nil                         // 当作新的一天，AI 文案重新要
+        next.coachDetail = nil
+        plan = next
+        persistPlan()
+        refreshOnLaunch()
+        loadCoach()
+    }
+
     private var subjectTitle: String {
         source == .enavant ? "法语 · En Avant" : "法语 · 简明法语"
     }

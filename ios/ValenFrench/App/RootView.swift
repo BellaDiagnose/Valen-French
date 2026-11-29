@@ -296,6 +296,7 @@ struct CoachSheet: View {
                     planCard
                     coachCard
                     if editing { settingsCard } else { settingsEntry }
+                    gapTestEntry
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, 8)
@@ -442,6 +443,25 @@ struct CoachSheet: View {
             .padding(.horizontal, 14)
             .padding(.vertical, 11)
             .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.surface))
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// 自测：不用真等三天，一键把上次打开日期挪到 3 天前再排一遍
+    private var gapTestEntry: some View {
+        Button {
+            store.simulateGap()
+        } label: {
+            HStack(spacing: 6) {
+                Image(systemName: "clock.arrow.circlepath")
+                Text("自测：模拟断更 3 天")
+                Spacer(minLength: 0)
+            }
+            .font(.system(size: 11.5, weight: .medium))
+            .foregroundColor(Theme.sub.opacity(0.85))
+            .padding(.horizontal, 14)
+            .padding(.vertical, 9)
+            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.surface.opacity(0.7)))
         }
         .buttonStyle(.plain)
     }
