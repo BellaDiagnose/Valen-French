@@ -108,9 +108,9 @@ struct PlanTabView: View {
                 .buttonStyle(SoftButtonStyle(height: 46))
 
                 Button {
-                    store.showCoach = true
+                    store.showSettings = true
                 } label: {
-                    Text("今日方案 · Hy4")
+                    Text("设置 · 今日方案")
                 }
                 .buttonStyle(SoftButtonStyle(color: Theme.sub, height: 46))
             }

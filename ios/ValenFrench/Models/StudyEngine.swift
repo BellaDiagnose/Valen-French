@@ -314,21 +314,128 @@ struct CoachSnapshot {
     }
 }
 
+// MARK: - 全局今日方案（四模块总览）
+
+/// 单个模块的体检：EA / 简明法语 / 生物 / 化学各一条。
+struct CoachModuleStat: Codable {
+    var name: String
+    var total: Int
+    var studied: Int
+    var graduated: Int
+    var due: Int
+    var newToday: Int
+}
+
+/// 一次 Hy4 分析覆盖全部模块，不再只看法语。所有数据直接读 UserDefaults，
+/// 与 HomeSnapshot 同口径，避免依赖 ScienceView 的 @StateObject 生命周期。
+struct GlobalCoachSnapshot: Codable {
+    var date: String
+    var modules: [CoachModuleStat]
+    var gapDays: Int
+    var streak: Int
+    var headline: String
+
+    var totalDue: Int { modules.reduce(0) { $0 + $1.due } }
+    var totalStudied: Int { modules.reduce(0) { $0 + $1.studied } }
+    var totalGraduated: Int { modules.reduce(0) { $0 + $1.graduated } }
+
+    var promptText: String {
+        var lines: [String] = ["日期：\(date)", "距上次打开：\(gapDays) 天，连续学习：\(streak) 天"]
+        for m in modules {
+            lines.append("\(m.name)：共 \(m.total) 条，已学 \(m.studied)，固化 \(m.graduated)，到期 \(m.due)，今日新卡 \(m.newToday)")
+        }
+        lines.append("四模块合计到期 \(totalDue) 条，已固化 \(totalGraduated) 条")
+        lines.append("本地按艾宾浩斯排出的方案：\(headline)")
+        return lines.joined(separator: "\n")
+    }
+
+    static func load(now: Date = Date()) -> GlobalCoachSnapshot {
+        let day = StudyEngine.dayString(now)
+        let frenchMemory: [String: MemoryRecord] = decode(key: "french_memory_v2")
+        let scienceMemory: [String: MemoryRecord] = decode(key: "science_memory_v1")
+        let frenchPlan: StudyPlan? = decode(key: "french_study_plan_v1")
+        let sciencePlan: SciencePlan? = decode(key: "science_plan_v1")
+        let bank = WordBank.shared
+        let sci = ScienceBank.shared
+
+        func tally(_ ids: [String], _ memory: [String: MemoryRecord]) -> (studied: Int, graduated: Int, due: Int) {
+            let nowTS = now.timeIntervalSince1970
+            var studied = 0, graduated = 0, due = 0
+            for id in ids {
+                guard let rec = memory[id] else { continue }
+                studied += 1
+                if rec.isGraduated { graduated += 1 }
+                else if rec.dueAt <= nowTS { due += 1 }
+            }
+            return (studied, graduated, due)
+        }
+
+        var modules: [CoachModuleStat] = []
+        let activeSource = WordSource(rawValue: UserDefaults.standard.string(forKey: "french_source_v1") ?? "") ?? .enavant
+        for src in WordSource.allCases {
+            let ids = bank.words(for: src).map(\.id)
+            let t = tally(ids, frenchMemory)
+            modules.append(CoachModuleStat(name: src.label,
+                                           total: ids.count, studied: t.studied,
+                                           graduated: t.graduated, due: t.due,
+                                           newToday: src == activeSource ? (frenchPlan?.queue.count ?? 0) : 0))
+        }
+        for subject in [ScienceStore.Subject.bio, .chem] {
+            let points = sci.points(for: subject)
+            let formulas = sci.formulas(for: subject)
+            let ids = points.map(\.id) + formulas.map { "f" + $0.id }
+            let t = tally(ids, scienceMemory)
+            modules.append(CoachModuleStat(name: subject.label,
+                                           total: ids.count, studied: t.studied,
+                                           graduated: t.graduated, due: t.due,
+                                           newToday: sciencePlan?.newQueues[subject.rawValue]?.ids.count ?? 0))
+        }
+
+        let gap = max(StudyEngine.openState(plan: frenchPlan ?? .initial(today: day), now: now).gap,
+                      sciencePlan.map { StudyEngine.daysBetween($0.lastOpenDate, day) } ?? 0)
+        let due = modules.reduce(0) { $0 + $1.due }
+        let headline = gap >= SmartPlanner.gapStopNewDays
+            ? "断更 \(gap) 天：新卡全停，先清到期旧账"
+            : due > SmartPlanner.reviewCapBase
+                ? "到期 \(due) 条超过上限，按超期顺序分批清"
+                : "到期 \(due) 条按艾宾浩斯正常排，配当日新卡"
+
+        return GlobalCoachSnapshot(date: day, modules: modules, gapDays: gap,
+                                   streak: frenchPlan?.streak ?? sciencePlan?.streak ?? 1,
+                                   headline: headline)
+    }
+
+    private static func decode<T: Codable>(key: String) -> T? {
+        guard let data = UserDefaults.standard.data(forKey: key) else { return nil }
+        return try? JSONDecoder().decode(T.self, from: data)
+    }
+}
+
+/// 当天已写入的方案，跨模块共用；每日只生成一次。
+struct DailyCoachRecord: Codable {
+    var date: String
+    var headline: String
+    var detail: String
+    var moduleCount: Int
+}
+
 enum CoachPrompt {
     static let system = """
-    你是「BELLA 助手」的背诵教练，服务对象是一名初二学生，科目是法语、生物、化学。
-    每次收到的是学生打开 App 时的体检数据，以及本地按艾宾浩斯曲线排好的今日方案。
-    你的任务：复核这个方案是否合理，用 3~4 句中文说明今天为什么这么排、最该盯住什么、怎么防止再断更。
-    要求：具体可执行（说清先背什么、每背完一组做什么），不要空话套话，不要重复数据原话，
-    不要输出标题、列表符号、markdown 或 JSON，只输出一段正文，总字数不超过 140 字。
+    你是「BELLA 助手」的背诵教练，服务对象是一名初二学生，同时学法语（En Avant / 简明法语）、生物、化学四个模块。
+    每次收到的是四个模块的体检数据，以及本地按艾宾浩斯曲线排好的今日方案。
+    你的任务：复核这个方案是否合理，用 3~4 句中文说明今天四个模块各该怎么排、先背哪个、怎么防止再断更。
+    要求：具体可执行（说清先背哪个模块、每背完一组做什么），不要空话套话，不要重复数据原话，
+    不要输出标题、列表符号、markdown 或 JSON，只输出一段正文，总字数不超过 160 字。
     """
 }
 
 enum CoachService {
     /// OpenAI 兼容 /chat/completions。base_url / model / key 在「今日方案」页的设置里填。
+    /// v2 键：v0.5 存过的旧 base/model 会把 hy4-flash 默认值顶掉（hy4 深度推理 → 正文为空）。
+    /// 换键让旧值自然失效，不做兼容垫片；token 与端点无关，沿用原键。
     private enum Key {
-        static let base = "coach_base_url"
-        static let model = "coach_model"
+        static let base = "coach_base_url_v2"
+        static let model = "coach_model_v2"
         static let token = "coach_api_key"
     }
 
@@ -374,7 +481,7 @@ enum CoachService {
             case .notConfigured: return "还没填 Hy4 的模型名与 Key"
             case .badURL: return "Base URL 格式不对"
             case .http(let code, let body): return "接口返回 \(code)：\(body.prefix(120))"
-            case .empty: return "模型返回了空内容"
+            case .empty: return "模型 \(model) 只输出推理、正文为空；请在设置里改用 hy4-flash"
             }
         }
     }

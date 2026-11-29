@@ -136,6 +136,13 @@ final class AppStore: ObservableObject {
     @Published var coachLoading: Bool = false
     @Published var coachError: String?
 
+    // 全局今日方案：四模块共用一份 Hy4 分析，每天只生成一次并写入 UserDefaults
+    @Published var globalSnapshot: GlobalCoachSnapshot?
+    @Published var globalCoach: DailyCoachRecord?
+    @Published var globalCoachLoading = false
+    @Published var globalCoachError: String?
+    @Published var showSettings = false
+
     // 变位表
     @Published var verbIndex: Int = 0
     @Published var tenseIndex: Int = 0
@@ -255,7 +262,62 @@ final class AppStore: ObservableObject {
         withAnimation(.easeOut(duration: 0.55)) { ringProgress = ringFraction }
     }
 
-    // MARK: 今日方案 / AI 教练
+    // MARK: 全局今日方案（四模块，每天一次）
+
+    private enum CoachKey {
+        static let record = "coach_daily_record_v1"
+    }
+
+    /// 每天首次进入任意模块时调用：读四模块快照；当天已有 Hy4 方案就直接复用，
+    /// 否则异步分析一次并写入 UserDefaults。断网 / Key 失效时本地方案照常可用。
+    func ensureDailyCoach(force: Bool = false) {
+        let snapshot = GlobalCoachSnapshot.load()
+        globalSnapshot = snapshot
+        let today = snapshot.date
+
+        let saved: DailyCoachRecord? = AppStore.decode(DailyCoachRecord.self, key: CoachKey.record)
+        if !force, let saved, saved.date == today, !saved.detail.isEmpty {
+            globalCoach = saved
+            globalCoachError = nil
+            globalCoachLoading = false
+            return
+        }
+        guard CoachService.isConfigured else {
+            globalCoach = nil
+            globalCoachError = CoachService.CoachError.notConfigured.errorDescription
+            globalCoachLoading = false
+            return
+        }
+        globalCoachLoading = true
+        globalCoachError = nil
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                let text = try await CoachService.ask(snapshot.promptText)
+                let record = DailyCoachRecord(date: today, headline: snapshot.headline,
+                                              detail: text, moduleCount: snapshot.modules.count)
+                self.defaults.set(try? JSONEncoder().encode(record), forKey: CoachKey.record)
+                await MainActor.run {
+                    self.globalCoach = record
+                    self.globalCoachLoading = false
+                }
+            } catch {
+                await MainActor.run {
+                    self.globalCoachError = error.localizedDescription
+                    self.globalCoachLoading = false
+                }
+            }
+        }
+    }
+
+    /// 设置页改完接入信息后：清当天缓存并重新分析一次
+    func refreshDailyCoach() {
+        defaults.removeObject(forKey: CoachKey.record)
+        globalCoach = nil
+        ensureDailyCoach(force: true)
+    }
+
+    // MARK: 今日方案 / AI 教练（法语单模块，保留给旧入口）
 
     /// 打开复盘页：先给本地规则方案，再按需请求 Hy4；同一天内不重复请求
     func loadCoach(force: Bool = false) {

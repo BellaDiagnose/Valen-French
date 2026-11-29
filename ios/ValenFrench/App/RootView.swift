@@ -13,6 +13,8 @@ struct PageNavBar: View {
     var ring: NavRingSpec?
     var ringOpen: Bool = false
     var onRingTap: () -> Void = {}
+    /// 首页左上角设置入口（其余页面左上角是回首页按钮）
+    var onSettings: () -> Void = {}
 
     var body: some View {
         ZStack {
@@ -35,6 +37,15 @@ struct PageNavBar: View {
                 if showHome {
                     Button(action: onHome) {
                         Image(systemName: "house.fill")
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundColor(Color(hex: 0x4A5B52))
+                            .frame(width: 34, height: 34)
+                            .background(Circle().fill(Color(hex: 0xE9EFEA)))
+                    }
+                    .buttonStyle(.plain)
+                } else {
+                    Button(action: onSettings) {
+                        Image(systemName: "gearshape.fill")
                             .font(.system(size: 15, weight: .semibold))
                             .foregroundColor(Color(hex: 0x4A5B52))
                             .frame(width: 34, height: 34)
@@ -86,7 +97,8 @@ struct RootView: View {
                        onHome: goHome,
                        ring: page == .home ? nil : ringSpec,
                        ringOpen: menuOpen,
-                       onRingTap: toggleMenu)
+                       onRingTap: toggleMenu,
+                       onSettings: { store.showSettings = true })
 
             ZStack(alignment: .topTrailing) {
                 Theme.bg.ignoresSafeArea()
@@ -138,7 +150,12 @@ struct RootView: View {
             CoachSheet()
                 .environmentObject(store)
         }
+        .sheet(isPresented: $store.showSettings) {
+            SettingsSheet()
+                .environmentObject(store)
+        }
         .onChange(of: page) { _ in menuOpen = false }
+        .onAppear { store.ensureDailyCoach() }
     }
 
     // MARK: 顶栏圆环
@@ -209,6 +226,7 @@ struct RootView: View {
     }
 
     private func openFrench(_ source: WordSource, _ tab: AppStore.Tab) {
+        store.ensureDailyCoach()
         if store.source != source { store.switchSource(source) }
         store.selectTab(tab)
         if tab == .quiz { store.buildQuiz() }
@@ -216,6 +234,7 @@ struct RootView: View {
     }
 
     private func openScience(_ subject: ScienceStore.Subject) {
+        store.ensureDailyCoach()
         scienceSubject = subject
         withAnimation(.easeOut(duration: 0.2)) { page = .science }
     }
@@ -531,6 +550,345 @@ struct CoachSheet: View {
             dismiss()
         } label: {
             Text("按这个方案开始 · \(store.plan.queue.count) 张")
+        }
+        .buttonStyle(PrimaryButtonStyle())
+        .padding(.horizontal, 16)
+        .padding(.top, 10)
+        .padding(.bottom, 6)
+        .background(.ultraThinMaterial)
+    }
+}
+
+// MARK: - 全局设置中心（首页左上角齿轮）
+
+/// 从「今日方案」扩展而来：四模块总览 + Hy4 分析 + 版本 / 教材 / API Key 管理。
+/// 每天首次进入模块先弹这里确认方案，之后可从首页齿轮随时打开。
+struct SettingsSheet: View {
+    /// 词库版本从 bundle 的 Words.json 读，避免改 WordBank 的公开接口
+    private static let bankVersion: String = {
+        guard let url = Bundle.main.url(forResource: "Words", withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let raw = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let v = raw["version"] else { return "—" }
+        return "\(v)"
+    }()
+
+    @EnvironmentObject private var store: AppStore
+    @Environment(\.dismiss) private var dismiss
+    @State private var baseURL = CoachService.baseURL
+    @State private var model = CoachService.model
+    @State private var token = CoachService.token
+    @State private var editingAPI = false
+
+    var body: some View {
+        NavigationStack {
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 12) {
+                    overviewCard
+                    coachCard
+                    apiCard
+                    materialsCard
+                    versionCard
+                }
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
+                .padding(.bottom, 20)
+            }
+            .background(Theme.bg.ignoresSafeArea())
+            .navigationTitle("设置 · 今日方案")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button("关闭") { dismiss() }
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundColor(Theme.primary)
+                }
+            }
+            .safeAreaInset(edge: .bottom) { startBar }
+            .onAppear {
+                store.globalSnapshot = store.globalSnapshot ?? GlobalCoachSnapshot.load()
+                store.ensureDailyCoach()
+            }
+        }
+    }
+
+    // MARK: 四模块总览
+
+    private var overviewCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text("今日方案 · 四模块")
+                    .font(.system(size: 14, weight: .heavy))
+                    .foregroundColor(Theme.ink)
+                Spacer(minLength: 0)
+                Text(store.globalSnapshot?.date ?? "")
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundColor(Theme.sub)
+            }
+
+            if let s = store.globalSnapshot {
+                HStack(spacing: 8) {
+                    tallyCell("\(s.gapDays)", "天没打开",
+                              s.gapDays >= SmartPlanner.gapStopNewDays ? Theme.warn : Theme.sub)
+                    tallyCell("\(s.totalDue)", "张到期", Theme.primary)
+                    tallyCell("\(s.totalGraduated)", "张固化", Theme.primary)
+                    tallyCell("\(s.streak)", "连续天", Theme.sub)
+                }
+
+                ForEach(s.modules, id: \.name) { m in
+                    HStack(spacing: 8) {
+                        Text(m.name)
+                            .font(.system(size: 12, weight: .bold))
+                            .foregroundColor(Theme.ink)
+                            .frame(width: 72, alignment: .leading)
+                        Text("已学 \(m.studied)/\(m.total)")
+                            .font(.system(size: 11))
+                            .foregroundColor(Theme.sub)
+                        Spacer(minLength: 2)
+                        Text("到期 \(m.due)")
+                            .font(.system(size: 11, weight: .bold))
+                            .foregroundColor(m.due > 0 ? Theme.warn : Theme.sub)
+                    }
+                }
+
+                Divider()
+                Text(s.headline)
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundColor(Theme.primary)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                Text("正在汇总四个模块…")
+                    .font(.system(size: 12))
+                    .foregroundColor(Theme.sub)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardSurface(radius: 18, padding: 16)
+    }
+
+    private func tallyCell(_ value: String, _ label: String, _ tint: Color) -> some View {
+        VStack(spacing: 3) {
+            Text(value)
+                .font(.system(size: 17, weight: .heavy, design: .rounded))
+                .foregroundColor(tint)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            Text(label)
+                .font(.system(size: 9.5, weight: .medium))
+                .foregroundColor(Theme.sub)
+                .lineLimit(1)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 9)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.chip.opacity(0.5)))
+    }
+
+    // MARK: Hy4 分析
+
+    private var coachCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 6) {
+                Text("Hy4 教练 · 四模块分析")
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundColor(Theme.ink)
+                if store.globalCoachLoading { ProgressView().scaleEffect(0.7) }
+                Spacer(minLength: 0)
+                Button("重新分析") { store.ensureDailyCoach(force: true) }
+                    .font(.system(size: 11.5, weight: .semibold))
+                    .foregroundColor(Theme.primary)
+                    .disabled(store.globalCoachLoading)
+            }
+
+            if let text = store.globalCoach?.detail {
+                Text(text)
+                    .font(.system(size: 13))
+                    .foregroundColor(Theme.ink)
+                    .lineSpacing(3)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else if let error = store.globalCoachError {
+                Text(error)
+                    .font(.system(size: 12))
+                    .foregroundColor(Theme.sub)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button("填写 Hy4 接入信息 →") { editingAPI = true }
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundColor(Theme.primary)
+            } else {
+                Text("Hy4 正在看四个模块的背诵情况…")
+                    .font(.system(size: 12))
+                    .foregroundColor(Theme.sub)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardSurface(radius: 18, padding: 14)
+    }
+
+    // MARK: AI 接入
+
+    private var apiCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text("AI API Token 管理")
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundColor(Theme.ink)
+                Spacer(minLength: 0)
+                Text(CoachService.isConfigured ? "已配置" : "未配置")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundColor(CoachService.isConfigured ? Theme.primary : Theme.warn)
+            }
+
+            if editingAPI {
+                settingsField("Base URL", text: $baseURL, placeholder: CoachService.defaultBase)
+                settingsField("模型名", text: $model, placeholder: "hy4-flash（推荐）")
+                settingsField("API Key", text: $token, placeholder: "sk-…", secure: true)
+                HStack(spacing: 8) {
+                    Button("保存并重分析") {
+                        CoachService.baseURL = baseURL.trimmingCharacters(in: .whitespacesAndNewlines)
+                        CoachService.model = model.trimmingCharacters(in: .whitespacesAndNewlines)
+                        CoachService.token = token.trimmingCharacters(in: .whitespacesAndNewlines)
+                        editingAPI = false
+                        store.refreshDailyCoach()
+                    }
+                    .buttonStyle(SoftButtonStyle(height: 38))
+                    Button("取消") {
+                        baseURL = CoachService.baseURL
+                        model = CoachService.model
+                        token = CoachService.token
+                        editingAPI = false
+                    }
+                    .buttonStyle(SoftButtonStyle(color: Theme.sub, height: 38))
+                }
+            } else {
+                Button { editingAPI = true } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "key.fill")
+                        Text("编辑 Base URL / 模型 / Key")
+                        Spacer(minLength: 0)
+                        Text("›")
+                    }
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundColor(Theme.sub)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 10)
+                    .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.chip.opacity(0.5)))
+                }
+                .buttonStyle(.plain)
+                Text("当前模型：\(CoachService.model) · 端点：\(CoachService.baseURL)")
+                    .font(.system(size: 10.5))
+                    .foregroundColor(Theme.sub)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardSurface(radius: 18, padding: 14)
+    }
+
+    private func settingsField(_ title: String, text: Binding<String>,
+                               placeholder: String, secure: Bool = false) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(title)
+                .font(.system(size: 10.5, weight: .medium))
+                .foregroundColor(Theme.sub)
+            if secure {
+                SecureField(placeholder, text: text)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .font(.system(size: 12))
+            } else {
+                TextField(placeholder, text: text)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .font(.system(size: 12))
+            }
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 7)
+        .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Theme.chip.opacity(0.55)))
+    }
+
+    // MARK: 教材信息
+
+    private var materialsCard: some View {
+        let words = WordBank.shared
+        let sci = ScienceBank.shared
+        return VStack(alignment: .leading, spacing: 7) {
+            Text("教材信息")
+                .font(.system(size: 13, weight: .bold))
+                .foregroundColor(Theme.ink)
+            materialRow("法语", "En Avant · \(words.words(for: .enavant).count) 词 / 简明法语 · \(words.words(for: .simple).count) 词")
+            materialRow("生物", "七、八年级 · \(sci.bioPoints.count) 知识点")
+            materialRow("化学", "八年级 · \(sci.chemPoints.count) 知识点 / \(sci.formulas.count) 公式")
+            materialRow("排卡", "艾宾浩斯 7 阶段 · 断更 3 天自动收口")
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardSurface(radius: 18, padding: 14)
+    }
+
+    private func materialRow(_ title: String, _ detail: String) -> some View {
+        HStack(alignment: .top, spacing: 8) {
+            Text(title)
+                .font(.system(size: 11.5, weight: .bold))
+                .foregroundColor(Theme.primary)
+                .frame(width: 36, alignment: .leading)
+            Text(detail)
+                .font(.system(size: 11.5))
+                .foregroundColor(Theme.sub)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+        }
+    }
+
+    // MARK: 版本信息
+
+    private var versionCard: some View {
+        let info = Bundle.main.infoDictionary
+        let version = info?["CFBundleShortVersionString"] as? String ?? "1.0"
+        let build = info?["CFBundleVersion"] as? String ?? "1"
+        let name = info?["CFBundleDisplayName"] as? String ?? "BELLA 助手"
+        return VStack(alignment: .leading, spacing: 6) {
+            Text("版本信息")
+                .font(.system(size: 13, weight: .bold))
+                .foregroundColor(Theme.ink)
+            HStack {
+                Text("应用")
+                    .font(.system(size: 11.5))
+                    .foregroundColor(Theme.sub)
+                Spacer(minLength: 0)
+                Text(name)
+                    .font(.system(size: 11.5, weight: .semibold))
+                    .foregroundColor(Theme.ink)
+            }
+            HStack {
+                Text("版本")
+                    .font(.system(size: 11.5))
+                    .foregroundColor(Theme.sub)
+                Spacer(minLength: 0)
+                Text("\(version) (\(build))")
+                    .font(.system(size: 11.5, weight: .semibold))
+                    .foregroundColor(Theme.ink)
+            }
+            HStack {
+                Text("题库版本")
+                    .font(.system(size: 11.5))
+                    .foregroundColor(Theme.sub)
+                Spacer(minLength: 0)
+                Text(Self.bankVersion)
+                    .font(.system(size: 11.5, weight: .semibold))
+                    .foregroundColor(Theme.ink)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardSurface(radius: 18, padding: 14)
+    }
+
+    // MARK: 开始
+
+    private var startBar: some View {
+        Button {
+            dismiss()
+        } label: {
+            Text("知道了，开始背诵")
         }
         .buttonStyle(PrimaryButtonStyle())
         .padding(.horizontal, 16)
