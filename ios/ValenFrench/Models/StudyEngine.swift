@@ -442,8 +442,8 @@ enum CoachService {
     /// 腾讯云大模型服务平台 TokenHub（OpenAI 兼容）。与 Valen-Learn 同一端点：
     /// https://tokenhub.tencentmaas.com/v1 —— 老的 api.hunyuan.cloud.tencent.com 只认旧 Key。
     static let defaultBase = "https://tokenhub.tencentmaas.com/v1"
-    /// 实测：hy4 / hy3 是深度推理模型，reasoning 会吃光 1200 token 导致 content 为空；
-    /// hy4-flash 在同样 prompt 下 finish=stop、正常返回 120 字正文。短文案必须用 flash。
+    /// hy4 / hy3 推理更重；flash 更快也更省。两者都已在请求里显式关闭 thinking，
+    /// 详见 Body.thinking 的注释。默认值保持 flash，用户也可在设置里切 hy4。
     static let defaultModel = "hy4-flash"
     /// 装机脚本从本机 gitignore 的 Key 文件注入到 Info.plist，公开仓库/CI 里没有 Key。
     private static let bundleToken = Bundle.main.object(forInfoDictionaryKey: "CoachAPIKey") as? String
@@ -481,17 +481,22 @@ enum CoachService {
             case .notConfigured: return "还没填 Hy4 的模型名与 Key"
             case .badURL: return "Base URL 格式不对"
             case .http(let code, let body): return "接口返回 \(code)：\(body.prefix(120))"
-            case .empty: return "模型 \(model) 只输出推理、正文为空；请在设置里改用 hy4-flash"
+            case .empty: return "模型 \(model) 没返回正文，请点「重新分析」重试"
             }
         }
     }
 
     private struct Message: Codable { let role: String; let content: String }
+    private struct Thinking: Codable { let type: String }
     private struct Body: Codable {
         let model: String
         let messages: [Message]
         let temperature: Double
         let max_tokens: Int
+        /// TokenHub 的 hy4 / hy4-flash 默认开推理。四模块 prompt 会让 reasoning 吃掉
+        /// 1200~2800 token，max_tokens 用尽后 content 直接为空（finish_reason=length）。
+        /// 这里显式关掉 thinking：实测 hy4 / hy4-flash 均返回 reasoning=0、正文正常。
+        let thinking: Thinking
     }
     private struct Reply: Codable {
         struct Choice: Codable {
@@ -513,12 +518,12 @@ enum CoachService {
         request.timeoutInterval = 30
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-        // 推理模型 reasoning 先吃 token，400  budget 会出现 content 为空；1200 给 flash 留够正文。
         let body = Body(model: model,
                         messages: [Message(role: "system", content: CoachPrompt.system),
                                    Message(role: "user", content: user)],
                         temperature: 0.4,
-                        max_tokens: 1200)
+                        max_tokens: 1200,
+                        thinking: Thinking(type: "disabled"))
         request.httpBody = try JSONEncoder().encode(body)
 
         let (data, response) = try await URLSession.shared.data(for: request)
