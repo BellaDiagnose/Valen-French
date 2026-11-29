@@ -134,6 +134,10 @@ struct RootView: View {
                 .environmentObject(store)
                 .interactiveDismissDisabled(true)
         }
+        .sheet(isPresented: $store.showCoach) {
+            CoachSheet()
+                .environmentObject(store)
+        }
         .onChange(of: page) { _ in menuOpen = false }
     }
 
@@ -268,5 +272,250 @@ struct TabBarView: View {
                 .fill(Theme.chip)
         )
         .animation(.easeOut(duration: 0.18), value: store.activeTab)
+    }
+}
+
+// MARK: - 今日方案（复盘 + Hy4 分析）
+
+/// 打开 App 时按最近的背诵情况复盘：断更几天、欠了多少张、最该先背什么，
+/// 再由 Hy4 复核一遍给一段人话建议。方案本身由 SmartPlanner 本地算好，AI 挂了也照样能背。
+struct CoachSheet: View {
+    @EnvironmentObject private var store: AppStore
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var baseURL = CoachService.baseURL
+    @State private var model = CoachService.model
+    @State private var token = CoachService.token
+    @State private var editing = false
+
+    var body: some View {
+        NavigationStack {
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 12) {
+                    vitals
+                    planCard
+                    coachCard
+                    if editing { settingsCard } else { settingsEntry }
+                }
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
+                .padding(.bottom, 20)
+            }
+            .background(Theme.bg.ignoresSafeArea())
+            .navigationTitle("今日方案")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button("关闭") { dismiss() }
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundColor(Theme.primary)
+                }
+            }
+            .safeAreaInset(edge: .bottom) { startBar }
+            .onAppear { store.loadCoach() }
+        }
+    }
+
+    // MARK: 体检
+
+    private var vitals: some View {
+        HStack(spacing: 8) {
+            vitalCell("\(store.gapDays)", "天没打开",
+                      store.gapDays >= SmartPlanner.gapStopNewDays ? Theme.warn : Theme.sub)
+            vitalCell("\(store.dailyPlan?.backlog ?? 0)", "张到期", Theme.primary)
+            vitalCell("\(store.dailyPlan?.overdueDays ?? 0)", "最久逾期天", Theme.warn)
+            vitalCell(completionText, "昨天完成", Theme.sub)
+        }
+    }
+
+    private func vitalCell(_ value: String, _ label: String, _ tint: Color) -> some View {
+        VStack(spacing: 3) {
+            Text(value)
+                .font(.system(size: 18, weight: .heavy, design: .rounded))
+                .foregroundColor(tint)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            Text(label)
+                .font(.system(size: 10, weight: .medium))
+                .foregroundColor(Theme.sub)
+                .lineLimit(1)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 10)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.surface))
+    }
+
+    private var completionText: String {
+        guard let rate = store.plan.yesterdayRate else { return "—" }
+        return "\(Int((rate * 100).rounded()))%"
+    }
+
+    // MARK: 方案
+
+    private var planCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(store.coachHeadline ?? store.dailyPlan?.headline ?? "正在排卡…")
+                .font(.system(size: 15, weight: .heavy))
+                .foregroundColor(Theme.ink)
+                .fixedSize(horizontal: false, vertical: true)
+
+            ForEach(Array((store.dailyPlan?.groups ?? []).enumerated()), id: \.offset) { _, group in
+                HStack(alignment: .top, spacing: 9) {
+                    Text("\(group.count)")
+                        .font(.system(size: 13, weight: .heavy, design: .rounded))
+                        .foregroundColor(.white)
+                        .frame(width: 30, height: 22)
+                        .background(Capsule().fill(group.count == 0 ? Theme.sub.opacity(0.45) : Theme.primary))
+
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(group.title)
+                            .font(.system(size: 13, weight: .bold))
+                            .foregroundColor(Theme.ink)
+                        Text(group.why)
+                            .font(.system(size: 11.5))
+                            .foregroundColor(Theme.sub)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 0)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardSurface(radius: 18, padding: 16)
+    }
+
+    // MARK: AI
+
+    private var coachCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 6) {
+                Text("Hy4 教练")
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundColor(Theme.ink)
+                if store.coachLoading { ProgressView().scaleEffect(0.7) }
+                Spacer(minLength: 0)
+                if !store.coachLoading {
+                    Button(store.coachText == nil ? "分析" : "重新分析") {
+                        store.loadCoach(force: true)
+                    }
+                    .font(.system(size: 11.5, weight: .semibold))
+                    .foregroundColor(Theme.primary)
+                }
+            }
+
+            if let text = store.coachText {
+                Text(text)
+                    .font(.system(size: 13))
+                    .foregroundColor(Theme.ink)
+                    .lineSpacing(3)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else if let error = store.coachError {
+                Text(error)
+                    .font(.system(size: 12))
+                    .foregroundColor(Theme.sub)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button("填 Hy4 接入信息 →") { editing = true }
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundColor(Theme.primary)
+            } else {
+                Text("Hy4 正在看最近的背诵情况…")
+                    .font(.system(size: 12))
+                    .foregroundColor(Theme.sub)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardSurface(radius: 18, padding: 14)
+    }
+
+    // MARK: 接入设置
+
+    private var settingsEntry: some View {
+        Button { editing = true } label: {
+            HStack(spacing: 6) {
+                Image(systemName: "slider.horizontal.3")
+                Text(CoachService.isConfigured ? "Hy4 接入：已配置" : "Hy4 接入：未配置")
+                Spacer(minLength: 0)
+                Text("›")
+            }
+            .font(.system(size: 12, weight: .medium))
+            .foregroundColor(Theme.sub)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 11)
+            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.surface))
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var settingsCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Hy4 接入（OpenAI 兼容接口）")
+                .font(.system(size: 12, weight: .bold))
+                .foregroundColor(Theme.ink)
+
+            field("Base URL", text: $baseURL, placeholder: CoachService.defaultBase)
+            field("模型名", text: $model, placeholder: "如 hunyuan-turbos / hy4")
+            field("API Key", text: $token, placeholder: "sk-…", secure: true)
+
+            HStack(spacing: 8) {
+                Button("保存") {
+                    CoachService.baseURL = baseURL.trimmingCharacters(in: .whitespacesAndNewlines)
+                    CoachService.model = model.trimmingCharacters(in: .whitespacesAndNewlines)
+                    CoachService.token = token.trimmingCharacters(in: .whitespacesAndNewlines)
+                    editing = false
+                    store.loadCoach(force: true)
+                }
+                .buttonStyle(SoftButtonStyle(height: 38))
+
+                Button("取消") {
+                    baseURL = CoachService.baseURL
+                    model = CoachService.model
+                    token = CoachService.token
+                    editing = false
+                }
+                .buttonStyle(SoftButtonStyle(color: Theme.sub, height: 38))
+            }
+            .padding(.top, 2)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardSurface(radius: 18, padding: 14)
+    }
+
+    private func field(_ title: String, text: Binding<String>, placeholder: String,
+                       secure: Bool = false) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(title)
+                .font(.system(size: 10.5, weight: .medium))
+                .foregroundColor(Theme.sub)
+            if secure {
+                SecureField(placeholder, text: text)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .font(.system(size: 12))
+            } else {
+                TextField(placeholder, text: text)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .font(.system(size: 12))
+            }
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 7)
+        .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Theme.chip.opacity(0.55)))
+    }
+
+    // MARK: 开始
+
+    private var startBar: some View {
+        Button {
+            store.startTodayPlan()
+            dismiss()
+        } label: {
+            Text("按这个方案开始 · \(store.plan.queue.count) 张")
+        }
+        .buttonStyle(PrimaryButtonStyle())
+        .padding(.horizontal, 16)
+        .padding(.top, 10)
+        .padding(.bottom, 6)
+        .background(.ultraThinMaterial)
     }
 }

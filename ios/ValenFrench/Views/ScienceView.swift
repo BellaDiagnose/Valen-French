@@ -122,6 +122,17 @@ struct ScienceView: View {
 
             deckHead
 
+            // 断更 / 积压时的一行解释，平时不出现
+            if !store.reviewNote.isEmpty {
+                Text(store.reviewNote)
+                    .font(.system(size: 10.5, weight: .medium))
+                    .foregroundColor(Color(hex: 0xB9683C))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.bottom, -2)
+            }
+
             if store.currentPoint != nil {
                 // 卡片吃掉「卡头与按钮之间」的全部高度：翻面 / 换卡都不动，按钮与提示永远贴底
                 flashCard(front: pointFront, back: pointBack)

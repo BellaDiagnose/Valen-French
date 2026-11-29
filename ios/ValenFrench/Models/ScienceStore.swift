@@ -172,6 +172,11 @@ final class ScienceStore: ObservableObject {
     @Published var deckDue: [String] = []
     @Published var deckFresh: [String] = []
 
+    // 打开时的体检：断更天数 / 到期总数 / 今日复习上限（SmartPlanner 同一套规则）
+    @Published var gapDays = 0
+    @Published var backlog = 0
+    @Published var reviewCap = SmartPlanner.reviewCapBase
+
     // 从计划清单进入的队列；为空 = 走今日卡组
     @Published var queueIDs: [String] = []
     @Published var queueKind: SciencePlanKind?
@@ -216,8 +221,13 @@ final class ScienceStore: ObservableObject {
     /// 跨天时作废旧队列、按昨天有没有背过累加连续天数
     func refreshDay() {
         let today = StudyEngine.dayString()
+        // 先算断更天数再覆盖 lastOpenDate，否则天天都是 0
+        gapDays = plan.lastOpenDate.isEmpty ? 0 : max(0, StudyEngine.daysBetween(plan.lastOpenDate, today))
         if plan.today != today {
-            plan.streak = plan.today.isEmpty ? 1 : (reviewedOn(plan.today) ? plan.streak + 1 : 1)
+            // 断更三天以上，连续天数归 1：中间那几天本来就没学
+            plan.streak = (gapDays >= SmartPlanner.gapStopNewDays || !reviewedOn(plan.today))
+                ? 1
+                : plan.streak + 1
             plan.today = today
             plan.newQueues = [:]
         }
@@ -232,17 +242,35 @@ final class ScienceStore: ObservableObject {
             return
         }
         let now = Date().timeIntervalSince1970
-        deckDue = pointsPool.compactMap { point -> String? in
+        let due = pointsPool.compactMap { point -> String? in
             guard let record = memory[point.id],
                   !record.isGraduated,
                   record.dueAt > 0,
                   record.dueAt <= now else { return nil }
             return point.id
         }.sorted { (memory[$0]?.dueAt ?? 0) < (memory[$1]?.dueAt ?? 0) }
-        deckFresh = ensureNewQueue(day: plan.today).filter { id in
+
+        // 一天背不完就只挑超期最久的，剩下的明后天按到期顺序补
+        reviewCap = SmartPlanner.reviewCap(accuracy: nil, completion: nil, gapDays: gapDays)
+        backlog = due.count
+        deckDue = Array(due.prefix(reviewCap))
+
+        let stopNew = gapDays >= SmartPlanner.gapStopNewDays || due.count > reviewCap
+        deckFresh = stopNew ? [] : ensureNewQueue(day: plan.today).filter { id in
             guard memory[id] == nil else { return false }
             return pointUnitFilter.isEmpty || pointByID[id]?.unit == pointUnitFilter
         }
+    }
+
+    /// 卡头下面的一行提示：只在断更 / 积压时出现，平时一个字不占
+    var reviewNote: String {
+        if gapDays >= SmartPlanner.gapStopNewDays {
+            return "断更 \(gapDays) 天 · 先清 \(deckDue.count) 张到期，新卡暂停"
+        }
+        if backlog > reviewCap {
+            return "到期积压 \(backlog) 张 · 今天先背超期最久的 \(deckDue.count) 张"
+        }
+        return ""
     }
 
     /// 当前学科的知识点池，按章节筛选后使用

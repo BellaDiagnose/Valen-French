@@ -76,7 +76,7 @@ struct PlanTabView: View {
             .frame(height: 9)
 
             HStack(spacing: 10) {
-                Label("每日 \(store.plan.dailyNewCount) 词", systemImage: "target")
+                Label("新卡 \(store.plan.dailyNewCount) 张/天", systemImage: "target")
                 Label("连续 \(store.plan.streak) 天", systemImage: "flame")
                 Spacer(minLength: 0)
                 Label("固化 \(store.stats.graduatedPercent)%", systemImage: "checkmark.seal")
@@ -93,18 +93,27 @@ struct PlanTabView: View {
     private var actionButtons: some View {
         VStack(spacing: 8) {
             Button {
-                store.startReview()
+                store.startTodayPlan()
             } label: {
-                Text("开始复习 · \(store.stats.dueCount) 词")
+                Text("开始今日背诵 · \(store.plan.queue.count) 张")
             }
             .buttonStyle(PrimaryButtonStyle())
 
-            Button {
-                store.startNew()
-            } label: {
-                Text("背今日新词 · \(store.plan.queue.count) 词")
+            HStack(spacing: 8) {
+                Button {
+                    store.startReview()
+                } label: {
+                    Text("只看待复习 · \(store.stats.dueCount)")
+                }
+                .buttonStyle(SoftButtonStyle(height: 46))
+
+                Button {
+                    store.showCoach = true
+                } label: {
+                    Text("今日方案 · Hy4")
+                }
+                .buttonStyle(SoftButtonStyle(color: Theme.sub, height: 46))
             }
-            .buttonStyle(SoftButtonStyle(height: 46))
         }
     }
 

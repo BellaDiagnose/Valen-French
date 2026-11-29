@@ -91,33 +91,6 @@ enum StudyEngine {
         return picked
     }
 
-    // MARK: 生成/刷新今日计划
-
-    static func buildDailyPlan(plan: StudyPlan,
-                               state: OpenState,
-                               words: [Word],
-                               memory: [String: MemoryRecord]) -> StudyPlan {
-        var next = plan
-        let yesterdayCompletion: Double? = plan.queue.isEmpty
-            ? nil
-            : Double(plan.doneCount) / Double(plan.queue.count)
-
-        if state.crossDay {
-            next.dailyNewCount = adjustDaily(current: plan.dailyNewCount,
-                                             accuracy: plan.lastQuizAccuracy,
-                                             completion: yesterdayCompletion)
-            next.queue = pickNewWords(words: words, memory: memory, count: next.dailyNewCount)
-            next.doneCount = 0
-            next.yesterdayRate = yesterdayCompletion
-            next.today = state.today
-            next.streak = (yesterdayCompletion ?? 0) > 0 ? plan.streak + 1 : 1
-        }
-
-        next.lastOpenDate = state.today
-        if state.forceQuiz { next.forceQuizDone = false }
-        return next
-    }
-
     // MARK: 记忆推进
 
     struct AdvanceResult {
@@ -133,13 +106,308 @@ enum StudyEngine {
 
     static func advance(previous: MemoryRecord?, delta: Int, now: Date = Date()) -> AdvanceResult {
         let prevStage = previous?.stage ?? -1
+        // 记住了：往下一档（1→2→4→7→15→30→60 天）
+        // 忘记了：按艾宾浩斯「遗忘即重学」，直接回第 1 档（间隔 1 天），
+        //         而不是只退一档——退一档会让 30 天的卡还挂 15 天，等于把错的记忆又锁死两周
         let stage = delta > 0
             ? min(graduatedStage, prevStage + 1)
-            : max(0, prevStage - 1)
+            : 0
         let ts = now.timeIntervalSince1970
         let due: TimeInterval = stage >= graduatedStage
             ? 0
             : ts + Double(stageDays[min(stage, stageDays.count - 1)]) * 86_400
         return AdvanceResult(stage: stage, dueAt: due, lastReview: ts, graduated: stage >= graduatedStage)
+    }
+}
+
+// MARK: - 每日智能排卡
+/// 打开 App 时按「到期复习 + 新卡定额」排出今日卡组，断更后自动收口。
+/// 规则是确定性的（无网络也能跑），AI 只负责复核和解释，不参与必须的调度。
+/// 与小程序 study.js 的 planDeck 同构，下一轮移植时逐条对齐。
+enum SmartPlanner {
+    /// 一天最多背多少张到期卡：超了就先挑超期最久的，剩下的往后摊
+    static let reviewCapBase = 40
+    static let reviewCapMin = 20
+    static let reviewCapMax = 80
+    /// 断更达 3 天即停发新卡，先清旧账
+    static let gapStopNewDays = 3
+
+    struct Group: Hashable {
+        let title: String
+        let count: Int
+        let why: String
+    }
+
+    struct Result {
+        var reviewIDs: [String] = []
+        var newIDs: [String] = []
+        var newQuota = 0
+        var reviewCap = 0
+        /// 到期总数（含今天没排进来的）
+        var backlog = 0
+        /// 今天暂时不排、往后摊的到期数
+        var deferred = 0
+        /// 最久逾期多少天
+        var overdueDays = 0
+        var studied = 0
+        var graduated = 0
+        /// 各档张数，下标 = stage（末位是已固化）
+        var stages: [Int] = []
+        var headline = ""
+        var groups: [Group] = []
+
+        var isEmpty: Bool { reviewIDs.isEmpty && newIDs.isEmpty }
+    }
+
+    struct Input {
+        var poolIDs: [String]
+        var memory: [String: MemoryRecord]
+        /// 可以作为新卡的候选（未学过，已按词库/课本顺序排好）
+        var newCandidates: [String]
+        var baseNewQuota: Int
+        var accuracy: Double?
+        var completion: Double?
+        var gapDays: Int
+        var now: Date = Date()
+    }
+
+    static func reviewCap(accuracy: Double?, completion: Double?, gapDays: Int) -> Int {
+        var cap = reviewCapBase
+        if let accuracy {
+            if accuracy >= 0.85 { cap += 10 } else if accuracy < 0.6 { cap -= 10 }
+        }
+        if let completion, completion < 0.5 { cap -= 10 }
+        if gapDays >= gapStopNewDays { cap -= 10 }
+        return max(reviewCapMin, min(reviewCapMax, cap))
+    }
+
+    static func plan(_ input: Input) -> Result {
+        var result = Result()
+        let now = input.now.timeIntervalSince1970
+        let today = StudyEngine.dayString(input.now)
+
+        var due: [(id: String, dueAt: TimeInterval)] = []
+        var hist = Array(repeating: 0, count: StudyEngine.stageDays.count + 1)
+        for id in input.poolIDs {
+            guard let record = input.memory[id] else { continue }
+            hist[min(max(record.stage, 0), StudyEngine.stageDays.count)] += 1
+            if record.isGraduated {
+                result.graduated += 1
+                continue
+            }
+            result.studied += 1
+            if record.dueAt > 0, record.dueAt <= now {
+                due.append((id, record.dueAt))
+            }
+        }
+        result.stages = hist
+        due.sort { $0.dueAt < $1.dueAt }
+
+        result.backlog = due.count
+        if let oldest = due.first {
+            let day = StudyEngine.dayString(Date(timeIntervalSince1970: oldest.dueAt))
+            result.overdueDays = max(0, StudyEngine.daysBetween(day, today))
+        }
+
+        result.reviewCap = reviewCap(accuracy: input.accuracy, completion: input.completion, gapDays: input.gapDays)
+        result.reviewIDs = due.prefix(result.reviewCap).map(\.id)
+        result.deferred = max(0, result.backlog - result.reviewIDs.count)
+
+        // 断更三天以上：新卡全停，先把到期卡背回来；积压没清完前新卡压到 5 张以内
+        var quota = max(0, input.baseNewQuota)
+        if input.gapDays >= gapStopNewDays {
+            quota = 0
+        } else if result.deferred > 0 {
+            quota = min(quota, 5)
+        }
+        result.newQuota = quota
+        result.newIDs = Array(input.newCandidates.prefix(quota))
+
+        result.headline = headline(for: result, gapDays: input.gapDays)
+        result.groups = groups(for: result, gapDays: input.gapDays)
+        return result
+    }
+
+    private static func headline(for result: Result, gapDays: Int) -> String {
+        if gapDays >= gapStopNewDays {
+            return "断更 \(gapDays) 天：先清 \(result.reviewIDs.count) 张到期卡，新卡暂停"
+        }
+        if result.deferred > 0 {
+            return "到期积压 \(result.backlog) 张：今天先补最超期的 \(result.reviewIDs.count) 张"
+        }
+        if result.reviewIDs.isEmpty {
+            return result.newIDs.isEmpty ? "今天没有待背内容" : "到期已清空：今天发 \(result.newIDs.count) 张新卡"
+        }
+        if result.newIDs.isEmpty {
+            return "\(result.reviewIDs.count) 张到期复习，新卡已达上限"
+        }
+        return "\(result.reviewIDs.count) 张到期复习 + \(result.newIDs.count) 张新卡"
+    }
+
+    private static func groups(for result: Result, gapDays: Int) -> [Group] {
+        var list: [Group] = []
+        if !result.reviewIDs.isEmpty {
+            let why: String
+            if result.deferred > 0 {
+                why = "按超期天数从久到近挑 \(result.reviewIDs.count) 张，剩下 \(result.deferred) 张明后天按到期顺序补"
+            } else if result.overdueDays >= 2 {
+                why = "其中超期最久的已欠 \(result.overdueDays) 天，先背它们"
+            } else {
+                why = "艾宾浩斯到期的卡，趁记忆还没掉队"
+            }
+            list.append(Group(title: "到期复习", count: result.reviewIDs.count, why: why))
+        }
+        if result.newIDs.isEmpty {
+            if gapDays >= gapStopNewDays || result.deferred > 0 {
+                list.append(Group(title: "新卡暂停", count: 0,
+                                  why: gapDays >= gapStopNewDays
+                                    ? "断更 \(gapDays) 天，旧账清完再加新词"
+                                    : "到期没清完，先不加新词，避免雪球越滚越大"))
+            }
+        } else {
+            list.append(Group(title: "新卡", count: result.newIDs.count,
+                              why: "按课本顺序发放（含之前没学完的部分），评完自动排下一次到期"))
+        }
+        return list
+    }
+}
+
+// MARK: - AI 教练（OpenAI 兼容接口，Hy4）
+
+/// 发给模型的体检数据。只带数据结论，不带原始词表，省 token 也避免隐私外泄。
+struct CoachSnapshot {
+    var subject: String
+    var gapDays: Int
+    var backlog: Int
+    var deferred: Int
+    var overdueDays: Int
+    var reviewCount: Int
+    var newCount: Int
+    var reviewCap: Int
+    var accuracy: Double?
+    var completion: Double?
+    var streak: Int
+    var studiedTotal: Int
+    var graduatedTotal: Int
+    var stages: [Int]
+    var headline: String
+
+    private func percent(_ value: Double?) -> String {
+        guard let value else { return "无数据" }
+        return "\(Int((value * 100).rounded()))%"
+    }
+
+    var promptText: String {
+        var lines: [String] = []
+        lines.append("科目：\(subject)")
+        lines.append("连续学习天数：\(streak) 天")
+        lines.append("距上次打开：\(gapDays) 天")
+        lines.append("已学 \(studiedTotal) 条，已固化 \(graduatedTotal) 条")
+        lines.append("今天到期 \(backlog) 张，今日排入 \(reviewCount) 张，往后摊 \(deferred) 张，最久逾期 \(overdueDays) 天")
+        lines.append("昨天完成率：\(percent(completion))；最近自测正确率：\(percent(accuracy))")
+        let ladder = StudyEngine.stageDays.enumerated()
+            .map { "\($0.element)天档 \(stages.indices.contains($0.offset) ? stages[$0.offset] : 0) 张" }
+            .joined(separator: "，")
+        lines.append("记忆阶段分布：\(ladder)，已固化 \(stages.last ?? 0) 张")
+        lines.append("本地按艾宾浩斯排出的方案：\(headline)")
+        return lines.joined(separator: "\n")
+    }
+}
+
+enum CoachPrompt {
+    static let system = """
+    你是「BELLA 助手」的背诵教练，服务对象是一名初二学生，科目是法语、生物、化学。
+    每次收到的是学生打开 App 时的体检数据，以及本地按艾宾浩斯曲线排好的今日方案。
+    你的任务：复核这个方案是否合理，用 3~4 句中文说明今天为什么这么排、最该盯住什么、怎么防止再断更。
+    要求：具体可执行（说清先背什么、每背完一组做什么），不要空话套话，不要重复数据原话，
+    不要输出标题、列表符号、markdown 或 JSON，只输出一段正文，总字数不超过 140 字。
+    """
+}
+
+enum CoachService {
+    /// OpenAI 兼容 /chat/completions。base_url / model / key 在「今日方案」页的设置里填。
+    private enum Key {
+        static let base = "coach_base_url"
+        static let model = "coach_model"
+        static let token = "coach_api_key"
+    }
+
+    static let defaultBase = "https://api.hunyuan.cloud.tencent.com/v1"
+
+    static var baseURL: String {
+        get { UserDefaults.standard.string(forKey: Key.base) ?? defaultBase }
+        set { UserDefaults.standard.set(newValue, forKey: Key.base) }
+    }
+
+    static var model: String {
+        get { UserDefaults.standard.string(forKey: Key.model) ?? "" }
+        set { UserDefaults.standard.set(newValue, forKey: Key.model) }
+    }
+
+    static var token: String {
+        get { UserDefaults.standard.string(forKey: Key.token) ?? "" }
+        set { UserDefaults.standard.set(newValue, forKey: Key.token) }
+    }
+
+    static var isConfigured: Bool { !model.isEmpty && !token.isEmpty }
+
+    enum CoachError: LocalizedError {
+        case notConfigured
+        case badURL
+        case http(Int, String)
+        case empty
+
+        var errorDescription: String? {
+            switch self {
+            case .notConfigured: return "还没填 Hy4 的模型名与 Key"
+            case .badURL: return "Base URL 格式不对"
+            case .http(let code, let body): return "接口返回 \(code)：\(body.prefix(120))"
+            case .empty: return "模型返回了空内容"
+            }
+        }
+    }
+
+    private struct Message: Codable { let role: String; let content: String }
+    private struct Body: Codable {
+        let model: String
+        let messages: [Message]
+        let temperature: Double
+        let max_tokens: Int
+    }
+    private struct Reply: Codable {
+        struct Choice: Codable {
+            struct Msg: Codable { let content: String? }
+            let message: Msg
+        }
+        let choices: [Choice]?
+    }
+
+    /// 30 秒拿不到就放弃，别把复盘页卡死（UI 有本地方案兜底）
+    static func ask(_ user: String) async throws -> String {
+        guard isConfigured else { throw CoachError.notConfigured }
+        guard let url = URL(string: baseURL.hasSuffix("/")
+                             ? baseURL + "chat/completions"
+                             : baseURL + "/chat/completions") else { throw CoachError.badURL }
+
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.timeoutInterval = 30
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        let body = Body(model: model,
+                        messages: [Message(role: "system", content: CoachPrompt.system),
+                                   Message(role: "user", content: user)],
+                        temperature: 0.4,
+                        max_tokens: 400)
+        request.httpBody = try JSONEncoder().encode(body)
+
+        let (data, response) = try await URLSession.shared.data(for: request)
+        if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
+            throw CoachError.http(http.statusCode, String(data: data, encoding: .utf8) ?? "")
+        }
+        guard let reply = try? JSONDecoder().decode(Reply.self, from: data),
+              let text = reply.choices?.first?.message.content?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !text.isEmpty else { throw CoachError.empty }
+        return text
     }
 }

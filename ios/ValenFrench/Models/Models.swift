@@ -67,6 +67,17 @@ struct StudyPlan: Codable {
     var streak: Int
     var forceQuizDone: Bool
 
+    // 智能排卡（SmartPlanner）产出的附加信息。
+    // 全部 optional：老存档没有这些键也能直接解码，不需要迁移。
+    /// 今日卡组里属于「到期复习」的那一段，其余是当日新卡
+    var reviewIDs: [String]? = nil
+    /// AI 教练文案的生成日期（yyyy-MM-dd），当天内不重复请求
+    var coachDate: String? = nil
+    /// 本地规则算出的方案标题，AI 失败时也照样显示
+    var coachHeadline: String? = nil
+    /// AI 教练正文（Hy4）
+    var coachDetail: String? = nil
+
     static func initial(today: String) -> StudyPlan {
         StudyPlan(today: today,
                   lastOpenDate: today,

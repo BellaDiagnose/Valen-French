@@ -125,6 +125,17 @@ final class AppStore: ObservableObject {
     @Published var forceQuizRight: Int = 0
     @Published var forceGapDays: Int = 0
 
+    // 今日方案 / AI 教练
+    @Published var dailyPlan: SmartPlanner.Result?
+    @Published var gapDays: Int = 0
+    @Published var showCoach: Bool = false
+    @Published var coachPending: Bool = false
+    @Published var coachSnapshot: CoachSnapshot?
+    @Published var coachText: String?
+    @Published var coachHeadline: String?
+    @Published var coachLoading: Bool = false
+    @Published var coachError: String?
+
     // 变位表
     @Published var verbIndex: Int = 0
     @Published var tenseIndex: Int = 0
@@ -154,12 +165,49 @@ final class AppStore: ObservableObject {
     // MARK: 启动 / 切库
 
     func refreshOnLaunch() {
-        let state = StudyEngine.openState(plan: plan)
-        var next = StudyEngine.buildDailyPlan(plan: plan, state: state,
-                                              words: words, memory: memory)
-        if next.queue.isEmpty {
-            next.queue = StudyEngine.pickNewWords(words: words, memory: memory, count: next.dailyNewCount)
+        let now = Date()
+        let state = StudyEngine.openState(plan: plan, now: now)
+        let yesterdayCompletion: Double? = plan.queue.isEmpty
+            ? nil
+            : Double(plan.doneCount) / Double(plan.queue.count)
+
+        // 新卡候选 = 没学过的词，按词库顺序（含之前没学完的课，不只当前课）
+        let candidates = StudyEngine.pickNewWords(words: words, memory: memory, count: 60)
+        let baseQuota = state.crossDay
+            ? StudyEngine.adjustDaily(current: plan.dailyNewCount,
+                                      accuracy: plan.lastQuizAccuracy,
+                                      completion: yesterdayCompletion)
+            : plan.dailyNewCount
+        let result = SmartPlanner.plan(.init(poolIDs: words.map(\.id),
+                                             memory: memory,
+                                             newCandidates: candidates,
+                                             baseNewQuota: baseQuota,
+                                             accuracy: plan.lastQuizAccuracy,
+                                             completion: yesterdayCompletion,
+                                             gapDays: state.gap,
+                                             now: now))
+        dailyPlan = result
+        gapDays = state.gap
+
+        var next = plan
+        if state.crossDay {
+            next.dailyNewCount = baseQuota
+            next.today = state.today
+            next.doneCount = 0
+            next.yesterdayRate = yesterdayCompletion
+            // 断更三天以上，连续天数归 1：昨天的完成率已经不代表最近状态
+            next.streak = (state.gap >= SmartPlanner.gapStopNewDays || (yesterdayCompletion ?? 0) <= 0)
+                ? 1
+                : plan.streak + 1
         }
+        // 今日卡组 = 到期复习（最该背的在前）+ 当额新卡；
+        // 同一天重开不清空已有队列，免得刚背过的卡又被重新排一遍
+        if state.crossDay || plan.queue.isEmpty {
+            next.queue = result.reviewIDs + result.newIDs
+            next.reviewIDs = result.reviewIDs
+        }
+        next.lastOpenDate = state.today
+        if state.forceQuiz { next.forceQuizDone = false }
         plan = next
         persistPlan()
 
@@ -167,6 +215,10 @@ final class AppStore: ObservableObject {
         forceGapDays = state.gap
         forceQuizLeft = showForceQuiz ? StudyEngine.forceQuizQuestions : 0
         forceQuizRight = 0
+
+        // 断更回来：先热身自测，再弹「今日方案」复盘（两个弹层不能同时出现）
+        coachPending = state.gap >= SmartPlanner.gapStopNewDays
+        showCoach = coachPending && !showForceQuiz
 
         ringProgress = ringFraction
         rebuild()
@@ -178,16 +230,98 @@ final class AppStore: ObservableObject {
         source = newSource
         defaults.set(newSource.rawValue, forKey: Key.source)
         lessonFilter = 0
+
+        // 换词库 = 换一个池子：今日卡组按新池子的到期情况重排（不涉及跨天，所以 gap 传 0）
+        let pool = bank.words(for: newSource)
+        let candidates = StudyEngine.pickNewWords(words: pool, memory: memory, count: 60)
+        let result = SmartPlanner.plan(.init(poolIDs: pool.map(\.id),
+                                             memory: memory,
+                                             newCandidates: candidates,
+                                             baseNewQuota: plan.dailyNewCount,
+                                             accuracy: plan.lastQuizAccuracy,
+                                             completion: nil,
+                                             gapDays: 0))
+        dailyPlan = result
+        gapDays = 0
+
         var next = plan
-        next.queue = StudyEngine.pickNewWords(words: bank.words(for: newSource),
-                                              memory: memory,
-                                              count: next.dailyNewCount)
+        next.queue = result.reviewIDs + result.newIDs
+        next.reviewIDs = result.reviewIDs
         next.doneCount = 0
         plan = next
         persistPlan()
         ringProgress = ringFraction
         rebuild()
         withAnimation(.easeOut(duration: 0.55)) { ringProgress = ringFraction }
+    }
+
+    // MARK: 今日方案 / AI 教练
+
+    /// 打开复盘页：先给本地规则方案，再按需请求 Hy4；同一天内不重复请求
+    func loadCoach(force: Bool = false) {
+        guard let result = dailyPlan else { return }
+        let today = StudyEngine.dayString()
+        let snapshot = CoachSnapshot(subject: subjectTitle,
+                                     gapDays: gapDays,
+                                     backlog: result.backlog,
+                                     deferred: result.deferred,
+                                     overdueDays: result.overdueDays,
+                                     reviewCount: result.reviewIDs.count,
+                                     newCount: result.newIDs.count,
+                                     reviewCap: result.reviewCap,
+                                     accuracy: plan.lastQuizAccuracy,
+                                     completion: plan.yesterdayRate,
+                                     streak: plan.streak,
+                                     studiedTotal: result.studied,
+                                     graduatedTotal: result.graduated,
+                                     stages: result.stages,
+                                     headline: result.headline)
+        coachSnapshot = snapshot
+        coachHeadline = result.headline
+
+        if !force, plan.coachDate == today, let cached = plan.coachDetail, !cached.isEmpty {
+            coachText = cached
+            coachError = nil
+            coachLoading = false
+            return
+        }
+        guard CoachService.isConfigured else {
+            coachText = nil
+            coachError = CoachService.CoachError.notConfigured.errorDescription
+            coachLoading = false
+            return
+        }
+        coachLoading = true
+        coachError = nil
+        Task {
+            do {
+                let text = try await CoachService.ask(snapshot.promptText)
+                coachLoading = false
+                coachText = text
+                var next = plan
+                next.coachDate = today
+                next.coachHeadline = snapshot.headline
+                next.coachDetail = text
+                plan = next
+                persistPlan()
+            } catch {
+                coachLoading = false
+                coachError = error.localizedDescription
+            }
+        }
+    }
+
+    /// 复盘页点「按这个方案开始」：今天的队列已经在 plan.queue 里，直接回卡片
+    func startTodayPlan() {
+        showCoach = false
+        coachPending = false
+        activeTab = .card
+        isReviewMode = false
+        rebuild()
+    }
+
+    private var subjectTitle: String {
+        source == .enavant ? "法语 · En Avant" : "法语 · 简明法语"
     }
 
     func selectTab(_ tab: Tab) {
@@ -378,7 +512,7 @@ final class AppStore: ObservableObject {
     func startNew() {
         let ids = plan.queue
         guard !ids.isEmpty else {
-            showToast("今日新词已学完")
+            showToast("今天的卡组已经背完了 🎉")
             return
         }
         activeWordIDs = ids
@@ -490,6 +624,14 @@ final class AppStore: ObservableObject {
         showForceQuiz = false
         buildQuiz()
         showToast("热身完成 \(Int((accuracy * 100).rounded()))% · 明日 \(next.dailyNewCount) 词/天")
+        // 热身完再弹复盘：两个弹层不能同时压在一个视图上，等前一个收完再弹
+        if coachPending {
+            coachPending = false
+            Task {
+                try? await Task.sleep(nanoseconds: 420_000_000)
+                showCoach = true
+            }
+        }
     }
 
     var quizAccuracy: Int {
