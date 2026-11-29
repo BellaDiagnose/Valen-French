@@ -1,6 +1,7 @@
 {
   "pages": [
     "pages/home/home",
+    "pages/settings/settings",
     "pages/french/french",
     "pages/science/science"
   ],

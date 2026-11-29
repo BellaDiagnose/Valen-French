@@ -4,6 +4,7 @@
 const { wordList } = require('../french/data.js');
 const { enavantWords } = require('../french/enavant.js');
 const S = require('../french/study.js');
+const NAV = require('../common/nav-bar.js');
 const BIO = require('../science/data-bio.js');
 const CHEM = require('../science/data-chem.js');
 const FORMULA = require('../science/data-formula.js');
@@ -79,7 +80,7 @@ function studiedToday(memory, source) {
 }
 
 Page({
-  data: {
+  data: Object.assign(NAV.navMetrics(), {
     modules: [],
     due: 0,
     done: 0,
@@ -90,7 +91,7 @@ Page({
     studiedTotal: 0,
     graduatedTotal: 0,
     rings: []
-  },
+  }),
 
   onLoad() {
     this.refresh();
@@ -133,6 +134,12 @@ Page({
     const todayPercent = target ? Math.round(done / target * 100) : 100;
     const memoryPercent = studiedTotal ? Math.round((studiedTotal - due) / studiedTotal * 100) : 0;
     const solidPercent = studiedTotal ? Math.round(graduatedTotal / studiedTotal * 100) : 0;
+    getApp().globalData.homeSnapshot = {
+      modules,
+      due,
+      streak: plan.streak || 1,
+      gapDays: 0
+    };
     this.setData({
       modules,
       due,
@@ -149,6 +156,10 @@ Page({
         { key: 'solid', label: '长期固化', value: graduatedTotal + '/' + studiedTotal, tone: solidPercent, color: '#3e7f9e' }
       ]
     });
+  },
+
+  onOpenSettings() {
+    wx.navigateTo({ url: '/pages/settings/settings' });
   },
 
   onModuleTap(e) {

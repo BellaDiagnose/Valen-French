@@ -1,5 +1,11 @@
 <!--pages/home/home.wxml —— BELLA 助手独立 landing page-->
 <view class="home-page">
+  <view class="home-nav" style="padding-top: {{navStatusBar}}px;">
+    <view class="home-nav-row">
+      <view class="setting-btn" bindtap="onOpenSettings" hover-class="setting-btn-hover">⚙</view>
+      <view class="home-nav-title">BELLA 助手</view>
+    </view>
+  </view>
 
   <view class="bento-hero">
     <view class="hero-copy">

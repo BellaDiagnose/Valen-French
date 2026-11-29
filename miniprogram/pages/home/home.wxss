@@ -11,6 +11,26 @@
   animation: homeRise 0.25s ease;
 }
 
+.home-nav-row {
+  height: 88rpx;
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+.setting-btn {
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 50%;
+  background: #e4f1e9;
+  color: #0f8a5a;
+  font-size: 34rpx;
+  font-weight: 700;
+  line-height: 56rpx;
+  text-align: center;
+}
+.setting-btn-hover { background: #cfe6d8; }
+.home-nav-title { font-size: 30rpx; font-weight: 800; color: #162b21; }
+
 @keyframes homeRise {
   from { opacity: 0; transform: translateY(12rpx); }
   to   { opacity: 1; transform: translateY(0); }
