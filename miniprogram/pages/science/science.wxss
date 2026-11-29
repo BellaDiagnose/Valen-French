@@ -760,3 +760,53 @@
   color: #8ea196;
   padding: 20rpx 0 8rpx;
 }
+
+/* ============ 知识点页（按章节浏览） ============ */
+.points-head { margin-bottom: 20rpx; }
+.points-title {
+  font-size: 30rpx;
+  font-weight: 800;
+  color: #162b21;
+}
+.points-sub {
+  margin-top: 6rpx;
+  font-size: 21rpx;
+  color: #8ea196;
+}
+.browse-point {
+  background: #ffffff;
+  border-radius: 20rpx;
+  padding: 20rpx 22rpx;
+  margin-bottom: 14rpx;
+  box-shadow: 0 6rpx 18rpx rgba(16, 38, 29, 0.05);
+}
+.bp-head {
+  display: flex;
+  align-items: baseline;
+  gap: 14rpx;
+}
+.bp-cn {
+  font-size: 25rpx;
+  font-weight: 800;
+  color: #162b21;
+}
+.bp-en {
+  flex: 1;
+  min-width: 0;
+  font-size: 20rpx;
+  color: #0f8a5a;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.bp-def {
+  margin-top: 10rpx;
+  font-size: 21rpx;
+  line-height: 1.5;
+  color: #5e7368;
+}
+.bp-chapter {
+  margin-top: 10rpx;
+  font-size: 18rpx;
+  color: #a4b3aa;
+}

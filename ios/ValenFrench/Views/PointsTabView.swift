@@ -7,6 +7,7 @@ struct PointsTabView: View {
         ScrollView(showsIndicators: false) {
             VStack(spacing: 12) {
                 header
+                if store.source == .simple { lessonPicker }
                 filterChips
 
                 if store.source == .enavant {
@@ -37,6 +38,36 @@ struct PointsTabView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 4)
+    }
+
+    /// 简明法语课次筛选：从单词卡挪到这里，卡组按选定课次背
+    private var lessonPicker: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(store.lessonOptions) { option in
+                    let active = store.lessonFilter == option.value
+                    Button {
+                        store.setLessonFilter(option.value)
+                    } label: {
+                        VStack(spacing: 1) {
+                            Text(option.label)
+                                .font(.system(size: 13, weight: .semibold))
+                            Text("\(option.count) 词")
+                                .font(.system(size: 10, weight: .medium))
+                                .opacity(0.75)
+                        }
+                        .foregroundColor(active ? .white : Theme.sub)
+                        .frame(width: 68, height: 48)
+                        .background(
+                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .fill(active ? Theme.primary : Theme.chip)
+                        )
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.vertical, 2)
+        }
     }
 
     @ViewBuilder

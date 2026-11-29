@@ -10,7 +10,7 @@ enum ScienceQuizWay: String, CaseIterable, Identifiable {
 
 /// 科学独立页：七+八年级生物 / 八年级化学
 /// 与法语页、首页平行，共用 RootView 的 PageNavBar；切科目走顶栏圆环下拉。
-/// 结构与小程序 pages/science 对齐：四 tab（每日背诵 / 公式 / 自测 / 复习计划）
+/// 结构与小程序 pages/science 对齐：五 tab（每日背诵 / 知识点 / 公式 / 自测 / 复习计划）
 struct ScienceView: View {
     /// 首页模块卡 / 顶栏下拉进入时指定学科
     var initialSubject: ScienceStore.Subject?
@@ -48,6 +48,7 @@ struct ScienceView: View {
                 Group {
                     switch store.segment {
                     case .point: pointPane
+                    case .points: ScrollView(showsIndicators: false) { pointsPane }
                     case .formula: formulaBody
                     case .quiz: ScrollView(showsIndicators: false) { quizPane }
                     case .plan: ScrollView(showsIndicators: false) { planPane }
@@ -122,8 +123,6 @@ struct ScienceView: View {
 
     private var pointPane: some View {
         VStack(spacing: 10) {
-            unitPicker
-
             deckHead
 
             // 断更 / 积压时的一行解释，平时不出现
@@ -156,7 +155,7 @@ struct ScienceView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
-    /// 章节切换：与法语单词卡的课次 chip 同款（横向滚动、双行、选中实心）
+    /// 知识点页章节切换：横向滚动、双行、选中实心；每日背诵不显示
     private var unitPicker: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
@@ -189,11 +188,44 @@ struct ScienceView: View {
         .frame(height: 52)
     }
 
-    /// 卡组头标题：选了章节就显示完整章节名
-    private var deckTitle: String {
-        let unit = store.pointUnitTitle
-        return unit.isEmpty ? "\(store.subject.label) · 今日背诵" : "\(store.subject.label) · \(unit)"
+    /// 知识点页：章节筛选只在这里出现，卡片是全科 / 本章的完整清单
+    private var pointsPane: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            unitPicker
+
+            Text("\(store.pointUnitTitle.isEmpty ? "全部章节" : store.pointUnitTitle) · \(store.browsePoints.count) 条")
+                .font(.system(size: 11, weight: .medium))
+                .foregroundColor(Theme.sub)
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+            ForEach(store.browsePoints) { point in
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text(point.cn)
+                            .font(.system(size: 13, weight: .bold))
+                            .foregroundColor(Theme.ink)
+                        Text(point.en)
+                            .font(.system(size: 11, weight: .medium))
+                            .foregroundColor(Theme.primary)
+                            .lineLimit(1)
+                    }
+                    Text(point.defCn)
+                        .font(.system(size: 11))
+                        .foregroundColor(Theme.sub)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(point.chapter)
+                        .font(.system(size: 9.5, weight: .medium))
+                        .foregroundColor(Theme.sub.opacity(0.8))
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .cardSurface(radius: 14, padding: 12)
+            }
+        }
+        .padding(.bottom, 10)
     }
+
+    /// 卡组头标题：每日背诵只走当天计划，不显示章节
+    private var deckTitle: String { "\(store.subject.label) · 今日背诵" }
 
     /// 今日卡组头：单行——左边哪一组，右边当前卡阶段（队列里换成可点的队列标签）。
     /// 到期/新卡、今日进度都已在顶栏圆环，这里不重复（小程序 .deck-head 同构）
@@ -646,9 +678,6 @@ struct ScienceView: View {
     private var emptySub: String {
         if store.reviewedToday > 0 {
             return "今天共背 \(store.reviewedToday) 张 · 明天按 1→2→4→7 天间隔自动排卡"
-        }
-        if !store.pointUnitFilter.isEmpty {
-            return "换一章看看，或点「全部章节」回到今日整组"
         }
         return "这个科目已全部完成固化，想回顾去复习计划里翻"
     }

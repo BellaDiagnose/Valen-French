@@ -15,17 +15,6 @@
 
   <!-- ========== 模块一：单词卡 ========== -->
   <view wx:if="{{activeTab === 'card' && card}}" class="panel panel-fill">
-    <!-- 简明法语：按课次背诵 -->
-    <scroll-view wx:if="{{source === 'simple'}}" class="lesson-picker" scroll-x enable-flex>
-      <view
-        wx:for="{{lessonOptions}}" wx:key="value"
-        class="lesson-chip {{lessonFilter === item.value ? 'active' : ''}}"
-        data-lesson="{{item.value}}" bindtap="onLessonFilter"
-      >
-        <view class="lesson-chip-label">{{item.label}}</view>
-        <view class="lesson-chip-count">{{item.count}} 词</view>
-      </view>
-    </scroll-view>
     <view class="flashcard {{flipped ? 'is-flipped' : ''}}" bindtap="flipCard">
       <view class="face face-front">
         <view class="card-lesson">{{source === 'simple' ? '第 ' + card.unit + ' 课' : '第 ' + card.unit + ' 单元'}} · {{card.cat || card.pos || '词'}}</view>
@@ -253,6 +242,17 @@
 
   <!-- 简明法语：A1/A2 完整语法体系 -->
   <view wx:if="{{activeTab === 'points' && source === 'simple'}}" class="panel">
+    <!-- 课次筛选挪到知识点页；单词卡按这里选定的课次背 -->
+    <scroll-view class="lesson-picker" scroll-x enable-flex>
+      <view
+        wx:for="{{lessonOptions}}" wx:key="value"
+        class="lesson-chip {{lessonFilter === item.value ? 'active' : ''}}"
+        data-lesson="{{item.value}}" bindtap="onLessonFilter"
+      >
+        <view class="lesson-chip-label">{{item.label}}</view>
+        <view class="lesson-chip-count">{{item.count}} 词</view>
+      </view>
+    </scroll-view>
     <view class="points-head">
       <view class="points-title">简明法语 · 语法体系</view>
       <view class="points-sub">上册 A1 + A2 · 语音/入门/初级 30 课</view>

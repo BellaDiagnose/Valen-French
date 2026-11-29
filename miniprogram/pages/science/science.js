@@ -70,6 +70,7 @@ Page(Object.assign({}, NAV.methods, {
 
     tabs: [
       { key: 'point', label: '每日背诵' },
+      { key: 'points', label: '知识点' },
       { key: 'formula', label: '公式' },
       { key: 'quiz', label: '自测' },
       { key: 'plan', label: '复习计划' }
@@ -78,9 +79,10 @@ Page(Object.assign({}, NAV.methods, {
 
     // —— 每日背诵（知识点卡组）——
     pointIds: [],
-    pointUnits: [],          // 章节 chip：全部章节 + 各章（短名 + 条数）
-    pointUnitFilter: '',     // 空 = 全部章节
-    pointUnitTitle: '',      // 选中章节的完整名，显示在卡组头
+    pointUnits: [],          // 章节 chip：全部章节 + 各章（短名 + 条数），只在知识点页用
+    pointUnitFilter: '',     // 空 = 全部章节（知识点页浏览筛选，不影响每日卡组）
+    pointUnitTitle: '',      // 选中章节的完整名，显示在知识点页
+    browsePoints: [],        // 知识点页按章节筛出的清单
     pointQueue: null,        // 非空 = 从计划清单点进来的临时队列
     pointQueueLabel: '',
     pointQueueTone: '',
@@ -228,6 +230,7 @@ Page(Object.assign({}, NAV.methods, {
       pointUnits: this.buildPointUnits(subject),
       pointUnitFilter: '',
       pointUnitTitle: '',
+      browsePoints: this.browsePointList(subject, ''),
       activeTab: 'point',
       pointIndex: 0,
       pointQueue: null,
@@ -260,10 +263,13 @@ Page(Object.assign({}, NAV.methods, {
     return [{ key: '', label: '全部章节', short: '全部章节', count: points.length }].concat(units);
   },
 
-  // 当前科目按章节筛过的知识点池（未选章 = 全科）
+  // 每日卡组 / 自测始终用全科知识点；章节只在知识点页做浏览筛选
   pointPool() {
-    const points = BANK[this.data.subject].points;
-    const unit = this.data.pointUnitFilter;
+    return BANK[this.data.subject].points;
+  },
+
+  browsePointList(subject, unit) {
+    const points = BANK[subject].points;
     return unit ? points.filter((p) => p.unit === unit) : points;
   },
 
@@ -271,15 +277,11 @@ Page(Object.assign({}, NAV.methods, {
     const key = e.currentTarget.dataset.key || '';
     if (key === this.data.pointUnitFilter) return;
     const unit = BANK[this.data.subject].units.filter((u) => u.key === key)[0];
-    // 手动筛章等于退出计划队列
     this.setData({
       pointUnitFilter: key,
       pointUnitTitle: unit ? unit.label : '',
-      pointQueue: null,
-      pointQueueLabel: '',
-      pointQueueTone: '',
-      pointQueueMode: ''
-    }, () => this.showPoint(0));
+      browsePoints: this.browsePointList(this.data.subject, key)
+    });
   },
 
   // ==================== 通用工具 ====================
@@ -357,7 +359,7 @@ Page(Object.assign({}, NAV.methods, {
       if (m && m.stage < S.GRADUATED && m.dueAt && m.dueAt <= now) due.push(gid);
     });
     due.sort((a, b) => memory[a].dueAt - memory[b].dueAt);
-    // 新卡队列按科目定一次，但要落在当前章节里才进卡组
+    // 新卡队列按科目定一次，按当天计划走
     const newIds = kind === 'formula'
       ? []
       : this.ensureNewQueue().filter((gid) => !memory[gid] && poolGids.indexOf(gid) >= 0);

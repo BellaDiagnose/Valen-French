@@ -15,21 +15,9 @@
   <!-- ========== 模块一：每日背诵（今日卡组） ========== -->
   <!-- 只放「今天该背的」：到期复习 + 今日额度内的新卡，评过即离场 -->
   <view wx:if="{{activeTab === 'point'}}" class="panel panel-fill">
-    <!-- 章节切换：全部章节 + 各章短名与条数，选中即只在这一章里排卡 -->
-    <scroll-view wx:if="{{!pointQueue}}" class="unit-picker" scroll-x enable-flex>
-      <view
-        wx:for="{{pointUnits}}" wx:key="key"
-        class="unit-chip {{pointUnitFilter === item.key ? 'active' : ''}}"
-        data-key="{{item.key}}" bindtap="onPointUnit"
-      >
-        <view class="unit-chip-label">{{item.short}}</view>
-        <view class="unit-chip-count">{{item.count}} 条</view>
-      </view>
-    </scroll-view>
-
     <!-- 卡头只留「哪一组 + 当前卡阶段」；到期/新卡与今日进度都在顶栏圆环里，不再重复 -->
     <view class="deck-head">
-      <view class="deck-title">{{subject === 'bio' ? '生物' : '化学'}} · {{pointUnitTitle || '今日背诵'}}</view>
+      <view class="deck-title">{{subject === 'bio' ? '生物' : '化学'}} · 今日背诵</view>
       <view wx:if="{{pointQueueLabel}}" class="queue-tag {{pointQueueTone === 'study' ? 'is-study' : ''}}" data-kind="point" bindtap="exitQueue">{{pointQueueLabel}} ✕</view>
       <view wx:elif="{{point}}" class="stage-pill">{{pointStageLabel}}</view>
     </view>
@@ -91,8 +79,34 @@
       <view class="deck-empty-icon">✓</view>
       <view class="deck-empty-title">{{pointTodayDone ? '今天的卡片背完了' : (pointUnitTitle ? '本章没有待背卡片' : '今天没有要背的卡片')}}</view>
       <view wx:if="{{pointTodayDone}}" class="deck-empty-desc">今天共背 {{pointTodayDone}} 张 · 明天按 1→2→4→7 天间隔自动排卡</view>
-      <view wx:else class="deck-empty-desc">{{pointUnitTitle ? '换一章看看，或点「全部章节」回到今日整组' : '这个科目已全部完成固化，想回顾去复习计划里翻'}}</view>
+      <view wx:else class="deck-empty-desc">这个科目已全部完成固化，想回顾去复习计划里翻</view>
       <view class="btn-outline deck-empty-btn" bindtap="goPlan">看复习计划 →</view>
+    </view>
+  </view>
+
+  <!-- ========== 模块二：知识点（按章节浏览） ========== -->
+  <view wx:if="{{activeTab === 'points'}}" class="panel">
+    <scroll-view class="unit-picker" scroll-x enable-flex>
+      <view
+        wx:for="{{pointUnits}}" wx:key="key"
+        class="unit-chip {{pointUnitFilter === item.key ? 'active' : ''}}"
+        data-key="{{item.key}}" bindtap="onPointUnit"
+      >
+        <view class="unit-chip-label">{{item.short}}</view>
+        <view class="unit-chip-count">{{item.count}} 条</view>
+      </view>
+    </scroll-view>
+    <view class="points-head">
+      <view class="points-title">{{pointUnitTitle || '全部章节'}}</view>
+      <view class="points-sub">{{browsePoints.length}} 个知识点 · 章节筛选只在这里生效</view>
+    </view>
+    <view wx:for="{{browsePoints}}" wx:key="gid" class="browse-point">
+      <view class="bp-head">
+        <text class="bp-cn">{{item.cn}}</text>
+        <text class="bp-en">{{item.en}}</text>
+      </view>
+      <view class="bp-def">{{item.defCn}}</view>
+      <view class="bp-chapter">{{item.chapter}}</view>
     </view>
   </view>
 

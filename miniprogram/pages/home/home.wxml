@@ -78,29 +78,6 @@
       </view>
     </view>
 
-    <view class="bento-next">
-      <view class="next-top">
-        <view class="next-copy">
-          <view class="stat-label">学习节奏</view>
-          <view class="next-title">每天一点点，四块都顾到</view>
-        </view>
-        <view class="next-actions">
-          <view class="next-pill" data-tab="quiz" bindtap="onQuickTab">自测</view>
-          <view class="next-pill" data-tab="verb" bindtap="onQuickTab">变位</view>
-          <view class="next-pill" data-tab="points" bindtap="onQuickTab">知识点</view>
-        </view>
-      </view>
-
-      <view class="daily-word">
-        <view class="daily-word-title">今日一词 · Word of the Day</view>
-        <view class="daily-word-row" wx:for="{{dailyWords}}" wx:key="tag">
-          <text class="daily-word-tag">{{item.tag}}</text>
-          <text class="daily-word-fr">{{item.word}}</text>
-          <text class="daily-word-cn">{{item.meaning}}</text>
-          <text class="daily-word-note">{{item.note}}</text>
-        </view>
-      </view>
-    </view>
   </view>
 
 </view>

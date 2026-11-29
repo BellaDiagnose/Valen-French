@@ -5,10 +5,6 @@ struct CardTabView: View {
 
     var body: some View {
         VStack(spacing: 10) {
-            if store.source == .simple {
-                lessonPicker
-            }
-
             Group {
                 if let card = store.card {
                     FlipCardView(word: card)
@@ -33,37 +29,6 @@ struct CardTabView: View {
         }
         .padding(.horizontal, 16)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-    }
-
-    // MARK: 课次选择
-
-    private var lessonPicker: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                ForEach(store.lessonOptions) { option in
-                    let active = store.lessonFilter == option.value
-                    Button {
-                        store.setLessonFilter(option.value)
-                    } label: {
-                        VStack(spacing: 1) {
-                            Text(option.label)
-                                .font(.system(size: 13, weight: .semibold))
-                            Text("\(option.count) 词")
-                                .font(.system(size: 10, weight: .medium))
-                                .opacity(0.75)
-                        }
-                        .foregroundColor(active ? .white : Theme.sub)
-                        .frame(width: 68, height: 48)
-                        .background(
-                            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                .fill(active ? Theme.primary : Theme.chip)
-                        )
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-            .padding(.vertical, 2)
-        }
     }
 
     // MARK: 操作按钮

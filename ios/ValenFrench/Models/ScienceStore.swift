@@ -131,11 +131,12 @@ final class ScienceStore: ObservableObject {
     }
 
     enum Segment: String, CaseIterable, Identifiable {
-        case point, formula, quiz, plan
+        case point, points, formula, quiz, plan
         var id: String { rawValue }
         var label: String {
             switch self {
             case .point: return "每日背诵"
+            case .points: return "知识点"
             case .formula: return "公式"
             case .quiz: return "自测"
             case .plan: return "复习计划"
@@ -257,8 +258,7 @@ final class ScienceStore: ObservableObject {
 
         let stopNew = gapDays >= SmartPlanner.gapStopNewDays || due.count > reviewCap
         deckFresh = stopNew ? [] : ensureNewQueue(day: plan.today).filter { id in
-            guard memory[id] == nil else { return false }
-            return pointUnitFilter.isEmpty || pointByID[id]?.unit == pointUnitFilter
+            memory[id] == nil
         }
     }
 
@@ -273,11 +273,13 @@ final class ScienceStore: ObservableObject {
         return ""
     }
 
-    /// 当前学科的知识点池，按章节筛选后使用
-    private var pointsPool: [SciencePoint] {
-        let all = bank.points(for: subject)
-        guard !pointUnitFilter.isEmpty else { return all }
-        return all.filter { $0.unit == pointUnitFilter }
+    /// 当前学科全部知识点（每日卡组 / 自测都走全量，章节只在知识点页做浏览筛选）
+    private var pointsPool: [SciencePoint] { bank.points(for: subject) }
+
+    /// 知识点页按章节筛选后的浏览列表
+    var browsePoints: [SciencePoint] {
+        guard !pointUnitFilter.isEmpty else { return pointsPool }
+        return pointsPool.filter { $0.unit == pointUnitFilter }
     }
 
     /// 章节 chip：全部 + 当前学科各章
@@ -304,15 +306,9 @@ final class ScienceStore: ObservableObject {
         return bank.units(for: subject).first { $0.key == pointUnitFilter }?.label ?? ""
     }
 
+    /// 章节筛选只影响知识点页的浏览列表，不碰今日卡组
     func setPointUnitFilter(_ key: String) {
-        guard key != pointUnitFilter else { return }
         pointUnitFilter = key
-        pointIndex = 0
-        flipped = false
-        // 手动筛章等于退出计划队列
-        queueIDs = []
-        queueKind = nil
-        refreshDeck()
     }
 
     var deckIDs: [String] { deckDue + deckFresh }
