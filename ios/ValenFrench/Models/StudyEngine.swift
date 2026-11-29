@@ -332,7 +332,14 @@ enum CoachService {
         static let token = "coach_api_key"
     }
 
-    static let defaultBase = "https://api.hunyuan.cloud.tencent.com/v1"
+    /// 腾讯云大模型服务平台 TokenHub（OpenAI 兼容）。与 Valen-Learn 同一端点：
+    /// https://tokenhub.tencentmaas.com/v1 —— 老的 api.hunyuan.cloud.tencent.com 只认旧 Key。
+    static let defaultBase = "https://tokenhub.tencentmaas.com/v1"
+    /// 实测：hy4 / hy3 是深度推理模型，reasoning 会吃光 1200 token 导致 content 为空；
+    /// hy4-flash 在同样 prompt 下 finish=stop、正常返回 120 字正文。短文案必须用 flash。
+    static let defaultModel = "hy4-flash"
+    /// 装机脚本从本机 gitignore 的 Key 文件注入到 Info.plist，公开仓库/CI 里没有 Key。
+    private static let bundleToken = Bundle.main.object(forInfoDictionaryKey: "CoachAPIKey") as? String
 
     static var baseURL: String {
         get { UserDefaults.standard.string(forKey: Key.base) ?? defaultBase }
@@ -340,12 +347,17 @@ enum CoachService {
     }
 
     static var model: String {
-        get { UserDefaults.standard.string(forKey: Key.model) ?? "" }
+        get { UserDefaults.standard.string(forKey: Key.model) ?? defaultModel }
         set { UserDefaults.standard.set(newValue, forKey: Key.model) }
     }
 
     static var token: String {
-        get { UserDefaults.standard.string(forKey: Key.token) ?? "" }
+        get {
+            if let saved = UserDefaults.standard.string(forKey: Key.token), !saved.isEmpty {
+                return saved
+            }
+            return bundleToken?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        }
         set { UserDefaults.standard.set(newValue, forKey: Key.token) }
     }
 
@@ -394,11 +406,12 @@ enum CoachService {
         request.timeoutInterval = 30
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        // 推理模型 reasoning 先吃 token，400  budget 会出现 content 为空；1200 给 flash 留够正文。
         let body = Body(model: model,
                         messages: [Message(role: "system", content: CoachPrompt.system),
                                    Message(role: "user", content: user)],
                         temperature: 0.4,
-                        max_tokens: 400)
+                        max_tokens: 1200)
         request.httpBody = try JSONEncoder().encode(body)
 
         let (data, response) = try await URLSession.shared.data(for: request)

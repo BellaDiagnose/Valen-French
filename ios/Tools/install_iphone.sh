@@ -39,5 +39,27 @@ echo "→ 下载 $ASSET"
 curl -sL -H "Accept: application/octet-stream" -o "$OUT_DIR/$ASSET" "$url"
 ls -lh "$OUT_DIR/$ASSET" | awk '{print "  " $5, $9}'
 
+# 本机 Hy4 Key 注入：Key 只存在 gitignore 的本地文件，绝不进公开仓库 / CI / ipa 产物。
+# 运行时 CoachService 读 Info.plist 的 CoachAPIKey，用户设置页保存的值优先级更高。
+KEY_FILE="$(cd "$(dirname "$0")" && pwd)/.coach-key"
+INSTALL_IPA="$OUT_DIR/$ASSET"
+if [ -s "$KEY_FILE" ]; then
+  KEY="$(tr -d '\r\n ' < "$KEY_FILE")"
+  echo "→ 注入本机 Hy4 Key（来自 $(basename "$KEY_FILE")）"
+  STAGE="$OUT_DIR/.inject-stage"
+  rm -rf "$STAGE" && mkdir -p "$STAGE"
+  unzip -q "$OUT_DIR/$ASSET" -d "$STAGE"
+  PLIST="$STAGE/Payload/ValenFrench.app/Info.plist"
+  [ -f "$PLIST" ] || { echo "ipa 里找不到 Info.plist" >&2; exit 1; }
+  /usr/libexec/PlistBuddy -c "Delete :CoachAPIKey" "$PLIST" 2>/dev/null || true
+  /usr/libexec/PlistBuddy -c "Add :CoachAPIKey string $KEY" "$PLIST"
+  INSTALL_IPA="$OUT_DIR/ValenFrench-with-key.ipa"
+  rm -f "$INSTALL_IPA"
+  (cd "$STAGE" && zip -qry "$INSTALL_IPA" Payload)
+  rm -rf "$STAGE"
+else
+  echo "→ 未找到本机 Key（ios/Tools/.coach-key），App 内可在「今日方案」设置页填写"
+fi
+
 echo "→ 签名并安装"
-"$XT_BIN" install --udid "$UDID" "$OUT_DIR/$ASSET"
+"$XT_BIN" install --udid "$UDID" "$INSTALL_IPA"

@@ -9,3 +9,6 @@ ios/**/xcuserdata/
 ios/**/*.xcuserstate
 *.ipa
 *.dSYM.zip
+
+# 本机 Hy4 Key（装机脚本注入 ipa，不进仓库）
+ios/Tools/.coach-key

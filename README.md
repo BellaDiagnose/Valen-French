@@ -72,7 +72,9 @@ open ios/ValenFrench.xcodeproj
 | 忘记 | 按艾宾浩斯「遗忘即重学」直接回 1 天档（不是只退一档），避免 30 天的卡退成 15 天又锁死两周 |
 | 新卡顺序 | 按课本/词库顺序发放，之前没学完的课也会补进来，不跳课 |
 
-复盘页（每日背诵页 → 复习计划 →「今日方案 · Hy4」）展示体检数据（断更天数 / 到期张数 / 最久逾期 / 昨天完成率）、本地算好的分批方案，并调用 **Hy4 模型**（OpenAI 兼容 `chat/completions`）复核给一段人话建议；模型名 / Base URL / Key 在复盘页设置里填，当天的分析会缓存，AI 不通时方案照常能背。
+复盘页（每日背诵页 → 复习计划 →「今日方案 · Hy4」）展示体检数据（断更天数 / 到期张数 / 最久逾期 / 昨天完成率）、本地算好的分批方案，并调用 **Hy4 模型**复核给一段人话建议，当天的分析会缓存，AI 不通时方案照常能背。
+
+模型走腾讯云大模型服务平台 **TokenHub** 的 OpenAI 兼容端点（与 Valen-Learn 同一套）：默认 Base URL `https://tokenhub.tencentmaas.com/v1`、模型 `hy4-flash`（hy4/hy3 是深度推理模型，1200 token 全被 reasoning 吃掉、正文为空，短文案必须用 flash）；这三个值都能在复盘页设置里覆盖。Key **不进仓库 / 不进 CI / 不进 Release 的 ipa**：本机把 Key 放进 `ios/Tools/.coach-key`（已 gitignore），`install_iphone.sh` 签名安装前注入到 App 的 `Info.plist`（`CoachAPIKey`）；设置页手动保存的值优先级更高。换机后只需复制这个本地文件再跑装机脚本。
 
 ### 科学：生物 7/8 年级 + 化学 8 年级（两端）
 

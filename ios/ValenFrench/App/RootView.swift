@@ -473,7 +473,7 @@ struct CoachSheet: View {
                 .foregroundColor(Theme.ink)
 
             field("Base URL", text: $baseURL, placeholder: CoachService.defaultBase)
-            field("模型名", text: $model, placeholder: "如 hunyuan-turbos / hy4")
+            field("模型名", text: $model, placeholder: "hy4-flash（推荐）/ hy4 / hy3")
             field("API Key", text: $token, placeholder: "sk-…", secure: true)
 
             HStack(spacing: 8) {
