@@ -162,7 +162,7 @@ final class ScienceStore: ObservableObject {
     @Published var segment: Segment = .point
     @Published var showEnglish = false
     @Published var formulaUnitFilter = ""
-    /// 每日背诵的章节筛选（空 = 全部），与法语课次 chip 同义
+    /// 知识点页的章节浏览筛选（空 = 全部），不影响每日卡组
     @Published var pointUnitFilter = ""
     @Published var pointIndex = 0
     @Published var formulaIndex = 0
