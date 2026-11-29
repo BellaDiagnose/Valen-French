@@ -74,7 +74,7 @@ open ios/ValenFrench.xcodeproj
 
 复盘页（每日背诵页 → 复习计划 →「今日方案 · Hy4」）展示体检数据（断更天数 / 到期张数 / 最久逾期 / 昨天完成率）、本地算好的分批方案，并调用 **Hy4 模型**复核给一段人话建议，当天的分析会缓存，AI 不通时方案照常能背。
 
-模型走腾讯云大模型服务平台 **TokenHub** 的 OpenAI 兼容端点（与 Valen-Learn 同一套）：默认 Base URL `https://tokenhub.tencentmaas.com/v1`、模型 `hy4-flash`（hy4/hy3 是深度推理模型，1200 token 全被 reasoning 吃掉、正文为空，短文案必须用 flash）；这三个值都能在设置页覆盖。
+模型走腾讯云大模型服务平台 **TokenHub** 的 OpenAI 兼容端点（与 Valen-Learn 同一套）：默认 Base URL `https://tokenhub.tencentmaas.com/v1`、模型 `hy4-flash`；这三个值都能在设置页覆盖。请求里显式传 `thinking: {"type":"disabled"}` 关闭推理：四模块 prompt 会让 hy4 / hy4-flash 的 reasoning 涨到 1200~2800 token，用尽 `max_tokens` 后 `content` 直接为空（`finish_reason=length`）；关掉 thinking 后两者都稳定返回正文，所以模型名可自由切换。
 
 **设置中心**（首页左上角齿轮）：四模块今日方案总览（EA / 简明法语 / 生物 / 化学的已学、到期、固化）、Hy4 对四模块的每日分析、版本与教材信息、AI API Token 管理。每天首次进入任意模块时触发一次 Hy4 分析并写入 `coach_daily_record_v1`，当天后续模块直接复用，不重复请求；断网或 Key 失效时本地方案照常能背。Key **不进仓库 / 不进 CI / 不进 Release 的 ipa**：本机把 Key 放进 `ios/Tools/.coach-key`（已 gitignore），`install_iphone.sh` 签名安装前注入到 App 的 `Info.plist`（`CoachAPIKey`）；设置页手动保存的值优先级更高。换机后只需复制这个本地文件再跑装机脚本。
 
