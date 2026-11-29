@@ -507,6 +507,12 @@ final class ScienceStore: ObservableObject {
         refreshDeck()
     }
 
+    /// 只看待复习：走今日到期的知识点，不带新卡（公式仍走单独的公式入口）
+    func startDueReview() {
+        guard !deckDue.isEmpty else { showToast("今天没有待复习的知识点 🎉"); return }
+        openQueue(kind: .point, ids: deckDue, mode: .review, start: 0)
+    }
+
     func startFormulaReview() {
         let ids = planBuckets.due.filter { $0.kind == .formula }.map(\.cardID)
         guard !ids.isEmpty else { showToast("今天没有待复习的公式 🎉"); return }

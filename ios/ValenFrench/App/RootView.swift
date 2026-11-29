@@ -117,7 +117,8 @@ struct RootView: View {
                                 onStatsChange: { today, progress in
                                     scienceToday = today
                                     scienceProgress = progress
-                                })
+                                },
+                                onOpenSettings: { store.showSettings = true })
                         .transition(.opacity)
                 }
 

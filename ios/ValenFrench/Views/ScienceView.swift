@@ -20,6 +20,8 @@ struct ScienceView: View {
     var onSubjectChange: (ScienceStore.Subject) -> Void
     /// 今日已背 / 卡组进度，同步给顶栏圆环
     var onStatsChange: (Int, Double) -> Void
+    /// 打开全局「设置 · 今日方案」（与法语页同一入口）
+    var onOpenSettings: () -> Void
 
     @StateObject private var store = ScienceStore()
     @State private var quizWay: ScienceQuizWay = .choice
@@ -27,11 +29,13 @@ struct ScienceView: View {
     init(initialSubject: ScienceStore.Subject? = nil,
          onNavigate: @escaping (ModuleNavTarget) -> Void = { _ in },
          onSubjectChange: @escaping (ScienceStore.Subject) -> Void = { _ in },
-         onStatsChange: @escaping (Int, Double) -> Void = { _, _ in }) {
+         onStatsChange: @escaping (Int, Double) -> Void = { _, _ in },
+         onOpenSettings: @escaping () -> Void = {}) {
         self.initialSubject = initialSubject
         self.onNavigate = onNavigate
         self.onSubjectChange = onSubjectChange
         self.onStatsChange = onStatsChange
+        self.onOpenSettings = onOpenSettings
     }
 
     var body: some View {
@@ -901,12 +905,9 @@ struct ScienceView: View {
                 planStat("\(buckets.graduated.count)", "已固化", Theme.success)
             }
 
-            Button { store.startTodayDeck() } label: {
-                Text(store.deckIDs.isEmpty
-                     ? "开始今日背诵"
-                     : "开始今日背诵（\(store.deckIDs.count) 张）")
-            }
-            .buttonStyle(PrimaryButtonStyle())
+            planProgressCard
+
+            planActionButtons
 
             if store.formulaDueCount > 0 { formulaEntry }
 
@@ -944,6 +945,73 @@ struct ScienceView: View {
             RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .fill(tint.opacity(0.1))
         )
+    }
+
+    /// 今日进度，与法语页 PlanTabView.progressCard 同构
+    private var planProgressCard: some View {
+        let buckets = store.planBuckets
+        let percent = buckets.total > 0
+            ? Int((Double(buckets.graduated.count) / Double(buckets.total) * 100).rounded())
+            : 0
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                Text("今日进度")
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundColor(Theme.ink)
+                Spacer(minLength: 0)
+                Text("\(min(store.deckTotal, store.reviewedToday)) / \(store.deckTotal)")
+                    .font(.system(size: 13, weight: .bold, design: .rounded))
+                    .foregroundColor(Theme.primary)
+            }
+
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Theme.track)
+                    Capsule()
+                        .fill(LinearGradient(colors: [Theme.primary, Theme.primarySoft],
+                                             startPoint: .leading,
+                                             endPoint: .trailing))
+                        .frame(width: max(6, geo.size.width * store.deckProgress))
+                        .animation(.easeOut(duration: 0.55), value: store.deckProgress)
+                }
+            }
+            .frame(height: 9)
+
+            HStack(spacing: 10) {
+                Label("新卡 \(store.plan.dailyNewCount) 张/天", systemImage: "target")
+                Label("连续 \(store.plan.streak) 天", systemImage: "flame")
+                Spacer(minLength: 0)
+                Label("固化 \(percent)%", systemImage: "checkmark.seal")
+            }
+            .font(.system(size: 11, weight: .medium))
+            .foregroundColor(Theme.sub)
+            .labelStyle(TightLabelStyle())
+        }
+        .cardSurface(radius: 20, padding: 16)
+    }
+
+    /// 与法语页 actionButtons 同构：主按钮 + 只看待复习 + 设置
+    private var planActionButtons: some View {
+        VStack(spacing: 8) {
+            Button { store.startTodayDeck() } label: {
+                Text(store.deckIDs.isEmpty
+                     ? "开始今日背诵"
+                     : "开始今日背诵 · \(store.deckIDs.count) 张")
+            }
+            .buttonStyle(PrimaryButtonStyle())
+
+            HStack(spacing: 8) {
+                Button { store.startDueReview() } label: {
+                    Text("只看待复习 · \(store.deckDue.count)")
+                }
+                .buttonStyle(SoftButtonStyle(height: 46))
+
+                Button { onOpenSettings() } label: {
+                    Text("设置 · 今日方案")
+                }
+                .buttonStyle(SoftButtonStyle(color: Theme.sub, height: 46))
+            }
+        }
     }
 
     private var formulaEntry: some View {
