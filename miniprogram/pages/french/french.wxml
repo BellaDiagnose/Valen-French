@@ -13,7 +13,7 @@
     >{{item.label}}</view>
   </view>
 
-  <!-- ========== 模块一：单词卡 ========== -->
+  <!-- ========== 模块一：每日背诵 ========== -->
   <view wx:if="{{activeTab === 'card' && card}}" class="panel panel-fill">
     <view class="flashcard {{flipped ? 'is-flipped' : ''}}" bindtap="flipCard">
       <view class="face face-front">
@@ -242,7 +242,7 @@
 
   <!-- 简明法语：A1/A2 完整语法体系 -->
   <view wx:if="{{activeTab === 'points' && source === 'simple'}}" class="panel">
-    <!-- 课次筛选挪到知识点页；单词卡按这里选定的课次背 -->
+    <!-- 课次筛选挪到知识点页；每日背诵按这里选定的课次背 -->
     <scroll-view class="lesson-picker" scroll-x enable-flex>
       <view
         wx:for="{{lessonOptions}}" wx:key="value"

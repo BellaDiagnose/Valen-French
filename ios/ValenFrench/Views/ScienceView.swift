@@ -10,7 +10,7 @@ enum ScienceQuizWay: String, CaseIterable, Identifiable {
 
 /// 科学独立页：七+八年级生物 / 八年级化学
 /// 与法语页、首页平行，共用 RootView 的 PageNavBar；切科目走顶栏圆环下拉。
-/// 结构与小程序 pages/science 对齐：五 tab（每日背诵 / 知识点 / 公式 / 自测 / 复习计划）
+/// 结构与小程序 pages/science 对齐：五 tab（每日背诵 / 知识点 / 自测 / 公式 / 复习计划）
 struct ScienceView: View {
     /// 首页模块卡 / 顶栏下拉进入时指定学科
     var initialSubject: ScienceStore.Subject?
@@ -657,7 +657,7 @@ struct ScienceView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    // 四按钮走 Design 里的 CardActionRow（与法语单词卡同一份样式）
+    // 四按钮走 Design 里的 CardActionRow（与法语每日背诵卡同一份样式）
 
     private var rateHint: some View {
         Text("记住了 → 隔更久再背；忘记了 → 明天重来｜评完自动下一张")

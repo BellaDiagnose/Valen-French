@@ -112,7 +112,7 @@ struct SoftButtonStyle: ButtonStyle {
 // MARK: - 卡片底部四按钮
 
 /// ← 上一个 / 记住了 ✓ / 忘记了 ↻ / 下一个 →
-/// 法语单词卡、科学「每日背诵」「公式」共用这一份：
+/// 法语每日背诵卡、科学「每日背诵」「公式」共用这一份：
 /// 四个按钮同高 46、同圆角 14、同字号 15，任何时候两页看起来都是一个模子
 struct CardActionRow: View {
     var onPrev: () -> Void

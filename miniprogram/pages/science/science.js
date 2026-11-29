@@ -71,8 +71,8 @@ Page(Object.assign({}, NAV.methods, {
     tabs: [
       { key: 'point', label: '每日背诵' },
       { key: 'points', label: '知识点' },
-      { key: 'formula', label: '公式' },
       { key: 'quiz', label: '自测' },
+      { key: 'formula', label: '公式' },
       { key: 'plan', label: '复习计划' }
     ],
     activeTab: 'point',

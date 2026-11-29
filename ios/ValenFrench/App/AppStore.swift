@@ -66,11 +66,11 @@ struct QuizQuestion {
 @MainActor
 final class AppStore: ObservableObject {
     enum Tab: String, CaseIterable, Identifiable {
-        case card, quiz, verb, plan, points
+        case card, points, quiz, verb, plan
         var id: String { rawValue }
         var label: String {
             switch self {
-            case .card: return "单词卡"
+            case .card: return "每日背诵"
             case .quiz: return "自测"
             case .verb: return "变位表"
             case .plan: return "复习计划"
@@ -102,7 +102,7 @@ final class AppStore: ObservableObject {
     @Published var activeTab: Tab = .card
     @Published var toast: String?
 
-    // 单词卡
+    // 每日背诵
     @Published var activeWordIDs: [String] = []
     @Published var cardIndex: Int = 0
     @Published var flipped: Bool = false
@@ -826,7 +826,7 @@ final class AppStore: ObservableObject {
         }
     }
 
-    /// 从单词卡跳到对应变位表
+    /// 从每日背诵跳到对应变位表
     func studyVerbFromCard() {
         guard let current = card else { return }
         guard let index = bank.verbs.firstIndex(where: {

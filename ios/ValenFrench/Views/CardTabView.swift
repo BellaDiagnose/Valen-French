@@ -36,7 +36,7 @@ struct CardTabView: View {
     // 四按钮走 Design 里的 CardActionRow（与科学页同一份样式）
 }
 
-// MARK: - 翻面单词卡
+// MARK: - 翻面每日背诵卡
 
 struct FlipCardView: View {
     @EnvironmentObject private var store: AppStore

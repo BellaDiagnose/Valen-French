@@ -54,27 +54,29 @@
       </view>
     </view>
 
-    <view
-      wx:for="{{modules}}" wx:key="key"
-      class="bento-module" data-key="{{item.key}}" bindtap="onModuleTap"
-    >
-      <view class="module-accent" style="background: {{item.accent}}"></view>
-      <view class="module-top">
-        <view class="module-mark" style="background: {{item.tint}}; color: {{item.accent}}">{{item.mark}}</view>
-        <view class="module-go">↗</view>
-      </view>
-      <view class="module-name">{{item.name}}</view>
-      <view class="module-sub">{{item.sub}}</view>
-      <view class="module-progress-row">
-        <text class="module-percent" style="color: {{item.accent}}">{{item.percent}}%</text>
-        <text class="module-studied">已学 {{item.studied}}/{{item.total}}</text>
-      </view>
-      <view class="bento-bar">
-        <view class="bento-bar-fill" style="width: {{item.percent}}%; background: {{item.accent}}"></view>
-      </view>
-      <view class="module-foot">
-        <text>固化 {{item.graduated}}</text>
-        <text>待复习 {{item.due}}</text>
+    <view class="module-grid">
+      <view
+        wx:for="{{modules}}" wx:key="key"
+        class="bento-module" data-key="{{item.key}}" bindtap="onModuleTap"
+      >
+        <view class="module-accent" style="background: {{item.accent}}"></view>
+        <view class="module-top">
+          <view class="module-mark" style="background: {{item.tint}}; color: {{item.accent}}">{{item.mark}}</view>
+          <view class="module-go">↗</view>
+        </view>
+        <view class="module-name">{{item.name}}</view>
+        <view class="module-sub">{{item.sub}}</view>
+        <view class="module-progress-row">
+          <text class="module-percent" style="color: {{item.accent}}">{{item.percent}}%</text>
+          <text class="module-studied">已学 {{item.studied}}/{{item.total}}</text>
+        </view>
+        <view class="bento-bar">
+          <view class="bento-bar-fill" style="width: {{item.percent}}%; background: {{item.accent}}"></view>
+        </view>
+        <view class="module-foot">
+          <text>固化 {{item.graduated}}</text>
+          <text>待复习 {{item.due}}</text>
+        </view>
       </view>
     </view>
 

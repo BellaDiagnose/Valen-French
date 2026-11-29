@@ -49,11 +49,11 @@ function buildGrammarGroups() {
 Page(Object.assign({}, NAV.methods, {
   data: {
     tabs: [
-      { key: 'card', label: '单词卡' },
+      { key: 'card', label: '每日背诵' },
+      { key: 'points', label: '知识点' },
       { key: 'quiz', label: '自测' },
       { key: 'verb', label: '变位表' },
-      { key: 'plan', label: '复习计划' },
-      { key: 'points', label: '知识点' }
+      { key: 'plan', label: '复习计划' }
     ],
     activeTab: 'card',
 
@@ -90,7 +90,7 @@ Page(Object.assign({}, NAV.methods, {
     forceQuizLeft: 0,
     forceQuizDone: true,
 
-    // —— 单词卡 ——
+    // —— 每日背诵 ——
     activeWordIds: [],
     cardIndex: 0,
     card: null,
@@ -447,7 +447,7 @@ Page(Object.assign({}, NAV.methods, {
     if (key === 'quiz' && !this.data.quiz && !this.data.recall) this.buildQuiz();
   },
 
-  // ============ 单词卡 ============
+  // ============ 每日背诵 ============
   showCard(i) {
     const ids = this.data.activeWordIds;
     if (!ids || !ids.length) return;
@@ -713,7 +713,7 @@ Page(Object.assign({}, NAV.methods, {
 
   markVerbRemembered() { this.rateCurrentVerb(1); },
   markVerbForgotten() { this.rateCurrentVerb(-1); },
-  // 从单词卡跳到对应动词变位
+  // 从每日背诵跳到对应动词变位
   studyVerbFromCard() {
     const card = this.data.card;
     if (!card) return;

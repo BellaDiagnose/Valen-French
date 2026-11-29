@@ -40,7 +40,7 @@ struct PointsTabView: View {
         .padding(.horizontal, 4)
     }
 
-    /// 简明法语课次筛选：从单词卡挪到这里，卡组按选定课次背
+    /// 简明法语课次筛选：从每日背诵挪到这里，卡组按选定课次背
     private var lessonPicker: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {

@@ -131,7 +131,7 @@ final class ScienceStore: ObservableObject {
     }
 
     enum Segment: String, CaseIterable, Identifiable {
-        case point, points, formula, quiz, plan
+        case point, points, quiz, formula, plan
         var id: String { rawValue }
         var label: String {
             switch self {

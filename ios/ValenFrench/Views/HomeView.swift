@@ -219,10 +219,11 @@ struct HomeView: View {
         .frame(minHeight: minHeight, alignment: .top)
     }
 
-    /// 四张模块卡吃掉剩余高度，避免高屏下方留一大片空白
+    /// 四张模块卡吃掉剩余高度：hero(156) + 三环(~120) + 间距/padding(~58) ≈ 340。
+    /// 学习节奏卡移除后 fixed 同步下调，高屏放开上限，四张卡铺满剩余空间。
     private func cardHeight(for available: CGFloat) -> CGFloat {
-        let fixed = 427
-        return min(232, max(172, (available - CGFloat(fixed)) / 2))
+        let fixed: CGFloat = 340
+        return min(320, max(172, (available - fixed) / 2))
     }
 
     // MARK: Hero

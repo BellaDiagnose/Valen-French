@@ -2,6 +2,8 @@
 
 .home-page {
   min-height: 100vh;
+  display: flex;
+  flex-direction: column;
   padding: 8rpx 30rpx 60rpx;
   box-sizing: border-box;
   background: #f2f8f4;
@@ -66,8 +68,19 @@
 
 .bento-grid {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  flex: 1;
   gap: 20rpx;
+}
+.module-grid {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: stretch;
+  gap: 20rpx;
+}
+.module-grid .bento-module {
+  flex: 1 1 calc(50% - 10rpx);
 }
 .bento-module {
   width: calc(50% - 10rpx);
@@ -80,6 +93,7 @@
 /* Apple Watch 风格：外今日 / 中记忆 / 内固化，三色同心环 */
 .bento-rings {
   width: 100%;
+  flex: none;
   box-sizing: border-box;
   min-height: 240rpx;
   padding: 26rpx;
