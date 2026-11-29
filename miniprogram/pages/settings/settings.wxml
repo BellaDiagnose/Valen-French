@@ -53,7 +53,7 @@
       <view class="save-btn" bindtap="onSaveAPI">保存</view>
     </view>
     <view wx:else class="set-muted">
-      接口 {{baseURL}} · 模型 {{model}} · {{token ? 'Token 已配置' : 'Token 未配置'}
+      接口 {{baseURL}} · 模型 {{model}} · {{token ? 'Token 已配置' : 'Token 未配置'}}
     </view>
   </view>
 
