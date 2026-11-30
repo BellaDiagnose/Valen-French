@@ -1,38 +1,390 @@
+<!-- 学习助手 · 视觉与 docs/Bella_Valen_Full_App_Prototype.html 对齐 -->
 <view class="app">
- <view class="top"><button data-act="{{page==='home'?'settings':'home'}}" bindtap="action" class="icon">{{page==='home'?'⚙':'⌂'}}</button><text>{{student}} 助手</text><button wx:if="{{page==='study'}}" data-act="analytics" bindtap="action" class="icon">◔</button></view>
- <block wx:if="{{page==='home'}}">
-  <view class="hero"><view><text class="overline">{{student}} · TODAY</text><view class="headline">今天按计划学</view><text>按学习记录安排今日任务</text></view><picker range="{{[10,15,20,30,40,60]}}" bindchange="budget"><view class="budget"><text>{{minutes}}</text><view>分钟⌄</view></view></picker></view>
-  <button wx:for="{{tasks}}" wx:key="id" class="surface task" data-act="task" data-value="{{item.id}}" bindtap="action"><text>{{item.status==='completed'?'✓':index+1}}</text><view class="grow"><view>{{item.title}}</view><text class="sub">{{item.minutes}} 分 · {{item.done}}/{{item.target}}</text></view><text>→</text></button>
-  <view class="surface"><view class="row"><text class="title">掌握证据</text><button class="icon" data-act="analytics" bindtap="action">↗</button></view><view class="row"><text>到期 {{analytics.due}}</text><text>待核对 {{analytics.pending}}</text></view></view>
-  <view class="modules"><button wx:for="{{modules}}" wx:key="id" class="surface" data-act="module" data-value="{{item.id}}" bindtap="action"><view class="title">{{item.name}}</view><text class="sub">已学 {{item.studied}}/{{item.total}}</text><view>待复习 {{item.due}}</view></button></view>
- </block>
- <block wx:if="{{page==='settings'}}">
-  <view class="surface"><view class="title">学习档案</view><view class="row"><button wx:for="{{['Bella','Valen']}}" wx:key="*this" data-act="profile" data-value="{{item}}" bindtap="action" class="{{student===item?'primary':'light'}}">{{item}}</button></view><text class="sub">Valen 专属小学课程尚未入库</text></view>
-  <view class="surface"><view class="title">学习记录</view><button bindtap="exportRecords">导出备份</button><button bindtap="restoreRecords">恢复备份</button></view>
-  <view class="surface"><view class="title">模型代理</view><input placeholder="自有代理 HTTPS 地址" value="{{settingsURL}}" bindinput="proxyURL"/><input password placeholder="代理访问令牌（仅本次）" value="{{settingsToken}}" bindinput="proxyToken"/><text class="sub">供应商 Key 仅保存在服务端；小程序不加入 TTS。</text></view>
- </block>
- <block wx:if="{{page==='study'}}">
- <block wx:if="{{tab==='card'||(tab==='reference'&&module!=='enavant'&&module!=='simple')}}">
-  <view class="row"><text class="title">{{title}}</text><button class="light small" data-act="flip" bindtap="action">{{flip?'English ↻':'中文 ↻'}}</button></view>
-  <view wx:if="{{card}}" class="surface study-card" data-act="flip" bindtap="action"><view class="sub">{{card.stage}}</view><view class="headline">{{card.title}}</view><text wx:if="{{flip||card.kind!=='word'}}" class="sub">{{card.subtitle}}</text><view class="definition">{{card.definition}}</view><view wx:if="{{card.kind==='word'&&flip}}">{{card.example}}<view class="sub">{{card.exampleCn}}</view></view><view wx:if="{{card.formula}}" class="formula">{{card.formula}}</view><view>{{card.expression}}</view><block wx:if="{{flip}}"><view>{{card.note}}</view><view class="keywords"><text wx:for="{{card.keywords}}" wx:key="en">{{item.en}} · {{item.cn}}</text></view><view>{{card.lcTip}}</view></block></view>
-  <view wx:else class="surface">这一组已完成</view>
-  <view class="actions"><button data-act="prev" bindtap="action">←</button><button class="primary" data-act="remember" bindtap="action">记住了 ✓</button><button data-act="forget" bindtap="action">忘记了 ↻</button><button data-act="next" bindtap="action">→</button></view>
-  <view wx:if="{{card}}" class="row"><button data-act="explain" data-value="{{card.id}}" bindtap="action">需要讲解</button><button data-act="retest" bindtap="action">独立再测</button></view>
- </block>
- <block wx:if="{{tab==='points'}}">
-  <block wx:if="{{grammar.length}}"><view wx:for="{{grammar}}" wx:key="index" class="surface"><view class="title">{{item.lesson}} · {{item.topic}}</view><view wx:for="{{item.points}}" wx:key="*this" class="definition">{{item}}</view></view></block>
-  <block wx:else><button wx:for="{{points}}" wx:key="id" class="surface list-row" data-act="detail" data-value="{{item.id}}" bindtap="action">{{item.cn}}<view class="sub">{{item.en}}</view></button><button data-act="more" bindtap="action">继续显示</button></block>
-  <view wx:if="{{detail}}" class="surface"><view class="title">{{detail.cn}}</view><view>{{detail.defCn}}</view><view>{{detail.defEn}}</view><view>{{detail.lcTip}}</view><button data-act="retest" bindtap="action">独立再测</button></view>
- </block>
- <block wx:if="{{tab==='quiz'}}">
-  <view class="surface"><view class="row"><button data-act="config" bindtap="action" class="summary grow">{{way==='recall'?'默写':'四选一'}} · {{inputMode==='handwriting'?'手写':'键盘'}} · {{seconds}}秒 ⌄</button><text wx:if="{{timed}}">{{countdown}}s</text><button class="primary small" bindtap="startTimer">{{timed?(paused?'继续':'暂停'):'连续练习'}}</button><button wx:if="{{timed}}" class="small" bindtap="stopTimer">停止</button></view><view wx:if="{{config}}"><view class="row"><button wx:for="{{['choice','recall']}}" wx:key="*this" data-act="way" data-value="{{item}}" bindtap="action">{{item==='choice'?'四选一':'默写'}}</button></view><view class="row"><button wx:for="{{['point','formula']}}" wx:key="*this" data-act="quizKind" data-value="{{item}}" bindtap="action">{{item==='point'?'词汇/术语':'公式'}}</button></view><view class="row"><button wx:for="{{['keyboard','handwriting']}}" wx:key="*this" data-act="inputMode" data-value="{{item}}" bindtap="action">{{item==='keyboard'?'键盘':'手写'}}</button></view><input type="number" value="{{seconds}}" bindchange="seconds"/><button data-act="config" bindtap="action">完成</button></view></view>
-  <view wx:if="{{q}}" class="surface"><view class="headline">{{q.prompt}}</view><block wx:if="{{way==='choice'}}"><button wx:for="{{q.choices}}" wx:key="id" class="option" disabled="{{q.answered}}" data-act="choice" data-value="{{item.id}}" bindtap="action">{{item.label}}</button></block><block wx:else><canvas wx:if="{{inputMode==='handwriting'}}" canvas-id="answer-ink" class="ink" disable-scroll bindtouchstart="canvasStart" bindtouchmove="canvasMove" bindtouchend="canvasEnd"/><input wx:else value="{{answer}}" bindinput="answer" placeholder="写出答案" disabled="{{q.answered}}"/><button wx:if="{{inputMode==='handwriting'}}" bindtap="clearInk">清空</button><button disabled="{{q.answered}}" data-act="submit" bindtap="action" class="primary">对答案</button></block><view wx:if="{{q.answered}}" class="feedback"><text>{{q.verdict==='right'?'正确':q.verdict==='near'?'近似正确，请重写':q.verdict==='pending'?'手写已保存，待核对':q.verdict==='skipped'?'未作答':'正确答案'}}</text><view>{{q.answer}}</view></view></view><button wx:if="{{q.answered}}" class="primary" data-act="nextQuestion" bindtap="action">下一题 →</button>
- </block>
- <block wx:if="{{tab==='reference'&&(module==='enavant'||module==='simple')}}"><view class="surface"><picker range="{{verbs}}" bindchange="pickVerb"><view>{{verbs[verb]}} ⌄</view></picker><view class="row"><button wx:for="{{tenses}}" wx:key="*this" data-act="tense" data-value="{{index}}" bindtap="action">{{item}}</button></view><view wx:for="{{verbForms}}" wx:key="index" class="definition">{{item}}</view></view></block>
- <block wx:if="{{tab==='plan'}}"><view class="row"><button wx:for="{{groups}}" wx:key="id" data-act="bucket" data-value="{{item.id}}" bindtap="action">{{item.count}}<view class="sub">{{item.label}}</view></button></view><view class="surface"><button wx:for="{{list}}" wx:key="id" class="list-row" data-act="browse" data-value="{{item.id}}" bindtap="action">{{item.label}}<view class="sub">{{item.stage}}</view></button><button data-act="more" bindtap="action">继续显示</button></view></block>
- <view wx:if="{{tab==='explain'}}" class="surface"><view class="title">{{detail.cn||card.cn}}</view><view>{{detail.defCn||card.defCn}}</view><view>{{detail.defEn||card.defEn}}</view><view>{{detail.lcTip||card.lcTip}}</view><textarea value="{{answer}}" bindinput="answer" placeholder="用自己的话解释"/><button data-act="saveExplanation" bindtap="action">保存解释（待核对）</button><button data-act="retest" bindtap="action">独立再测</button></view>
- <view class="tabs"><button wx:for="{{[{id:'card',label:'每日背诵'},{id:'points',label:'知识点'},{id:'quiz',label:'自测'},{id:'reference',label:'公式/变位'},{id:'plan',label:'复习计划'}]}}" wx:key="id" class="{{tab===item.id?'selected':''}}" data-act="tab" data-value="{{item.id}}" bindtap="action">{{item.label}}</button></view>
- </block>
- <view wx:if="{{page==='analytics'}}" class="surface"><view class="title">实测记忆曲线</view><canvas canvas-id="memory-curve" style="width:320px;height:175px;max-width:100%"/><view class="sub">按复习间隔统计无提示默写；缺少样本不连线。</view><view class="title">记忆阶段</view><view wx:for="{{analytics.stages}}" wx:key="label" class="stage"><text>{{item.label}}</text><view style="width:{{item.width}}%"/><text>{{item.n}}</text></view><view class="row"><text>待复习 {{analytics.due}}</text><text>待核对 {{analytics.pending}}</text></view><button class="primary" bindtap="assess" loading="{{hyLoading}}">Hy 评估提醒</button><view>{{hyText}}</view><view class="sub">{{hyError}}</view><view wx:for="{{analytics.recent}}" wx:key="eventId" class="list-row">{{item.label}}<view class="sub">{{item.result}} · {{item.method}}</view></view></view>
- <view wx:if="{{notice}}" class="notice">{{notice}}</view>
+  <view class="app-header" style="padding-top:{{navTop}}px;padding-right:{{navRight}}px">
+    <view class="nav-circle" bindtap="action" data-act="{{page==='home'?'settings':'home'}}" hover-class="tap">{{page==='home'?'⚙':'⌂'}}</view>
+    <view class="app-title">{{navTitle}}<view wx:if="{{navSub}}" class="app-title-sub">{{navSub}}</view></view>
+    <view wx:if="{{page==='study'}}" class="nav-ring" style="{{ring.style}}" bindtap="action" data-act="analytics" hover-class="tap">
+      <view class="nav-ring-inner"><view class="nav-ring-num">{{ring.label}}</view><view class="nav-ring-unit">{{ring.unit}}</view></view>
+    </view>
+    <view wx:else class="nav-hole"></view>
+  </view>
+
+  <scroll-view wx:if="{{!cardPane}}" scroll-y class="scroll-body" enhanced show-scrollbar="{{false}}">
+    <!-- 首页 -->
+    <block wx:if="{{page==='home'}}">
+      <view class="hero task-hero">
+        <view class="grow">
+          <view class="overline">{{studentUpper}} · TODAY</view>
+          <view class="hero-title">今天按计划学</view>
+          <view class="hero-note">已完成 {{today.done}} / {{today.total}} 项 · 连续 {{streak}} 天</view>
+        </view>
+        <picker class="budget-picker" range="{{[10,15,20,30,40,60]}}" value="{{budgetIndex}}" bindchange="budget">
+          <view class="streakbox"><view class="streak-num">{{minutes}}</view><view class="streak-label">分钟预算⌄</view></view>
+        </picker>
+      </view>
+
+      <view class="daily-task-list">
+        <view wx:for="{{tasks}}" wx:key="id" class="daily-task" data-act="task" data-value="{{item.id}}" bindtap="action" hover-class="tap">
+          <view class="task-order">{{item.status==='completed'?'✓':index+1}}</view>
+          <view class="grow">
+            <view class="task-title">{{item.title}}</view>
+            <view class="task-meta">{{item.moduleName}} · {{item.minutes}} 分 · {{item.done}}/{{item.target}} {{item.activity==='expression'?'份解释':'条作答'}}</view>
+            <view class="task-reason">{{item.reason}}</view>
+          </view>
+          <view class="task-arrow">{{item.status==='completed'?'完成':'→'}}</view>
+        </view>
+      </view>
+      <view wx:if="{{!tasks.length}}" class="surface">
+        <view class="surface-h3">今天的预算已用完</view>
+        <view class="sub">可以查看学习记录，或从内容库自由复习。</view>
+      </view>
+
+      <view class="surface home-status">
+        <view class="rings">
+          <view class="ring" style="{{rings.s1}}"></view>
+          <view class="ring mid" style="{{rings.s2}}"></view>
+          <view class="ring inner" style="{{rings.s3}}"></view>
+          <view class="ringtext"><view class="ringtext-num">{{rings.today}}%</view><view class="ringtext-label">今日</view></view>
+        </view>
+        <view class="status-details">
+          <view class="status-h">学习状态</view>
+          <view class="tiny">待复习 {{totals.due}} 项 · 累计 {{totals.studied}} 条</view>
+          <view class="status-line"><view class="dot" style="background:#0f8a5a"></view><view class="status-name grow">今日背诵</view><view class="status-num">{{today.done}}/{{today.total}}</view><view class="tiny">{{rings.today}}%</view></view>
+          <view class="status-line"><view class="dot" style="background:#d9a334"></view><view class="status-name grow">记忆状态</view><view class="status-num">{{totals.studied}}/{{totals.total}}</view><view class="tiny">{{rings.memory}}%</view></view>
+          <view class="status-line"><view class="dot" style="background:#3b83a0"></view><view class="status-name grow">长期固化</view><view class="status-num">{{totals.graduated}}/{{totals.total}}</view><view class="tiny">{{rings.solid}}%</view></view>
+        </view>
+      </view>
+
+      <view class="home-course-title">内容库 · 自由学习</view>
+      <view class="modules">
+        <view wx:for="{{modules}}" wx:key="id" class="module-card" data-act="module" data-value="{{item.id}}" bindtap="action" hover-class="tap">
+          <view class="module-bar" style="background:{{item.color}}"></view>
+          <view class="row"><view class="module-code" style="background:{{item.tint}};color:{{item.color}}">{{item.code}}</view><view class="sub">↗</view></view>
+          <view class="module-name">{{item.name}}</view>
+          <view class="module-desc">{{item.desc}}</view>
+          <view class="learned"><view class="percent" style="color:{{item.color}}">{{item.percent}}%</view><view class="learned-small">已学 {{item.studied}}/{{item.total}}</view></view>
+          <view class="bar"><view class="bar-fill" style="width:{{item.percent}}%;background:{{item.color}}"></view></view>
+          <view class="module-summary"><view>固化 {{item.graduated}}</view><view>待复习 {{item.due}}</view></view>
+        </view>
+      </view>
+    </block>
+
+    <!-- 学习页 -->
+    <block wx:if="{{page==='study'}}">
+      <!-- 知识点 -->
+      <block wx:if="{{tab==='points'}}">
+        <block wx:if="{{moduleType==='french'}}">
+          <view class="points-head">
+            <view class="surface-h3">{{title}} · 知识点速查</view>
+            <view class="tiny">{{grammar.length}} 个单元</view>
+          </view>
+          <view wx:for="{{grammar}}" wx:key="index" class="surface">
+            <view class="unitlabel">{{item.lesson}}</view>
+            <view class="surface-h3">{{item.topic}}</view>
+            <view wx:for="{{item.points}}" wx:for-item="point" wx:key="*this" class="grammar-point">{{point}}</view>
+          </view>
+        </block>
+        <block wx:else>
+          <view class="surface points-head">
+            <view class="surface-h3">{{title}} · 知识点</view>
+            <view class="tiny">共 {{points.length}} 条 · 章节只在知识点页筛选</view>
+          </view>
+          <view class="term-list">
+            <view wx:for="{{points}}" wx:key="id" class="term-item" data-act="detail" data-value="{{item.id}}" bindtap="action" hover-class="tap">
+              <view class="unitlabel">{{item.meta}}</view>
+              <view class="term-h3">{{item.cn}}</view>
+              <view class="term-en">{{item.en}}</view>
+            </view>
+          </view>
+          <view wx:if="{{points.length>=limit}}" class="lightbtn load-more" data-act="more" bindtap="action">继续显示</view>
+        </block>
+        <view wx:if="{{detail}}" class="surface">
+          <view class="row"><view class="surface-h3 grow">{{detail.cn}}</view><view class="tiny">{{detail.en}}</view></view>
+          <view class="readable-block"><view class="label">中文解释</view><view class="definition">{{detail.defCn}}</view></view>
+          <view wx:if="{{detail.defEn}}" class="readable-block"><view class="label">英文解释</view><view class="definition">{{detail.defEn}}</view></view>
+          <view wx:if="{{detail.lcTip}}" class="answer-block"><view class="label">LC 答题提示</view><view class="definition">{{detail.lcTip}}</view></view>
+          <view class="row" style="margin-top:16rpx"><view class="lightbtn grow" data-act="retest" bindtap="action">独立再测</view><view class="lightbtn grow" data-act="detail" data-value="" bindtap="action">收起</view></view>
+        </view>
+      </block>
+
+      <!-- 自测 -->
+      <block wx:if="{{tab==='quiz'}}">
+        <view class="surface quiz-compact">
+          <view class="quiz-compact-row">
+            <view class="quiz-config-summary" data-act="config" bindtap="action">{{wayLabel}} · {{inputLabel}} · {{seconds}}秒 ⌄</view>
+            <view wx:if="{{timed}}" class="quiz-countdown">{{countdown}}s</view>
+            <view class="primary qbtn" bindtap="startTimer">{{timed?(paused?'继续':'暂停'):'连续练习'}}</view>
+            <view wx:if="{{timed}}" class="lightbtn qbtn" bindtap="stopTimer">停止</view>
+          </view>
+          <view wx:if="{{config}}" class="quiz-settings">
+            <view class="chips">
+              <view wx:for="{{[{id:'choice',label:'四选一'},{id:'recall',label:'默写'}]}}" wx:key="id" class="chip {{way===item.id?'active':''}}" data-act="way" data-value="{{item.id}}" bindtap="action">{{item.label}}</view>
+            </view>
+            <view wx:if="{{moduleType!=='french'}}" class="chips">
+              <view wx:for="{{[{id:'point',label:'术语互译'},{id:'formula',label:'公式配对'}]}}" wx:key="id" class="chip {{quizKind===item.id?'active':''}}" data-act="quizKind" data-value="{{item.id}}" bindtap="action">{{item.label}}</view>
+            </view>
+            <view class="chips">
+              <view wx:for="{{[{id:'keyboard',label:'键盘'},{id:'handwriting',label:'手写'}]}}" wx:key="id" class="chip {{inputMode===item.id?'active':''}}" data-act="inputMode" data-value="{{item.id}}" bindtap="action">{{item.label}}</view>
+            </view>
+            <view class="quiz-settings-row">
+              <view class="selector-label">每题秒数</view>
+              <input class="quiz-seconds" type="number" value="{{seconds}}" bindchange="seconds" />
+            </view>
+          </view>
+        </view>
+
+        <view wx:if="{{q}}" class="surface">
+          <view class="row"><view class="pill">{{quizTag}}</view><view class="tiny">{{q.stage}}</view></view>
+          <view class="quiz-prompt">{{q.prompt}}</view>
+          <block wx:if="{{way==='choice'}}">
+            <view wx:for="{{q.choices}}" wx:key="id" class="quiz-option {{q.answered?(item.id===q.itemId?'correct':(item.verdict!=='right'&&item.id===q.picked?'wrong':'')):''}}" data-act="choice" data-value="{{item.id}}" bindtap="action">{{item.label}}</view>
+          </block>
+          <block wx:else>
+            <canvas wx:if="{{inputMode==='handwriting'}}" canvas-id="answer-ink" class="ink" disable-scroll bindtouchstart="canvasStart" bindtouchmove="canvasMove" bindtouchend="canvasEnd"></canvas>
+            <input wx:else class="recall-input" value="{{answer}}" bindinput="answer" placeholder="在这里写出答案" disabled="{{q.answered}}" />
+            <view wx:if="{{inputMode==='handwriting'}}" class="row" style="margin-top:12rpx"><view class="lightbtn" bindtap="clearInk">清空</view></view>
+            <view wx:if="{{!q.answered}}" class="primary full" data-act="submit" bindtap="action">对答案 ↵</view>
+          </block>
+          <view wx:if="{{q.answered}}" class="feedback {{q.verdict==='wrong'?'wrong':(q.verdict==='near'?'near':'')}}">
+            <view class="feedback-title">{{q.verdictLabel}}</view>
+            <view class="feedback-answer">{{q.answer}}</view>
+            <view wx:if="{{q.item.example}}" class="sub">{{q.item.example}}</view>
+          </view>
+        </view>
+        <view wx:if="{{q&&q.answered}}" class="primary full next-question" data-act="nextQuestion" bindtap="action">下一题 →</view>
+      </block>
+
+      <!-- 变位表（法语） -->
+      <block wx:if="{{tab==='reference'&&moduleType==='french'}}">
+        <view class="surface">
+          <view class="selector-row">
+            <view class="selector-label">动词</view>
+            <picker range="{{verbs}}" value="{{verb}}" bindchange="pickVerb"><view class="select-box">{{verbName}} · {{verbCn}} ⌄</view></picker>
+          </view>
+          <view class="selector-row">
+            <view class="selector-label">时态</view>
+            <picker range="{{tenses}}" value="{{tense}}" bindchange="pickTense"><view class="select-box">{{tenseLabel}} ⌄</view></picker>
+          </view>
+          <view class="verb-head">
+            <view class="surface-h2">{{verbName}}</view>
+            <view class="sub">{{verbCn}} · {{verbGroup}}</view>
+          </view>
+          <view class="conjugation">
+            <view class="conj-row conj-head"><view class="conj-person">人称</view><view class="conj-form">{{tenseLabel}}</view></view>
+            <view wx:for="{{verbForms}}" wx:key="index" class="conj-row"><view class="conj-person">{{persons[index]}}</view><view class="conj-form">{{item}}</view></view>
+          </view>
+        </view>
+        <view class="surface">
+          <view class="surface-h3">记忆间隔</view>
+          <view class="sub">1 → 2 → 4 → 7 → 15 → 30 → 60 天；变位与词汇分开评分。</view>
+        </view>
+      </block>
+
+      <!-- 复习计划 -->
+      <block wx:if="{{tab==='plan'}}">
+        <view class="surface">
+          <view class="row"><view class="surface-strong">今日进度</view><view class="sub">{{ring.done}} / {{ring.total}}</view></view>
+          <view class="bar plan-bar"><view class="bar-fill" style="width:{{ring.pct}}%"></view></view>
+          <view class="primary full" data-act="tab" data-value="card" bindtap="action">开始今日背诵</view>
+          <view class="row plan-quick">
+            <view class="lightbtn grow" data-act="bucket" data-value="due" bindtap="action">只看待复习 · {{dueCount}}</view>
+            <view class="lightbtn grow" data-act="settings" bindtap="action">设置 · 今日方案</view>
+          </view>
+        </view>
+        <view class="stats-grid">
+          <view wx:for="{{groups}}" wx:key="id" class="statbox bucket-button {{filter===item.id?'active':''}}" data-act="bucket" data-value="{{item.id}}" bindtap="action">
+            <view class="statbox-num">{{item.count}}</view><view class="statbox-label">{{item.label}}</view>
+          </view>
+        </view>
+        <view class="surface">
+          <view class="surface-strong">{{filterLabel}} · {{list.length}}</view>
+          <view class="tiny">点任意条目，从这一条开始成组复习。</view>
+          <view wx:for="{{list}}" wx:key="id" class="plan-row" data-act="browse" data-value="{{item.id}}" bindtap="action" hover-class="tap">
+            <view class="grow"><view class="plan-row-title">{{item.label}}</view><view class="plan-row-sub">{{item.sub}}</view></view>
+            <view class="plan-row-stage">{{item.stage}}</view>
+          </view>
+          <view wx:if="{{!list.length}}" class="sub plan-empty">这一组暂无条目。</view>
+          <view wx:if="{{list.length>=limit}}" class="lightbtn load-more" data-act="more" bindtap="action">继续显示</view>
+        </view>
+      </block>
+
+      <!-- 讲解 -->
+      <block wx:if="{{tab==='explain'}}">
+        <view class="surface">
+          <view class="pill">自由解释 · 与术语记忆分开</view>
+          <view class="surface-h2">{{detail.cn||card.cn}}</view>
+          <view class="sub">先用自己的话解释，再尝试用目标语言表达。</view>
+          <view class="readable-block"><view class="label">中文解释</view><view class="definition">{{detail.defCn||card.defCn}}</view></view>
+          <view wx:if="{{detail.defEn||card.defEn}}" class="readable-block"><view class="label">英文解释</view><view class="definition">{{detail.defEn||card.defEn}}</view></view>
+          <view wx:if="{{detail.lcTip||card.lcTip}}" class="answer-block"><view class="label">LC 答题提示</view><view class="definition">{{detail.lcTip||card.lcTip}}</view></view>
+          <textarea class="explain-input" value="{{answer}}" bindinput="answer" placeholder="不要照抄定义，写出自己的理解。" />
+          <view class="row" style="margin-top:16rpx"><view class="primary grow" data-act="saveExplanation" bindtap="action">保存解释（待核对）</view><view class="lightbtn grow" data-act="retest" bindtap="action">独立再测</view></view>
+        </view>
+      </block>
+    </block>
+
+    <!-- 设置 -->
+    <block wx:if="{{page==='settings'}}">
+      <view class="surface">
+        <view class="surface-h3">学习档案</view>
+        <view class="sub">当前：{{student}} · 各自保存学习记录</view>
+        <view class="profile-options">
+          <view wx:for="{{['Bella','Valen']}}" wx:key="*this" class="profile-btn {{student===item?'primary':'lightbtn'}} grow" data-act="profile" data-value="{{item}}" bindtap="action">{{item}}</view>
+        </view>
+        <view class="tiny">Valen 复用仓库现有四模块；小学内容尚未入库。</view>
+      </view>
+
+      <view class="surface">
+        <view class="row"><view class="surface-h3">今日方案 · 四模块</view><view class="tiny">{{todayKey}}</view></view>
+        <view class="stats-grid">
+          <view class="statbox"><view class="statbox-num">{{days}}</view><view class="statbox-label">学习天</view></view>
+          <view class="statbox"><view class="statbox-num">{{totals.due}}</view><view class="statbox-label">张到期</view></view>
+          <view class="statbox"><view class="statbox-num">{{totals.graduated}}</view><view class="statbox-label">张固化</view></view>
+          <view class="statbox"><view class="statbox-num">{{streak}}</view><view class="statbox-label">连续天</view></view>
+        </view>
+        <view class="setting-modules">
+          <view wx:for="{{modules}}" wx:key="id" class="row">
+            <view class="grow">{{item.name}}</view>
+            <view class="sub">已学 {{item.studied}}/{{item.total}}</view>
+            <view class="{{item.due?'warn-text':'tiny'}}">到期 {{item.due}}</view>
+          </view>
+        </view>
+        <view class="divider"></view>
+        <view class="sub">{{totals.due?'到期优先排，配当日新卡':'今日按本地计划安排新卡'}}</view>
+      </view>
+
+      <view class="surface">
+        <view class="row"><view class="surface-h3">每日时间预算</view><view class="tiny">{{minutes}} 分钟</view></view>
+        <picker range="{{[10,15,20,30,40,60]}}" value="{{budgetIndex}}" bindchange="budget"><view class="select-box full-box">{{minutes}} 分钟 ⌄</view></picker>
+        <view class="tiny">断更 ≥ 3 天自动暂停新卡；当天完成不补位。</view>
+      </view>
+
+      <view class="surface">
+        <view class="surface-h3">记录备份</view>
+        <view class="tiny">导出当前学生记录；恢复前会检查格式与所属档案。</view>
+        <view class="row" style="margin-top:16rpx"><view class="lightbtn grow" bindtap="exportRecords">导出记录</view><view class="lightbtn grow" bindtap="restoreRecords">恢复记录</view></view>
+      </view>
+
+      <view class="surface">
+        <view class="row"><view class="surface-h3">模型代理</view><view class="tiny">Hy4 · 服务端持有 Key</view></view>
+        <input class="settings-input" placeholder="自有代理 HTTPS 地址" value="{{settingsURL}}" bindinput="proxyURL" />
+        <input class="settings-input" password placeholder="代理访问令牌（仅本次）" value="{{settingsToken}}" bindinput="proxyToken" />
+        <view class="tiny">供应商 Key 仅保存在服务端；小程序不加入 TTS。</view>
+      </view>
+
+      <view class="surface">
+        <view class="surface-h3">教材信息</view>
+        <view class="sub">法语　En Avant · 613 词 / 简明法语 · 1,141 词</view>
+        <view class="sub">生物　七、八年级 · 67 知识点 / 9 公式</view>
+        <view class="sub">化学　八年级 · 35 知识点 / 21 公式</view>
+      </view>
+
+      <view class="surface">
+        <view class="surface-h3">版本信息</view>
+        <view class="sub">页面基线　GitHub main · b479709</view>
+        <view class="tiny">界面与 iOS 内置学习页对齐；数据随原仓库 Apache-2.0 许可提供。</view>
+      </view>
+    </block>
+
+    <!-- 学习记录 -->
+    <block wx:if="{{page==='analytics'}}">
+      <view class="analytics-kpis">
+        <view><view class="kpi-num">{{analytics.due}}</view><view class="kpi-label">张到期</view></view>
+        <view><view class="kpi-num">{{analytics.pending}}</view><view class="kpi-label">待核对</view></view>
+        <view><view class="kpi-num">{{analytics.recent.length}}</view><view class="kpi-label">近期记录</view></view>
+      </view>
+      <view class="surface">
+        <view class="surface-h3">实测记忆曲线</view>
+        <canvas canvas-id="memory-curve" class="curve"></canvas>
+        <view class="tiny">按复习间隔统计无提示默写；缺少样本不连线，不补造数据。</view>
+      </view>
+      <view class="surface">
+        <view class="surface-h3">记忆阶段</view>
+        <view wx:for="{{analytics.stages}}" wx:key="label" class="stage-row">
+          <view class="stage-label">{{item.label}}</view>
+          <view class="stage-track"><view class="stage-fill" style="width:{{item.width}}%"></view></view>
+          <view class="stage-num">{{item.n}}</view>
+        </view>
+      </view>
+      <view class="surface">
+        <view class="surface-h3">最近学习记录</view>
+        <view wx:for="{{analytics.recent}}" wx:key="eventId" class="event-row">
+          <view class="event-title">{{item.label}}</view>
+          <view class="tiny">{{item.result}} · {{item.method}}</view>
+        </view>
+        <view wx:if="{{!analytics.recent.length}}" class="sub">暂时没有作答记录。</view>
+      </view>
+      <view class="surface">
+        <view class="surface-h3">Hy 学习评估</view>
+        <view class="sub">按设置中的代理地址发送学习摘要；未连接时本地学习不受影响。</view>
+        <view class="primary full" style="margin-top:16rpx" bindtap="assess">{{hyLoading?'评估中…':'Hy 评估提醒'}}</view>
+        <view wx:if="{{hyText}}" class="hy-text">{{hyText}}</view>
+        <view wx:if="{{hyError}}" class="hy-error">{{hyError}}</view>
+      </view>
+    </block>
+
+    <view wx:if="{{notice}}" class="notice">{{notice}}</view>
+    <view class="scroll-tail"></view>
+  </scroll-view>
+
+  <view wx:if="{{cardPane}}" class="card-pane">
+      <!-- 每日背诵 / 科学公式 -->
+      <block wx:if="{{tab==='card'||(tab==='reference'&&moduleType!=='french')}}">
+        <view wx:if="{{card}}" class="card-fill">
+          <view class="card-heading">
+            <view class="card-heading-title grow">{{title}} · 今日背诵</view>
+            <view wx:if="{{moduleType!=='french'}}" class="lightbtn language-toggle" data-act="flip" bindtap="action">{{flip?'中文 ↻':'English ↻'}}</view>
+          </view>
+          <view class="flashcard-wrap"><scroll-view scroll-y enhanced show-scrollbar="{{false}}" class="flashcard" data-act="flip" bindtap="action">
+            <view class="row"><view class="pill">{{card.stage}}</view><view class="tiny">{{card.meta}}</view></view>
+
+            <block wx:if="{{card.kind==='word'}}">
+              <view wx:if="{{!flip}}" class="card-center">
+                <view class="card-title-row"><view class="card-word grow">{{card.title}}</view></view>
+                <view wx:if="{{card.pos}}" class="sub">{{card.pos}}</view>
+              </view>
+              <block wx:else>
+                <view class="card-title-row"><view class="card-translation grow">{{card.title}}</view></view>
+                <view class="readable-block"><view class="label">法语例句</view><view class="definition">{{card.example}}</view></view>
+                <view wx:if="{{card.exampleCn}}" class="readable-block"><view class="label">例句译文</view><view class="definition">{{card.exampleCn}}</view></view>
+                <view wx:if="{{card.definition}}" class="readable-block"><view class="label">释义</view><view class="definition">{{card.definition}}</view></view>
+              </block>
+            </block>
+
+            <block wx:else>
+              <view class="card-title-row"><view class="card-term grow">{{card.title}}</view></view>
+              <view wx:if="{{card.subtitle}}" class="sub">{{card.subtitle}}</view>
+              <view wx:if="{{card.formula}}" class="equation">{{card.formula}}</view>
+              <view wx:if="{{card.expression}}" class="readable-block"><view class="label">{{card.exprLabel}}</view><view class="definition">{{card.expression}}</view></view>
+              <view wx:if="{{card.definition}}" class="readable-block"><view class="label">{{card.defLabel}}</view><view class="definition">{{card.definition}}</view></view>
+              <view wx:if="{{flip&&card.note}}" class="readable-block"><view class="label">补充</view><view class="definition">{{card.note}}</view></view>
+              <view wx:if="{{flip&&card.keywords.length}}" class="keyword-grid"><view wx:for="{{card.keywords}}" wx:key="en" class="keyword">{{item.en}} · {{item.cn}}</view></view>
+              <view wx:if="{{flip&&card.lcTip}}" class="answer-block"><view class="label">LC 答题提示</view><view class="definition">{{card.lcTip}}</view></view>
+            </block>
+          </scroll-view></view>
+
+          <view class="learning-tools">
+            <view class="lightbtn grow" data-act="explain" data-value="{{card.id}}" bindtap="action">需要讲解</view>
+            <view class="lightbtn grow" data-act="retest" bindtap="action">独立再测</view>
+          </view>
+          <view class="card-actions">
+            <view class="arrow" data-act="prev" bindtap="action">←</view>
+            <view class="primary" data-act="remember" bindtap="action">记住了 ✓</view>
+            <view class="lightbtn" data-act="forget" bindtap="action">忘记了 ↻</view>
+            <view class="arrow" data-act="next" bindtap="action">→</view>
+          </view>
+        </view>
+        <view wx:else class="empty">
+          <view class="empty-check">✓</view>
+          <view class="empty-title">今天的卡组已完成</view>
+          <view class="empty-note">可以查看知识点、浏览全部，或进入复习计划。</view>
+          <view class="primary full" data-act="tab" data-value="plan" bindtap="action">查看复习计划</view>
+        </view>
+      </block>
+
+  </view>
+
+  <view wx:if="{{page==='study'}}" class="tabbar">
+    <view wx:for="{{tabs}}" wx:key="id" class="tab-item {{tab===item.id?'active':''}}" data-act="tab" data-value="{{item.id}}" bindtap="action">{{item.label}}</view>
+  </view>
 </view>

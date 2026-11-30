@@ -1,1 +1,7 @@
-{"navigationBarTitleText":"学习助手","disableScroll":false,"usingComponents":{}}
+{
+  "navigationStyle": "custom",
+  "navigationBarTitleText": "学习助手",
+  "disableScroll": true,
+  "backgroundColor": "#f2f8f4",
+  "usingComponents": {}
+}
