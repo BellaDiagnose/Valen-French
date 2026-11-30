@@ -144,7 +144,7 @@ struct LearningAppView: UIViewRepresentable {
             }
         }
         private func reply(_ id: String, _ payload: [String: Any]) {
-            guard let data = try? JSONSerialization.data(withJSONObject: [id, payload]), let json = String(data: data, encoding: .utf8) else { return }
+            guard let data = try? JSONSerialization.data(withJSONObject: [id, payload] as [Any]), let json = String(data: data, encoding: .utf8) else { return }
             DispatchQueue.main.async { [weak self] in self?.web?.evaluateJavaScript("window.__nativeReply(...\(json))", completionHandler: nil) }
         }
         private func modelRequest(id: String, body: [String: Any]) {
@@ -162,7 +162,7 @@ struct LearningAppView: UIViewRepresentable {
             requests[id] = task; task.resume()
         }
         private func event(_ id: String, _ type: String, index: Int = 0, error: String = "") {
-            guard let d = try? JSONSerialization.data(withJSONObject: [id, type, index, error]), let args = String(data: d, encoding: .utf8) else { return }
+            guard let d = try? JSONSerialization.data(withJSONObject: [id, type, index, error] as [Any]), let args = String(data: d, encoding: .utf8) else { return }
             web?.evaluateJavaScript("window.__appleSpeechEvent(...\(args))", completionHandler: nil)
         }
         func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didStart utterance: AVSpeechUtterance) { if let id = utterances[ObjectIdentifier(utterance)] { event(id, "start") } }

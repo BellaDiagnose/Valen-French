@@ -4,7 +4,7 @@ Page({
  data:{page:'home',state:{},timed:false,paused:false,countdown:0,settingsURL:'',settingsToken:'',hyText:'',hyError:'',hyLoading:false},
  onLoad(){this.core=Core.create({load:()=>wx.getStorageSync(KEY)||null,save:db=>{try{wx.setStorageSync(KEY,db);}catch(e){throw Error('学习记录保存失败，请导出备份后释放空间');}}});this.core.migrate({french:wx.getStorageSync('french_memory_v2')||{},science:wx.getStorageSync('science_memory_v1')||{}});this.refresh();},
  onHide(){this.stopTimer();},onUnload(){this.stopTimer();},
- refresh(){const v=this.core.view();if(this.questionRef!==v.q?.item.id){this.questionRef=v.q?.item.id;this.paths=[];if(v.inputMode==='handwriting')wx.createCanvasContext('answer-ink',this).draw();}this.setData(v);wx.setNavigationBarTitle({title:v.student+' 助手'});},
+ refresh(){const v=this.core.view();if(this.questionRef!==v.q?.version){this.questionRef=v.q?.version;this.paths=[];if(v.inputMode==='handwriting')wx.createCanvasContext('answer-ink',this).draw();}this.setData(v);wx.setNavigationBarTitle({title:v.student+' 助手'});},
  action(e){const {act,value}=e.currentTarget.dataset;try{if(['home','settings','module','tab','profile','analytics'].includes(act))this.stopTimer();if(act==='config'&&this.data.timed&&!this.data.paused)this.setData({paused:true});if(act==='profile'){this.request?.abort();this.request=null;this.setData({hyText:'',hyLoading:false,hyError:''});}this.core.dispatch(act,value);this.refresh();}catch(error){wx.showToast({title:error.message.slice(0,30),icon:'none'});}},
  pickVerb(e){this.core.dispatch('verb',e.detail.value);this.refresh();},
  answer(e){this.core.dispatch('answer',e.detail.value);},
