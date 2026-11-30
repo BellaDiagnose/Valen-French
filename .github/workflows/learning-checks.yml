@@ -1,0 +1,16 @@
+name: Learning assistant checks
+on: [push, pull_request]
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: node --test tests/*.test.cjs
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: xcodebuild -project ios/ValenFrench.xcodeproj -scheme ValenFrench -sdk iphonesimulator -configuration Debug CODE_SIGNING_ALLOWED=NO build

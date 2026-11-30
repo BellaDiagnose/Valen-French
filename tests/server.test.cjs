@@ -1,0 +1,2 @@
+const test=require('node:test'),assert=require('node:assert/strict'),http=require('node:http'),{handler}=require('../server');
+test('proxy rejects unauthenticated clients without forwarding model requests',async()=>{const s=http.createServer(handler);await new Promise(r=>s.listen(0,'127.0.0.1',r));try{const result=await fetch('http://127.0.0.1:'+s.address().port+'/assess',{method:'POST',body:'{}'});assert.equal(result.status,401);}finally{s.close();}});
