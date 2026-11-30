@@ -58,8 +58,8 @@ shared quota store before running multiple instances.
 - Task content count scales with minutes; completed tasks are preserved.
 - Listening is not mastery. Handwriting/free explanation remains pending.
 - The iOS chart uses measured recall observations, not a fitted personal
-  forgetting model. The mini-program presently shows stage distribution and
-  recent evidence; the detailed recall curve remains an iOS interface feature.
+  forgetting model. The mini-program plots the same kind of observed gap-bin recall curve with
+  native Canvas and keeps missing bins empty.
 - Valen's dedicated primary-school curriculum and officially verified course
   mappings are still content work, not fabricated from Bella's science pack.
 - Hy reminders do not automatically grade free answers or rewrite the plan.
