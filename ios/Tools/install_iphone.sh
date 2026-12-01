@@ -12,7 +12,8 @@ REPO="BellaDiagnose/Valen-French"
 ASSET="ValenFrench-unsigned.ipa"
 XT_BIN="${XT_BIN:-/Applications/xtool.app/Contents/Resources/bin/xtool}"
 OUT_DIR="$(cd "$(dirname "$0")/.." && pwd)/build-out"
-API="https://api.github.com/repos/${REPO}/releases"
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+DOWNLOAD="https://github.com/${REPO}/releases/download"
 
 [ -x "$XT_BIN" ] || { echo "找不到 xtool：$XT_BIN" >&2; exit 1; }
 
@@ -23,16 +24,28 @@ if [ -z "$UDID" ]; then
 fi
 echo "→ 设备 $UDID"
 
-# 取最新的、带 ipa 附件的 release（tag 形如 ios-v0.1.1）
-url=$(curl -s "$API" | python3 -c '
-import sys, json
-data = json.load(sys.stdin)
-for rel in data:                       # API 已按创建时间倒序
-    for a in rel.get("assets", []):
-        if a["name"] == "'"$ASSET"'":
-            print(a["url"]); raise SystemExit
-raise SystemExit("no ipa asset found")
-') || { echo "Release 里找不到 $ASSET" >&2; exit 1; }
+# 用 git 标签定位最新版本，再直连 release 素材地址。
+# 匿名调 releases API 每小时只有 60 次，CI 连续出包时很容易被打满；直连下载地址不受此限。
+TAG="${TAG:-$(git -C "$ROOT" ls-remote --tags --refs origin 'ios-v*' | awk '{print $2}' \
+  | sed 's#refs/tags/##' | python3 -c '
+import sys
+tags = sys.stdin.read().split()
+def key(t):
+    return [int(x) for x in t.split("ios-v")[1].split(".")]
+print(max(tags, key=key) if tags else "")
+')}"
+[ -n "$TAG" ] || { echo "拿不到 ios-v* 标签" >&2; exit 1; }
+echo "→ 版本 $TAG"
+url="${DOWNLOAD}/${TAG}/${ASSET}"
+
+# CI 出包需要几分钟，素材未上传前直接下载会拿到 404。这里先等它出现。
+echo "→ 等待 $ASSET 就绪"
+tries=0
+until curl -sSfIL -o /dev/null "$url" 2>/dev/null; do
+  tries=$((tries + 1))
+  [ "$tries" -lt 60 ] || { echo "等待超时：$url 仍不可用（去 Actions 看构建是否失败）" >&2; exit 1; }
+  sleep 20
+done
 
 mkdir -p "$OUT_DIR"
 echo "→ 下载 $ASSET"
