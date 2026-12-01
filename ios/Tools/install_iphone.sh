@@ -36,8 +36,16 @@ raise SystemExit("no ipa asset found")
 
 mkdir -p "$OUT_DIR"
 echo "→ 下载 $ASSET"
-curl -sL -H "Accept: application/octet-stream" -o "$OUT_DIR/$ASSET" "$url"
+# -f：release 尚未上传完成时立即失败，绝不把上一版残留的 ipa 当成本次产物去签名。
+# 先删除旧文件，避免 curl 中途失败后旧包留在原地被误用。
+rm -f "$OUT_DIR/$ASSET"
+curl -sSLf -H "Accept: application/octet-stream" -o "$OUT_DIR/$ASSET" "$url" \
+  || { echo "下载失败：release 资产可能尚未就绪，稍后重试" >&2; exit 1; }
 ls -lh "$OUT_DIR/$ASSET" | awk '{print "  " $5, $9}'
+VERSION=$(unzip -p "$OUT_DIR/$ASSET" Payload/ValenFrench.app/Info.plist 2>/dev/null \
+  | python3 -c 'import sys,plistlib; d=plistlib.loads(sys.stdin.buffer.read()); print(d.get("CFBundleShortVersionString","?"), "build", d.get("CFBundleVersion","?"))' 2>/dev/null) \
+  || { echo "ipa 不完整或 Info.plist 无法解析" >&2; exit 1; }
+echo "  → 实际版本 $VERSION"
 
 # 本机 Hy4 Key 注入：Key 只存在 gitignore 的本地文件，绝不进公开仓库 / CI / ipa 产物。
 # 运行时 CoachService 读 Info.plist 的 CoachAPIKey，用户设置页保存的值优先级更高。
