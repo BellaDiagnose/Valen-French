@@ -20,11 +20,12 @@ struct CardPaneView: View {
                                     .font(.system(size: 11.5, weight: .semibold))
                                     .foregroundStyle(Theme.primary)
                                     .padding(.horizontal, 11)
-                                    .padding(.vertical, 6)
+                                    .frame(minHeight: 44)
                                     .background(Theme.soft)
                                     .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
                             }
                             .buttonStyle(.plain)
+                            .accessibilityLabel(store.screen.flip ? "翻到中文面" : "翻到英文面")
                         }
                     }
                     .padding(.bottom, 9)
@@ -39,6 +40,9 @@ struct CardPaneView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
                     .shadow(color: Theme.deep.opacity(0.06), radius: 16, x: 0, y: 6)
                     .onTapGesture { store.flipCard() }
+                    .accessibilityAddTraits(.isButton)
+                    .accessibilityHint("双击翻转卡片")
+                    .accessibilityAction { store.flipCard() }
 
                     HStack(spacing: 8) {
                         Button("需要讲解") { store.startExplain(card.item.id) }
@@ -50,12 +54,12 @@ struct CardPaneView: View {
                     .padding(.bottom, 11)
 
                     HStack(spacing: 8) {
-                        arrow("←") { store.previousCard() }
+                        arrow("←", label: "上一张") { store.previousCard() }
                         Button("记住了 ✓") { store.rate(remember: true) }
                             .buttonStyle(PrimaryButtonStyle(full: true))
                         Button("忘记了 ↻") { store.rate(remember: false) }
                             .buttonStyle(LightButtonStyle(full: true))
-                        arrow("→") { store.nextCard() }
+                        arrow("→", label: "下一张") { store.nextCard() }
                     }
                 }
             } else {
@@ -67,16 +71,17 @@ struct CardPaneView: View {
         .padding(.bottom, 8)
     }
 
-    private func arrow(_ symbol: String, action: @escaping () -> Void) -> some View {
+    private func arrow(_ symbol: String, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(symbol)
                 .font(.system(size: 17))
                 .foregroundStyle(Theme.sub)
-                .frame(width: 42, height: 42)
+                .frame(width: 44, height: 44)
                 .background(Theme.soft)
                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(label)
     }
 
     @ViewBuilder
@@ -191,14 +196,15 @@ struct CardPaneView: View {
 
     private func speakButton(text: String, language: String) -> some View {
         Button { speech.speak(text, language: language) } label: {
-            Text("♪")
+            Image(systemName: "speaker.wave.2.fill")
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(Theme.primary)
-                .frame(width: 34, height: 34)
+                .frame(width: 44, height: 44)
                 .background(Theme.soft)
                 .clipShape(Circle())
         }
         .buttonStyle(.plain)
+        .accessibilityLabel("朗读")
     }
 }
 

@@ -10,6 +10,8 @@ struct SettingsView: View {
     @State private var importing = false
     @State private var exportURL: URL?
     @State private var importError: String?
+    @State private var pendingArchive: Data?
+    @State private var confirmingRestore = false
 
     var body: some View {
         let screen = store.screen
@@ -114,7 +116,7 @@ struct SettingsView: View {
                 .font(.system(size: 22, weight: .heavy))
                 .foregroundStyle(Theme.primary)
             Text(label)
-                .font(.system(size: 10))
+                .font(.system(size: 11))
                 .foregroundStyle(Theme.sub)
         }
         .frame(maxWidth: .infinity)
@@ -214,12 +216,25 @@ struct SettingsView: View {
             case .success(let url):
                 let scoped = url.startAccessingSecurityScopedResource()
                 defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-                do {
-                    try store.importArchive(try Data(contentsOf: url))
-                } catch {
-                    importError = error.localizedDescription
+                // 恢复会覆盖当前学生的记录，先读进内存再要确认，不直接落库。
+                guard let data = try? Data(contentsOf: url) else {
+                    importError = "读不到这个文件"
+                    return
                 }
+                pendingArchive = data
+                confirmingRestore = true
             }
+        }
+        .confirmationDialog("恢复记录会覆盖当前学生的全部学习记录",
+                            isPresented: $confirmingRestore, titleVisibility: .visible) {
+            Button("覆盖并恢复", role: .destructive) {
+                guard let data = pendingArchive else { return }
+                do { try store.importArchive(data) } catch { importError = error.localizedDescription }
+                pendingArchive = nil
+            }
+            Button("取消", role: .cancel) { pendingArchive = nil }
+        } message: {
+            Text("覆盖后无法撤销。建议先「导出记录」留一份。")
         }
     }
 
@@ -251,8 +266,7 @@ struct SettingsView: View {
                 }
                 TextField("自有代理 HTTPS 地址", text: $base)
                     .font(.system(size: 14))
-                    .autocorrectionDisabled()
-                    .plainTextInput()
+                    .urlInput()
                     .padding(10)
                     .overlay(
                         RoundedRectangle(cornerRadius: 10, style: .continuous)
@@ -260,6 +274,7 @@ struct SettingsView: View {
                     )
                     .padding(.top, 8)
                     .onSubmit { store.setBase(base) }
+                    .accessibilityLabel("模型代理地址")
 
                 SecureField("访问令牌（仅存本机）", text: $token)
                     .font(.system(size: 14))
@@ -269,6 +284,7 @@ struct SettingsView: View {
                             .stroke(Color(hex: "#d8e5dd"), lineWidth: 0.5)
                     )
                     .padding(.top, 8)
+                    .accessibilityLabel("访问令牌")
 
                 HStack(spacing: 8) {
                     Button("保存") {
@@ -276,7 +292,7 @@ struct SettingsView: View {
                         CoachService.saveToken(token)
                         token = ""
                     }
-                    .buttonStyle(LightButtonStyle(full: true))
+                    .buttonStyle(PrimaryButtonStyle(full: true))
                     Text(CoachService.configured() ? "已配置" : "未配置")
                         .font(.system(size: 11))
                         .foregroundStyle(CoachService.configured() ? Theme.primary : Theme.sub)

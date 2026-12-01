@@ -26,7 +26,7 @@ struct PointsView: View {
                     Surface {
                         VStack(alignment: .leading, spacing: 0) {
                             Text(section.lesson)
-                                .font(.system(size: 10))
+                                .font(.system(size: 11))
                                 .foregroundStyle(Theme.primary)
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 3)
@@ -56,7 +56,7 @@ struct PointsView: View {
                     Button { store.showDetail(point.id) } label: {
                         VStack(alignment: .leading, spacing: 0) {
                             Text(point.meta)
-                                .font(.system(size: 10))
+                                .font(.system(size: 11))
                                 .foregroundStyle(Theme.primary)
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 3)
@@ -286,7 +286,7 @@ struct PlanView: View {
                                 .font(.system(size: 22, weight: .heavy))
                                 .foregroundStyle(Theme.primary)
                             Text(group.label)
-                                .font(.system(size: 10))
+                                .font(.system(size: 11))
                                 .foregroundStyle(Theme.sub)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.8)
@@ -332,7 +332,7 @@ struct PlanView: View {
                                 }
                                 Spacer(minLength: 0)
                                 Text(row.stage)
-                                    .font(.system(size: 10))
+                                    .font(.system(size: 11))
                                     .foregroundStyle(Theme.primary)
                                     .lineLimit(1)
                             }

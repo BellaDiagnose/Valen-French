@@ -29,12 +29,21 @@ struct QuizView: View {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 7) {
                     Button { store.toggleConfig() } label: {
-                        Text("\(screen.wayLabel) · \(screen.inputLabel) · \(screen.seconds)秒 ⌄")
-                            .font(.system(size: 11))
-                            .foregroundStyle(Theme.sub)
-                            .lineLimit(1)
+                        HStack(spacing: 4) {
+                            Text("\(screen.wayLabel) · \(screen.inputLabel) · \(screen.seconds)秒")
+                                .font(.system(size: 11))
+                                .foregroundStyle(Theme.sub)
+                                .lineLimit(1)
+                            Image(systemName: screen.configOpen ? "chevron.up" : "chevron.down")
+                                .font(.system(size: 11, weight: .semibold))
+                                .foregroundStyle(Theme.sub)
+                        }
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .accessibilityLabel("答题设置，\(screen.wayLabel)，\(screen.inputLabel)，每题 \(screen.seconds) 秒")
+                    .accessibilityHint("展开或收起设置")
 
                     Spacer(minLength: 0)
 
@@ -49,7 +58,7 @@ struct QuizView: View {
                             .font(.system(size: 11, weight: .semibold))
                             .foregroundStyle(.white)
                             .padding(.horizontal, 10)
-                            .padding(.vertical, 7)
+                            .frame(minHeight: 44)
                             .background(Theme.primary)
                             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                     }
@@ -60,7 +69,7 @@ struct QuizView: View {
                                 .font(.system(size: 11, weight: .semibold))
                                 .foregroundStyle(Theme.primary)
                                 .padding(.horizontal, 10)
-                                .padding(.vertical, 7)
+                                .frame(minHeight: 44)
                                 .background(Theme.soft)
                                 .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                         }
@@ -116,11 +125,12 @@ struct QuizView: View {
                         .font(.system(size: 11.5))
                         .foregroundStyle(item.1 ? .white : Theme.sub)
                         .padding(.horizontal, 11)
-                        .padding(.vertical, 7)
+                        .frame(minHeight: 44)
                         .background(item.1 ? Theme.primary : Theme.soft)
                         .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
                 }
                 .buttonStyle(.plain)
+                .accessibilityAddTraits(item.1 ? [.isSelected] : [])
             }
             Spacer(minLength: 0)
         }
@@ -169,6 +179,8 @@ struct QuizView: View {
                             }
                             .buttonStyle(.plain)
                             .disabled(question.answered)
+                            .accessibilityLabel(choiceLabel(choice, question))
+                            .accessibilityAddTraits(choice.id == question.picked ? [.isSelected] : [])
                         }
                     }
                 } else {
@@ -180,6 +192,8 @@ struct QuizView: View {
                                 RoundedRectangle(cornerRadius: 12, style: .continuous)
                                     .stroke(Theme.line, lineWidth: 0.5)
                             )
+                            .accessibilityLabel("手写答题区")
+                            .accessibilityHint("手写内容只记为待核对。需要判分请切换到键盘输入。")
                         HStack {
                             Button("清空") { store.clearInk() }
                                 .buttonStyle(LightButtonStyle())
@@ -196,6 +210,7 @@ struct QuizView: View {
                                     .stroke(Color(hex: "#d8e5dd"), lineWidth: 0.5)
                             )
                             .plainTextInput()
+                            .accessibilityLabel("答案输入框")
                     }
                     if !question.answered {
                         Button("对答案 ↵") { store.submitTypedAnswer() }
@@ -227,6 +242,14 @@ struct QuizView: View {
         .background(feedbackBackground(question.verdict))
         .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
         .padding(.top, 13)
+    }
+
+    /// 对错是用颜色区分的，VoiceOver 读不到，这里把颜色承载的信息转成文字。
+    private func choiceLabel(_ choice: Choice, _ question: QuestionView) -> String {
+        guard question.answered else { return choice.label }
+        if choice.id == question.itemId { return choice.label + "，正确答案" }
+        if choice.id == question.picked && !question.correct { return choice.label + "，你的选择，错误" }
+        return choice.label
     }
 
     private func background(_ choice: Choice, _ question: QuestionView) -> Color {

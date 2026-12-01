@@ -96,7 +96,7 @@ private struct HeaderView: View {
                                     .font(.system(size: 14, weight: .bold))
                                     .foregroundStyle(Theme.ink)
                                 Text(screen.ring.unit)
-                                    .font(.system(size: 9))
+                                    .font(.system(size: 10))
                                     .foregroundStyle(Theme.sub)
                             }
                         }

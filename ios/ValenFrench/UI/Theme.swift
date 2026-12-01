@@ -57,7 +57,7 @@ struct Pill: View {
 
     var body: some View {
         Text(text)
-            .font(.system(size: 10))
+            .font(.system(size: 11))
             .foregroundStyle(Theme.primary)
             .padding(.horizontal, 9)
             .padding(.vertical, 4)
@@ -105,35 +105,39 @@ struct ProgressRing: View {
 
 // MARK: - 按钮
 
+/// 自定义 ButtonStyle 不会自动处理 `.disabled`，这里读环境里的 isEnabled 自己降透明度；
+/// 同时保证 44pt 的最小点击高度（HIG: 44×44 pt）。
 struct PrimaryButtonStyle: ButtonStyle {
     var full = false
+    @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.system(size: 14, weight: .semibold))
             .foregroundStyle(.white)
             .frame(maxWidth: full ? .infinity : nil)
+            .frame(minHeight: 44)
             .padding(.horizontal, full ? 0 : 14)
-            .padding(.vertical, 11)
             .background(Theme.primary)
             .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .opacity(configuration.isPressed ? 0.72 : 1)
+            .opacity(isEnabled ? (configuration.isPressed ? 0.72 : 1) : 0.4)
     }
 }
 
 struct LightButtonStyle: ButtonStyle {
     var full = false
+    @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.system(size: 14, weight: .semibold))
             .foregroundStyle(Theme.primary)
             .frame(maxWidth: full ? .infinity : nil)
+            .frame(minHeight: 44)
             .padding(.horizontal, full ? 0 : 14)
-            .padding(.vertical, 11)
             .background(Theme.soft)
             .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .opacity(configuration.isPressed ? 0.72 : 1)
+            .opacity(isEnabled ? (configuration.isPressed ? 0.72 : 1) : 0.4)
     }
 }
 
@@ -216,6 +220,14 @@ extension View {
     func numberPadInput() -> some View {
         #if os(iOS)
         return keyboardType(.numberPad)
+        #else
+        return self
+        #endif
+    }
+
+    func urlInput() -> some View {
+        #if os(iOS)
+        return keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
         #else
         return self
         #endif

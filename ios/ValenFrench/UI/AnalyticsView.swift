@@ -23,6 +23,9 @@ struct AnalyticsView: View {
                         CurveChart(bins: screen.analytics.curve)
                             .frame(height: 150)
                             .padding(.top, 10)
+                            .accessibilityElement(children: .ignore)
+                            .accessibilityLabel("实测记忆曲线")
+                            .accessibilityValue(curveSummary(screen.analytics.curve))
                         Text("按复习间隔统计无提示默写；缺少样本不连线，不补造数据。")
                             .font(.system(size: 11))
                             .foregroundStyle(Theme.sub)
@@ -131,13 +134,21 @@ struct AnalyticsView: View {
         .scrollIndicators(.hidden)
     }
 
+    /// Canvas 画出来的东西 VoiceOver 完全读不到，另外给一段文字摘要。
+    private func curveSummary(_ bins: [Analytics.CurveBin]) -> String {
+        let parts = bins.compactMap { bin in
+            bin.percentage.map { "\(bin.label) \($0)%" }
+        }
+        return parts.isEmpty ? "暂无样本" : parts.joined(separator: "，")
+    }
+
     private func kpi(_ value: String, _ label: String) -> some View {
         VStack(alignment: .leading, spacing: 1) {
             Text(value)
                 .font(.system(size: 23, weight: .heavy))
                 .foregroundStyle(Theme.primary)
             Text(label)
-                .font(.system(size: 10))
+                .font(.system(size: 11))
                 .foregroundStyle(Theme.sub)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -189,10 +200,10 @@ struct CurveChart: View {
                 ForEach(bins) { bin in
                     VStack(spacing: 1) {
                         Text(bin.percentage.map { "\($0)" } ?? "—")
-                            .font(.system(size: 10, weight: .bold))
+                            .font(.system(size: 11, weight: .bold))
                             .foregroundStyle(Theme.primary)
                         Text(bin.label)
-                            .font(.system(size: 9))
+                            .font(.system(size: 11))
                             .foregroundStyle(Theme.sub)
                     }
                     .frame(maxWidth: .infinity)

@@ -66,7 +66,7 @@ struct HomeView: View {
                         .font(.system(size: 28, weight: .heavy))
                         .foregroundStyle(.white)
                     Text("分钟预算⌄")
-                        .font(.system(size: 10))
+                        .font(.system(size: 11))
                         .foregroundStyle(.white.opacity(0.9))
                 }
                 .frame(width: 76, height: 80)
@@ -112,7 +112,7 @@ struct HomeView: View {
                                 .font(.system(size: 11))
                                 .foregroundStyle(Theme.sub)
                             Text(task.reason)
-                                .font(.system(size: 10))
+                                .font(.system(size: 11))
                                 .foregroundStyle(Color(hex: "#7c9486"))
                                 .lineSpacing(2)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -158,7 +158,7 @@ struct HomeView: View {
                             .font(.system(size: 20, weight: .heavy))
                             .foregroundStyle(Theme.ink)
                         Text("今日")
-                            .font(.system(size: 10))
+                            .font(.system(size: 11))
                             .foregroundStyle(Theme.sub)
                     }
                 }
@@ -222,7 +222,7 @@ struct HomeView: View {
                             .foregroundStyle(Theme.ink)
                             .padding(.top, 11)
                         Text(module.desc)
-                            .font(.system(size: 10.5))
+                            .font(.system(size: 11))
                             .foregroundStyle(Theme.sub)
                             .lineSpacing(2)
                             .fixedSize(horizontal: false, vertical: true)
@@ -236,7 +236,7 @@ struct HomeView: View {
                                 .foregroundStyle(Color(hex: module.colorHex))
                             Spacer(minLength: 4)
                             Text("已学 \(module.studied)/\(module.total)")
-                                .font(.system(size: 10))
+                                .font(.system(size: 11))
                                 .foregroundStyle(Theme.sub)
                         }
                         ProgressBar(value: Double(module.percent) / 100, color: Color(hex: module.colorHex), height: 5)
@@ -246,7 +246,7 @@ struct HomeView: View {
                             Spacer(minLength: 0)
                             Text("待复习 \(module.due)")
                         }
-                        .font(.system(size: 10))
+                        .font(.system(size: 11))
                         .foregroundStyle(Color(hex: "#849b8e"))
                         .padding(.top, 6)
                     }
