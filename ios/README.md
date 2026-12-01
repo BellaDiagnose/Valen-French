@@ -1,6 +1,6 @@
 # BELLA 助手 · iOS 原生版
 
-法语复习 App 的 SwiftUI 原生实现，与仓库内微信小程序（`miniprogram/`）功能对齐、数据同源。仓库总览（两端对照）见 [`../README.md`](../README.md)。
+法语复习 App 的 iOS 实现：SwiftUI 宿主 + `WKWebView` 托管与小程序同一套设计的 HTML 界面，数据与排卡逻辑同源。仓库总览（两端对照）见 [`../README.md`](../README.md)。
 
 ## 打开与运行
 
@@ -14,67 +14,64 @@ open ios/ValenFrench.xcodeproj
 
 **环境要求**：Xcode 15 及以上、iOS 16.0 及以上。工程为手写 `project.pbxproj`（objectVersion 56），未包含 `xcuserdata`，首次打开由 Xcode 自行生成。
 
-## 功能对照
+## 两端怎么分工
 
-| 模块 | 小程序 | iOS |
+iOS 是 **SwiftUI 宿主 + `WKWebView`**：界面、交互、排卡逻辑跑的是与小程序同一份设计（`docs/Bella_Valen_Full_App_Prototype.html`），Swift 只负责 WebView 装不下的能力。
+
+| 方面 | 小程序 | iOS |
 | --- | --- | --- |
-| 顶部导航 | 5 个 pill tab | 同款胶囊导航（加大版：高 46pt、圆角 20） |
-| 每日背诵 | 翻面卡 + 内嵌变位表 + 例句 | 3D 翻面（`rotation3DEffect`）+ 变位表 + 例句 |
-| 课次背诵 | 第 1–30 课 chip + 词数 | 同款两行 chip（课次 / 词数） |
-| 自测 | 四选一、法↔中交替 | 同款，且修正了「答错推进干扰词记忆」的问题 |
-| 变位表 | 39 动词 × 5 时态，遮挡自测 | 同款，逐格点击揭示 |
-| 复习计划 | 待复习/学习中/新词分组、动态额度 | 同款 + 进度条 |
-| 知识点 | En Avant 按单元 / 简明法语按 A1·A2 | 同款 |
-| 进度环 | 顶栏右侧圆环 + 科目下拉（EA / CF / CH / BI） | 同款（与左侧 home 同一行），`Circle().trim` 原生动画填充，点击展开下拉 |
-| 顶栏 | 自定义顶栏：左侧灰色圆形 home、居中「BELLA 助手」+ 第二行科目名 | 同款，科目名随顶栏下拉 / 词库实时变化，不用「科学」泛称 |
-| 强制自测 | 间隔 ≥ 3 天，10 题热身 | 同款，sheet 弹层锁定 tab |
-| 科学（生物 7/8、化学 8） | 独立科学页（每日背诵 / 知识点 / 自测 / 公式 / 复习计划） | 与首页、法语页**平行**的根页面，五 tab 同构，自测含四选一与默写 |
-| 发音 | 已移除（曾用 MP3） | **系统离线 TTS**（`AVSpeechSynthesizer` fr-FR），无需音频文件 |
+| 界面载体 | WXML / WXSS（`pages/learning`，按原型手写） | `WKWebView` 加载 `Resources/LearningApp.html`（由原型生成） |
+| 学习数据 | `miniprogram/core/{words,science}.js` | 同一份，由生成脚本注入 HTML 的 `BVData` |
+| 排卡算法 | `miniprogram/core/planner.js` | 同一份，整个 script 段替换进 HTML |
+| 学习记录 | `wx.setStorageSync` | WebView 的 `localStorage`（同一份键名与结构） |
+| 发音 | 无（已移除） | `AVSpeechSynthesizer`，通过 `learningNative` 桥伪装成 `window.speechSynthesis` |
+| 模型调用 | `wx.request` 直连 TokenHub | 原生 `URLSession`（绕开 CORS），Key 存 Keychain |
+| 导出备份 | 复制 JSON 到剪贴板 | 原生分享面板（`UIActivityViewController`） |
 
 ## 重复点与唯一真源
 
-界面入口只有一条：`ValenFrenchApp` → `LearningAppView` → `Resources/LearningApp.html`。原生五 tab 那套代码仍在编译但在运行时不可达，因此同一个东西会存在多份物理副本：
+入口只有一条：`ValenFrenchApp` → `LearningAppView` → `Resources/LearningApp.html`。三样东西各只有一个真源，其余都是生成物：
 
-| 内容 | 唯一真源 | 派生副本 | 同步方式 |
+| 内容 | 唯一真源 | 生成物 | 生成方式 |
 | --- | --- | --- | --- |
-| 学习数据（词库/语法/科学/变位） | `miniprogram/core/{words,science}.js` | `Resources/{Words,Science}.json`（原生 tab 用）、`LearningApp.html` 内嵌 `BVData` | `node ios/Tools/export_words.js`；HTML 那份靠 `sync-learning-ui.cjs` 从原型带过来 |
-| 界面 | `docs/Bella_Valen_Full_App_Prototype.html` | `Resources/LearningApp.html`（生成物，勿手改） | `node tools/sync-learning-ui.cjs` |
-| 排卡算法 | `miniprogram/core/planner.js` | HTML 内嵌 planner | 同上，脚本会整段替换 |
+| 学习数据（词库/语法/科学/变位） | `miniprogram/core/{words,science}.js` | HTML 内嵌 `BVData` | `node tools/sync-learning-ui.cjs` |
+| 界面 | `docs/Bella_Valen_Full_App_Prototype.html` | `Resources/LearningApp.html` | 同上 |
+| 排卡算法 | `miniprogram/core/planner.js` | HTML 内嵌 planner | 同上，整段替换 |
 
-改动顺序固定为：先改 `docs/` 原型与 `miniprogram/core/`，再跑上面两个脚本，最后才提交生成物。
+改动顺序固定为：先改 `docs/` 原型与 `miniprogram/core/`，再跑 `sync-learning-ui.cjs`，最后提交生成物。`LearningApp.html` 是生成物，不要手改。
+
+原生 SwiftUI 五 tab（`RootView` / `AppStore` / `StudyEngine` / `WordBank` / `Theme` / `SpeechService` 等 20 个文件、约 7.4k 行）与配套的 `Words.json` / `Science.json` 已删除；需要对照或回滚时从 tag `ios-v0.8.4` 取回。
 
 ## 目录结构
 
 ```
 ios/
-├── ValenFrench.xcodeproj/project.pbxproj   手写工程文件
+├── ValenFrench.xcodeproj/project.pbxproj   手写工程文件（2 个 Swift 源 + 1 个 HTML 资源）
 ├── ValenFrench/
-│   ├── Learning/       LearningAppView（实际入口：WKWebView + AVSpeech 桥接）
-│   ├── Resources/      LearningApp.html（生成物，源码是 docs/ 原型）
-│   │                   Words.json（357KB）+ Science.json（136KB）——仅原生五 tab 使用
-│   ├── App/ Models/ Views/ Design/ Services/   原生 SwiftUI 五 tab：RootView / AppStore /
-│   │                   StudyEngine / WordBank / Theme / SpeechService …
-│   │                   **入口已不实例化它们**，留作对照与回滚（约 7.4k 行）
-│   ├── Assets.xcassets AppIcon（1024，由 Tools/make_appicon.py 生成）
-│   └── Info.plist      CFBundleDisplayName = BELLA 助手
-├── Design/             设计稿导出（appicon-preview.png）
-├── Tools/export_words.js                   导出 Words.json + Science.json
-├── Tools/sync-learning-ui.cjs              原型 + core/planner.js → Resources/LearningApp.html
+│   ├── App/ValenFrenchApp.swift            入口：WindowGroup { LearningAppView() }
+│   ├── Learning/LearningAppView.swift      WKWebView 宿主 + learningNative 桥 + Keychain + URLSession
+│   ├── Resources/LearningApp.html          生成物（原型 + core 数据 + planner），勿手改
+│   ├── Assets.xcassets                     AppIcon（由 Tools/make_appicon.py 生成）
+│   └── Info.plist                          CFBundleDisplayName = BELLA 助手
+├── Design/                                 设计稿导出（appicon-preview.png）
+├── Tools/sync-learning-ui.cjs              原型 + core/{words,science,planner}.js → LearningApp.html
 ├── Tools/make_appicon.py                   生成 AppIcon（爱尔兰三叶草 + BELLA 字标）
 └── Tools/install_iphone.sh                 取最新 ipa → xtool 签名 → 装机（7 天续期）
 ```
 
 ## 数据流
 
-`miniprogram/core/words.js` →（`node ios/Tools/export_words.js`）→ `Words.json` → `WordBank` → `AppStore`；
-`miniprogram/core/science.js` → 同一脚本 → `Science.json` → `ScienceBank` → `ScienceStore` → `ScienceView`。
+```
+miniprogram/core/words.js    ┐
+miniprogram/core/science.js  ├─→ tools/sync-learning-ui.cjs ─→ Resources/LearningApp.html ─→ WKWebView
+miniprogram/core/planner.js  ┘        ↑
+                       docs/Bella_Valen_Full_App_Prototype.html
+```
 
-> 这条链路服务的是**原生五 tab**。当前入口 `LearningAppView` 走 HTML，界面与数据都在 `Resources/LearningApp.html` 内嵌（`BVData`），不读这两份 JSON；两者数值目前一致，但改数据要同时更新两处（见 README 顶部「重复点」一节）。
-
-改了词库、例句、变位或科学知识点后，只需重跑导出脚本，iOS 端不用改代码：
+改了词库、例句、变位或科学知识点后，重跑生成脚本再编译，Swift 代码不用动：
 
 ```bash
-node ios/Tools/export_words.js
+node tools/sync-learning-ui.cjs
 ```
 
 ## App 图标
@@ -98,7 +95,7 @@ python3 ios/Tools/make_appicon.py --preview
 
 ## 配色
 
-`Design/Theme.swift` 统一色板，主色取自图标渐变：`primary #0F8A5A`、`primarySoft #22AC70`、`primaryDeep #053A28`，底色 `#F2F8F4`，正文墨绿黑 `#10261D`。`AccentColor.colorset` 同步为 `#0F8A5A`，与小程序 `app.wxss` 的变量保持一致。
+色板在 `Resources/LearningApp.html` 的 CSS 变量里：`primary #0F8A5A`、`primarySoft #22AC70`、`primaryDeep #053A28`，底色 `#F2F8F4`，正文墨绿黑 `#10261D`；主色取自图标渐变。`AccentColor.colorset` 同步为 `#0F8A5A`，与小程序 `app.wxss` 的变量保持一致。
 
 ## 真机安装（无本机 Xcode 的做法）
 

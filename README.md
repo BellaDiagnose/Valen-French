@@ -1,13 +1,13 @@
 # BELLA 助手 · 法语复习 + 七/八年级生物 + 八年级化学
 
-给女儿做的复习 App：法语两本教材、双词库、艾宾浩斯间隔重复；**另含初二生物 / 化学双语知识点与公式**（上海新教材 × 爱尔兰 Leaving Certificate）。**同一套学习算法与爱尔兰绿配色，两套实现并行**——微信小程序、iOS 原生（SwiftUI）。
+给女儿做的复习 App：法语两本教材、双词库、艾宾浩斯间隔重复；**另含初二生物 / 化学双语知识点与公式**（上海新教材 × 爱尔兰 Leaving Certificate）。**同一套学习算法与爱尔兰绿配色**——微信小程序（WXML）与 iOS（SwiftUI 宿主 + 同一份 HTML 界面）。
 
 | 平台 | 位置 | 技术栈 | 状态 |
 | --- | --- | --- | --- |
 | 微信小程序 | `miniprogram/` | WXML / WXSS / 原生 JS，纯本地存储；法语 + 科学（生物 7/8、化学 8） | 已可用，未真机预览 |
-| iOS 原生 | `ios/` | SwiftUI，iOS 16+，UserDefaults 持久化；法语 + 科学（生物 7/8、化学 8） | 已编译并侧载到真机运行 |
+| iOS | `ios/` | SwiftUI 宿主 + `WKWebView` 托管 HTML 界面，iOS 16+；数据与界面均由同一份 `miniprogram/core/` 与原型生成 | 已编译并侧载到真机运行 |
 
-> 科学模块在**两端均已实现**：生物覆盖七、八年级，化学为八年级。数据以 `miniprogram/core/science.js` 为唯一真源，`node ios/Tools/export_words.js` 导出到 iOS `Science.json`，两端记忆档案互相隔离（键名 `science_*`）。
+> 科学模块在**两端均已实现**：生物覆盖七、八年级，化学为八年级。数据以 `miniprogram/core/science.js` 为唯一真源，`node tools/sync-learning-ui.cjs` 把它注入 iOS 的 `LearningApp.html`，两端记忆档案互相隔离（键名 `science_*`）。
 
 ## 快速开始
 
@@ -92,7 +92,7 @@ open ios/ValenFrench.xcodeproj
 
 ### 科学：生物 7/8 年级 + 化学 8 年级（两端）
 
-由 landing page 的四模块卡进入，独立页面、独立记忆档案，不与法语词库混记。进页即对应科目，切换科目走顶栏圆环的下拉，页内不设学科切换块。两端共用同一份数据，由 `export_words.js` 从小程序数据模块导出到 iOS `Science.json`。iOS 科学页复习计划与法语页同构：今日进度条 + 开始今日背诵 + 只看待复习 + 设置 · 今日方案，四个科目入口一致。
+由 landing page 的四模块卡进入，独立页面、独立记忆档案，不与法语词库混记。进页即对应科目，切换科目走顶栏圆环的下拉，页内不设学科切换块。两端共用同一份数据：`miniprogram/core/science.js`，iOS 侧由 `tools/sync-learning-ui.cjs` 注入 `LearningApp.html`。iOS 科学页复习计划与法语页同构：今日进度条 + 开始今日背诵 + 只看待复习 + 设置 · 今日方案，四个科目入口一致。
 
 | 模块 | 说明 |
 | --- | --- |
@@ -129,7 +129,7 @@ LC 衔接专题标注了上海八年级不单独教但 LC 必考的内容（酶�
 | `ink` | `#10261d` | 正文（墨绿黑，替代原藏青 `#1f2740`） |
 | `sub` | `#5e7368` | 次要文字（鼠尾草灰，替代原冷灰） |
 
-iOS 见 `Design/Theme.swift` 与 `AccentColor.colorset`；小程序见 `app.wxss` 的 CSS 变量。橙色（待复习）与红色（答错）语义色保持不变。
+iOS 见 `LearningApp.html` 的 CSS 变量与 `AccentColor.colorset`；小程序见 `app.wxss`。橙色（待复习）与红色（答错）语义色保持不变。
 
 ## 词库数据
 
@@ -152,15 +152,15 @@ Valen-French/
 │   │   ├── engine.js                记忆算法（浏览器原型移植）
 │   │   ├── planner.js               今日方案排卡
 │   │   ├── recall.js                默写提示与判分
-│   │   ├── words.js                 法语双词库 / 语法 / 变位（iOS Words.json 源头）
-│   │   └── science.js               生物 67 / 化学 35 / 公式 30（iOS Science.json 源头）
+│   │   ├── words.js                 法语双词库 / 语法 / 变位（iOS HTML 的数据来源）
+│   │   └── science.js               生物 67 / 化学 35 / 公式 30（同上）
 │   └── pages/learning/
 │       ├── learning.js/json         启动页，薄壳（导航适配 + 转发 action）
 │       └── learning.wxml/wxss       原型设计实现（顶栏 / 首页 / 卡组 / 五 tab / 设置）
 ├── ios/                             iOS 原生（详见 ios/README.md）
 │   ├── ValenFrench.xcodeproj/
 │   ├── ValenFrench/{App,Models,Views,Design,Services,Resources}
-│   ├── Tools/export_words.js        core/{words,science}.js → Words.json + Science.json
+│   ├── Tools/sync-learning-ui.cjs    原型 + core/{words,science,planner}.js → Resources/LearningApp.html
 │   ├── Tools/make_appicon.py        生成 AppIcon 1024 与主屏预览图
 │   └── Tools/install_iphone.sh      取最新 ipa → xtool 签名 → 装到 iPhone（7 天续期也用它）
 ├── .github/workflows/ios-ipa.yml    云端 macOS 构建 unsigned ipa
@@ -181,15 +181,17 @@ Valen-French/
 
 ## 数据同源
 
-iOS 的词库不是手抄的，由脚本从小程序数据模块无损导出：
+数据只有一份：`miniprogram/core/{words,science}.js`（613 + 1141 词、39 动词五时态、212 组词卡变位、30 课语法、125 知识点 / 21 单元；科学 132 条 —— 生物 67 / 化学 35 / 公式 30）。
+
+iOS 侧不再导出 JSON（`Words.json` / `Science.json` 与原生五 tab 一起移除了），改由生成脚本把同一份数据注入 HTML：
 
 ```bash
-node ios/Tools/export_words.js
-# → ios/ValenFrench/Resources/Words.json（357KB）
-# → ios/ValenFrench/Resources/Science.json（102KB）
+node tools/sync-learning-ui.cjs
+# docs/Bella_Valen_Full_App_Prototype.html + core/{words,science,planner}.js
+# → ios/ValenFrench/Resources/LearningApp.html
 ```
 
-导出内容：613 + 1141 词、39 动词五时态、212 组词卡变位、30 课语法、125 知识点 / 21 单元；科学 132 条（生物 67 / 化学 35 / 公式 30）。**改词库、例句或变位后只需重跑这一条命令，再重新编译 iOS 即可**，代码不用动。
+改了词库、例句或变位后跑这一条，再重新编译 iOS 即可，Swift 代码不用动。`LearningApp.html` 是生成物，不要手改。
 
 图标同理：`python3 ios/Tools/make_appicon.py` 刷新 `AppIcon-1024.png`。
 
@@ -200,7 +202,7 @@ node ios/Tools/export_words.js
 - [x] iOS 已在真机跑起来：GitHub Actions 编译 unsigned ipa → 本机 xtool 签名安装，首页 / 法语 / 化学 / 生物四页可正常进入。本机无 Xcode，类型检查只能靠云端构建。
 - [x] iOS AppIcon：爱尔兰绿渐变 + 三叶草 + BELLA 字标，`ios/Tools/make_appicon.py` 可重新生成。
 - [x] 两端主色统一为爱尔兰绿（`#0f8a5a` / `#22ac70` / `#053a28`），语义色（橙/红）保留。
-- [x] 科学两端同步：132 条数据（生物 67 / 化学 35 / 公式 30）、707 个 LC 关键词；同一份导出脚本写 iOS `Science.json`，`export_words.js` 从小程序三个 data 文件导出，无需手改。
+- [x] 科学两端同步：132 条数据（生物 67 / 化学 35 / 公式 30）、707 个 LC 关键词；唯一真源为 `miniprogram/core/science.js`，iOS 侧由 `sync-learning-ui.cjs` 注入 HTML，无需手改。
 - [x] 科学两端都是五 tab（每日背诵 / 知识点 / 自测 / 公式 / 复习计划）：到期的按到期先后排进卡组、新卡按当日额度发一次，评完离场并自动翻下一张；计划页四卡统计、主按钮回卡组、公式待复习单独入口、清单点条目成队；章节 chip 只在知识点页，每日背诵不带。
 - [x] 教材目录级校对：化学按沪科技版八年级全一册目录（含页码）校正章节归属、补碳单质；生物按沪教版五四学制 2024 七上/七下/八上/八下目录校正到节，补七年级 30 条与八年级三条遗漏；酸碱盐方程式标注为教材外。
 - [ ] 教材全文需付费，**尚未逐页校对**；LC 衔接专题按 2027 首考新大纲编写，表述细节建议对照 Curriculum Online 官方 specification 复核。

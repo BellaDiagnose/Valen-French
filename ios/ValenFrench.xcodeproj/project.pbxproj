@@ -10,28 +10,6 @@
  AA1111111111111111111101 = {isa = PBXBuildFile; fileRef = AA1111111111111111111102; };
  AA1111111111111111111103 = {isa = PBXBuildFile; fileRef = AA1111111111111111111104; };
 		FA0000000000000000000027 /* ValenFrenchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA0000000000000000000015 /* ValenFrenchApp.swift */; };
-		FA0000000000000000000028 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA0000000000000000000016 /* RootView.swift */; };
-		FA0000000000000000000029 /* AppStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA0000000000000000000017 /* AppStore.swift */; };
-		FA000000000000000000002A /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA0000000000000000000018 /* Models.swift */; };
-		FA000000000000000000002B /* StudyEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA0000000000000000000019 /* StudyEngine.swift */; };
-		FA000000000000000000002C /* WordBank.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA000000000000000000001A /* WordBank.swift */; };
-		FA000000000000000000002D /* SpeechService.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA000000000000000000001B /* SpeechService.swift */; };
-		FA000000000000000000002E /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA000000000000000000001C /* Theme.swift */; };
-		FA000000000000000000002F /* NavRingMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA000000000000000000001D /* NavRingMenu.swift */; };
-		FA0000000000000000000041 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA0000000000000000000040 /* HomeView.swift */; };
-		FA0000000000000000000043 /* RecallJudge.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA0000000000000000000042 /* RecallJudge.swift */; };
-		FA0000000000000000000045 /* ScienceRecallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA0000000000000000000044 /* ScienceRecallView.swift */; };
-		FA0000000000000000000030 /* CardTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA000000000000000000001E /* CardTabView.swift */; };
-		FA0000000000000000000031 /* QuizTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA000000000000000000001F /* QuizTabView.swift */; };
-		FA0000000000000000000032 /* VerbTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA0000000000000000000020 /* VerbTabView.swift */; };
-		FA0000000000000000000033 /* PlanTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA0000000000000000000021 /* PlanTabView.swift */; };
-		FA0000000000000000000034 /* PointsTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA0000000000000000000022 /* PointsTabView.swift */; };
-		FA0000000000000000000035 /* ForceQuizView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA0000000000000000000023 /* ForceQuizView.swift */; };
-		FA0000000000000000000036 /* Words.json in Resources */ = {isa = PBXBuildFile; fileRef = FA0000000000000000000024 /* Words.json */; };
-		FA000000000000000000003B /* ScienceBank.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA0000000000000000000037 /* ScienceBank.swift */; };
-		FA000000000000000000003C /* ScienceStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA0000000000000000000038 /* ScienceStore.swift */; };
-		FA000000000000000000003D /* ScienceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA0000000000000000000039 /* ScienceView.swift */; };
-		FA000000000000000000003E /* Science.json in Resources */ = {isa = PBXBuildFile; fileRef = FA000000000000000000003A /* Science.json */; };
 		FA000000000000000000003F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = FA0000000000000000000025 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
@@ -39,28 +17,6 @@
  AA1111111111111111111102 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ValenFrench/Learning/LearningAppView.swift; sourceTree = SOURCE_ROOT; };
  AA1111111111111111111104 = {isa = PBXFileReference; lastKnownFileType = text.html; path = ValenFrench/Resources/LearningApp.html; sourceTree = SOURCE_ROOT; };
 		FA0000000000000000000015 /* ValenFrenchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ValenFrenchApp.swift; sourceTree = "<group>"; };
-		FA0000000000000000000016 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
-		FA0000000000000000000017 /* AppStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStore.swift; sourceTree = "<group>"; };
-		FA0000000000000000000018 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
-		FA0000000000000000000019 /* StudyEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudyEngine.swift; sourceTree = "<group>"; };
-		FA000000000000000000001A /* WordBank.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordBank.swift; sourceTree = "<group>"; };
-		FA000000000000000000001B /* SpeechService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechService.swift; sourceTree = "<group>"; };
-		FA000000000000000000001C /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
-		FA000000000000000000001D /* NavRingMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavRingMenu.swift; sourceTree = "<group>"; };
-		FA0000000000000000000040 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
-		FA0000000000000000000042 /* RecallJudge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecallJudge.swift; sourceTree = "<group>"; };
-		FA0000000000000000000044 /* ScienceRecallView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScienceRecallView.swift; sourceTree = "<group>"; };
-		FA000000000000000000001E /* CardTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardTabView.swift; sourceTree = "<group>"; };
-		FA000000000000000000001F /* QuizTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuizTabView.swift; sourceTree = "<group>"; };
-		FA0000000000000000000020 /* VerbTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VerbTabView.swift; sourceTree = "<group>"; };
-		FA0000000000000000000021 /* PlanTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanTabView.swift; sourceTree = "<group>"; };
-		FA0000000000000000000022 /* PointsTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PointsTabView.swift; sourceTree = "<group>"; };
-		FA0000000000000000000023 /* ForceQuizView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForceQuizView.swift; sourceTree = "<group>"; };
-		FA0000000000000000000024 /* Words.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Words.json; sourceTree = "<group>"; };
-		FA0000000000000000000037 /* ScienceBank.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScienceBank.swift; sourceTree = "<group>"; };
-		FA0000000000000000000038 /* ScienceStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScienceStore.swift; sourceTree = "<group>"; };
-		FA0000000000000000000039 /* ScienceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScienceView.swift; sourceTree = "<group>"; };
-		FA000000000000000000003A /* Science.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Science.json; sourceTree = "<group>"; };
 		FA0000000000000000000025 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		FA0000000000000000000026 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		FA0000000000000000000009 /* ValenFrench.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ValenFrench.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -81,11 +37,6 @@
 			isa = PBXGroup;
 			children = (
 				FA0000000000000000000001 /* App */,
-				FA0000000000000000000002 /* Models */,
-				FA0000000000000000000003 /* Services */,
-				FA0000000000000000000004 /* Design */,
-				FA0000000000000000000005 /* Views */,
-				FA0000000000000000000006 /* Resources */,
 				FA0000000000000000000025 /* Assets.xcassets */,
 				FA0000000000000000000026 /* Info.plist */,
 				FA0000000000000000000008 /* Products */,
@@ -97,65 +48,8 @@
 			isa = PBXGroup;
 			children = (
 				FA0000000000000000000015 /* ValenFrenchApp.swift */,
-				FA0000000000000000000016 /* RootView.swift */,
-				FA0000000000000000000017 /* AppStore.swift */,
 			);
 			path = App;
-			sourceTree = "<group>";
-		};
-		FA0000000000000000000002 /* Models */ = {
-			isa = PBXGroup;
-			children = (
-				FA0000000000000000000018 /* Models.swift */,
-				FA0000000000000000000019 /* StudyEngine.swift */,
-				FA000000000000000000001A /* WordBank.swift */,
-				FA0000000000000000000037 /* ScienceBank.swift */,
-				FA0000000000000000000038 /* ScienceStore.swift */,
-				FA0000000000000000000042 /* RecallJudge.swift */,
-			);
-			path = Models;
-			sourceTree = "<group>";
-		};
-		FA0000000000000000000003 /* Services */ = {
-			isa = PBXGroup;
-			children = (
-				FA000000000000000000001B /* SpeechService.swift */,
-			);
-			path = Services;
-			sourceTree = "<group>";
-		};
-		FA0000000000000000000004 /* Design */ = {
-			isa = PBXGroup;
-			children = (
-				FA000000000000000000001C /* Theme.swift */,
-			);
-			path = Design;
-			sourceTree = "<group>";
-		};
-		FA0000000000000000000005 /* Views */ = {
-			isa = PBXGroup;
-			children = (
-				FA000000000000000000001D /* NavRingMenu.swift */,
-				FA0000000000000000000040 /* HomeView.swift */,
-				FA0000000000000000000044 /* ScienceRecallView.swift */,
-				FA000000000000000000001E /* CardTabView.swift */,
-				FA000000000000000000001F /* QuizTabView.swift */,
-				FA0000000000000000000020 /* VerbTabView.swift */,
-				FA0000000000000000000021 /* PlanTabView.swift */,
-				FA0000000000000000000022 /* PointsTabView.swift */,
-				FA0000000000000000000023 /* ForceQuizView.swift */,
-				FA0000000000000000000039 /* ScienceView.swift */,
-			);
-			path = Views;
-			sourceTree = "<group>";
-		};
-		FA0000000000000000000006 /* Resources */ = {
-			isa = PBXGroup;
-			children = (
-				FA0000000000000000000024 /* Words.json */,
-				FA000000000000000000003A /* Science.json */,
-			);
-			path = Resources;
 			sourceTree = "<group>";
 		};
 		FA0000000000000000000008 /* Products */ = {
@@ -226,8 +120,6 @@
 			buildActionMask = 2147483647;
 			files = (
  AA1111111111111111111103,
-				FA0000000000000000000036 /* Words.json in Resources */,
-				FA000000000000000000003E /* Science.json in Resources */,
 				FA000000000000000000003F /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -241,26 +133,6 @@
 			files = (
  AA1111111111111111111101,
 				FA0000000000000000000027 /* ValenFrenchApp.swift in Sources */,
-				FA0000000000000000000028 /* RootView.swift in Sources */,
-				FA0000000000000000000029 /* AppStore.swift in Sources */,
-				FA000000000000000000002A /* Models.swift in Sources */,
-				FA000000000000000000002B /* StudyEngine.swift in Sources */,
-				FA000000000000000000002C /* WordBank.swift in Sources */,
-				FA000000000000000000002D /* SpeechService.swift in Sources */,
-				FA000000000000000000002E /* Theme.swift in Sources */,
-				FA000000000000000000002F /* NavRingMenu.swift in Sources */,
-				FA0000000000000000000041 /* HomeView.swift in Sources */,
-				FA0000000000000000000043 /* RecallJudge.swift in Sources */,
-				FA0000000000000000000045 /* ScienceRecallView.swift in Sources */,
-				FA0000000000000000000030 /* CardTabView.swift in Sources */,
-				FA0000000000000000000031 /* QuizTabView.swift in Sources */,
-				FA0000000000000000000032 /* VerbTabView.swift in Sources */,
-				FA0000000000000000000033 /* PlanTabView.swift in Sources */,
-				FA0000000000000000000034 /* PointsTabView.swift in Sources */,
-				FA0000000000000000000035 /* ForceQuizView.swift in Sources */,
-				FA000000000000000000003B /* ScienceBank.swift in Sources */,
-				FA000000000000000000003C /* ScienceStore.swift in Sources */,
-				FA000000000000000000003D /* ScienceView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

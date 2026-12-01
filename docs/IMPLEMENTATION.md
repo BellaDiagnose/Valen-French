@@ -5,10 +5,11 @@ This branch implements the reviewed full-app prototype and the latest TTS scope.
 ## iOS
 
 The SwiftUI application hosts the bundled `Resources/LearningApp.html` through
-`LearningAppView`. The existing SwiftUI screens and original data stores remain
-in source for migration/reference, but the application entry point now opens the
-new learning interface. This is a hybrid interface, not a claim that the HTML
-has been rewritten as native SwiftUI controls. It needs no hosted website.
+`LearningAppView`. The earlier native five-tab screens (`RootView`, `AppStore`,
+`StudyEngine`, `WordBank`, `Theme`, `SpeechService` …) and their
+`Words.json` / `Science.json` were removed; the tag `ios-v0.8.4` still has them
+for comparison or rollback. This is a hybrid interface, not a claim that the
+HTML has been rewritten as native SwiftUI controls. It needs no hosted website.
 
 Apple `AVSpeechSynthesizer` supplies all speech through a restricted main-frame
 bridge: language selection, slow playback, pause/resume, text-boundary progress,
