@@ -1,0 +1,40 @@
+#!/bin/sh
+# Swift 内核的本地校验：先确认 Data.json 与 core 源一致，再编译并跑等价测试。
+# 只用 CommandLineTools（本机没有 Xcode），编译产物落在临时目录。
+set -eu
+
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+cd "$ROOT"
+
+node tools/export-data.cjs --check
+
+CLT=$(xcode-select -p)
+WORK="${TMPDIR:-/tmp}/valen-swift-root"
+
+# CommandLineTools 的 usr/include/swift 下 module.modulemap 与 bridging.modulemap
+# 重复定义 SwiftBridging，Foundation 因此无法编译。用一棵去掉重复项的符号链接树绕过，
+# 不改系统目录。
+if [ ! -d "$WORK/usr/include/swift" ]; then
+  rm -rf "$WORK"
+  mkdir -p "$WORK/usr/lib" "$WORK/usr/include/swift"
+  ln -s "$CLT/usr/lib/swift" "$WORK/usr/lib/swift"
+  for entry in "$CLT"/usr/include/*; do
+    ln -s "$entry" "$WORK/usr/include/$(basename "$entry")"
+  done
+  for entry in "$CLT"/usr/include/swift/*; do
+    name=$(basename "$entry")
+    [ "$name" = "bridging.modulemap" ] || ln -s "$entry" "$WORK/usr/include/swift/$name"
+  done
+fi
+
+OUT="${TMPDIR:-/tmp}/valen-corecheck"
+mkdir -p "$OUT"
+
+echo "→ 编译 iOS 内核与测试"
+swiftc -resource-dir "$WORK/usr/lib/swift" -Onone \
+  -o "$OUT/corecheck" \
+  ios/ValenFrench/Core/*.swift \
+  ios/Tests/CoreCheck/main.swift
+
+echo "→ 运行"
+"$OUT/corecheck"
