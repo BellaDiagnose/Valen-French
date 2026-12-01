@@ -1,7 +1,7 @@
 const E=require('./engine'),P=require('./planner'),R=require('./recall');
 const W=require('./words'),S=require('./science'),M=E.catalog(W,S),order=['enavant','simple','bio','chem'];
 function create(storage){
- let db=storage.load(),state={page:'home',module:'enavant',tab:'card',index:0,flip:false,queue:null,task:null,filter:'due',limit:30,way:'choice',inputMode:'keyboard',seconds:3,config:false,question:null,asked:[],chapter:'',verb:0,tense:0,answer:'',ink:[],notice:'',detail:null};
+ let db=storage.load(),state={page:'home',module:'enavant',menu:false,tab:'card',index:0,flip:false,queue:null,task:null,filter:'due',limit:30,way:'choice',inputMode:'keyboard',seconds:3,config:false,question:null,asked:[],chapter:'',verb:0,tense:0,answer:'',ink:[],notice:'',detail:null};
  if(!db||db.version!==3){db={version:3,student:'Bella',profiles:{Bella:E.freshProfile(),Valen:E.freshProfile()}};db.profiles.Valen.settings.dailyMinutes=20;db.profiles.Valen.settings.targetStage='Primary';}
  for(const name of ['Bella','Valen'])P.hydrate(db.profiles[name],name);
  const profile=()=>db.profiles[db.student],persist=()=>storage.save(db),items=m=>[...m.points,...m.formulas],item=id=>order.flatMap(id=>items(M[id])).find(x=>x.id===id);
@@ -11,13 +11,14 @@ function create(storage){
  function advance(event){if(state.task)P.advance(profile(),state.task,event,M);persist();}
  function submit(){const q=state.question;if(!q||q.answered)return;if(state.inputMode==='handwriting'&&state.way==='recall'){if(!state.ink.length){state.notice='请先手写答案';return;}q.answered=true;q.verdict='pending';E.logEvent(profile(),q.item,{origin:'quiz',assessment:'pending',method:'handwriting',dimension:'expression',verdict:'pending',answer:'手写待核对',ink:state.ink});persist();return;}const verdict=R.judge(state.answer,q.answer,q.kind);if(verdict==='empty'){state.notice='先写出答案';return;}q.answered=true;q.verdict=verdict;E.rate(profile(),q.item,verdict==='right'||verdict==='near',Date.now(),'quiz',{verdict,method:'recall',assessment:'objective',answer:state.answer});advance(profile().events[profile().events.length-1]);}
  function dispatch(action,value){state.notice='';const m=M[state.module],p=profile();switch(action){
- case 'home':state.page='home';state.task=null;break;
- case 'settings':state.page='settings';break;
+ case 'menu':state.menu=!state.menu;break;
+ case 'home':state.page='home';state.task=null;state.menu=false;break;
+ case 'settings':state.page='settings';state.menu=false;break;
  case 'profile':if(['Bella','Valen'].includes(value)){db.student=value;state.task=null;state.queue=null;state.question=null;state.page='settings';}break;
  case 'minutes':p.settings.dailyMinutes=Math.max(10,Math.min(60,Number(value)||30));P.daily(p,M,Date.now(),true);break;
- case 'module':if(M[value]){state.module=value;state.page='study';state.tab='card';state.queue=null;state.index=0;state.task=null;}break;
- case 'tab':state.tab=value;state.index=0;state.queue=null;state.detail=null;if(value==='quiz'){state.asked=[];question();}break;
- case 'task':{const t=P.daily(p,M).tasks.find(t=>t.id===value);if(!t||t.status==='completed')break;state.module=t.moduleId;state.task=t.id;state.queue=t.itemIds.filter(id=>!t.evidence.some(e=>e.itemId===id));state.page='study';state.index=0;state.flip=false;state.tab=t.activity==='quiz'?'quiz':t.activity==='expression'?'explain':'card';state.way='recall';if(state.tab==='quiz')question();break;}
+ case 'module':if(M[value]){state.module=value;state.page='study';state.tab='card';state.queue=null;state.index=0;state.task=null;}state.menu=false;break;
+ case 'tab':state.tab=value;state.menu=false;state.index=0;state.queue=null;state.detail=null;if(value==='quiz'){state.asked=[];question();}break;
+ case 'task':{const t=P.daily(p,M).tasks.find(t=>t.id===value);if(!t||t.status==='completed')break;state.module=t.moduleId;state.menu=false;state.task=t.id;state.queue=t.itemIds.filter(id=>!t.evidence.some(e=>e.itemId===id));state.page='study';state.index=0;state.flip=false;state.tab=t.activity==='quiz'?'quiz':t.activity==='expression'?'explain':'card';state.way='recall';if(state.tab==='quiz')question();break;}
  case 'flip':state.flip=!state.flip;break;
  case 'prev':state.index=Math.max(0,state.index-1);state.flip=false;break;
  case 'next':state.index++;state.flip=false;break;

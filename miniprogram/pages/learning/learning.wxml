@@ -3,10 +3,18 @@
   <view class="app-header" style="padding-top:{{navTop}}px;padding-right:{{navRight}}px">
     <view class="nav-circle" bindtap="action" data-act="{{page==='home'?'settings':'home'}}" hover-class="tap">{{page==='home'?'⚙':'⌂'}}</view>
     <view class="app-title">{{navTitle}}<view wx:if="{{navSub}}" class="app-title-sub">{{navSub}}</view></view>
-    <view wx:if="{{page==='study'}}" class="nav-ring" style="{{ring.style}}" bindtap="action" data-act="analytics" hover-class="tap">
+    <view wx:if="{{page==='study'}}" class="nav-ring" style="{{ring.style}}" bindtap="action" data-act="menu" hover-class="tap">
       <view class="nav-ring-inner"><view class="nav-ring-num">{{ring.label}}</view><view class="nav-ring-unit">{{ring.unit}}</view></view>
     </view>
     <view wx:else class="nav-hole"></view>
+    <!-- 科目切换菜单：与原型 ringHTML/header 的 module-menu 一致 -->
+    <view wx:if="{{menu}}" class="module-menu">
+      <view wx:for="{{modules}}" wx:key="id" class="module-menu-item {{item.id===module?'active':''}}" data-act="module" data-value="{{item.id}}" bindtap="action" hover-class="tap">
+        <view class="module-code" style="background:{{item.tint}};color:{{item.color}}">{{item.code}}</view>
+        <view class="module-menu-name">{{item.name}}</view>
+        <view class="module-menu-mark">{{item.id===module?'✓':'↗'}}</view>
+      </view>
+    </view>
   </view>
 
   <scroll-view wx:if="{{!cardPane}}" scroll-y class="scroll-body" enhanced show-scrollbar="{{false}}">
