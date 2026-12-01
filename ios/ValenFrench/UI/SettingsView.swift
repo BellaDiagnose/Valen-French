@@ -39,7 +39,7 @@ struct SettingsView: View {
         Surface {
             VStack(alignment: .leading, spacing: 0) {
                 Text("学习档案")
-                    .font(.system(size: 16, weight: .bold))
+                    .adaptiveFont(16, weight: .bold)
                     .foregroundStyle(Theme.ink)
                 SubText("当前：\(screen.student) · 各自保存学习记录")
                     .padding(.top, 3)
@@ -53,7 +53,7 @@ struct SettingsView: View {
                 }
                 .padding(.top, 10)
                 Text("Valen 复用仓库现有四模块；小学内容尚未入库。")
-                    .font(.system(size: 11))
+                    .adaptiveFont(11)
                     .foregroundStyle(Theme.sub)
                     .padding(.top, 8)
             }
@@ -68,11 +68,11 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
                     Text("今日方案 · 四模块")
-                        .font(.system(size: 16, weight: .bold))
+                        .adaptiveFont(16, weight: .bold)
                         .foregroundStyle(Theme.ink)
                     Spacer(minLength: 0)
                     Text(screen.todayKey)
-                        .font(.system(size: 11))
+                        .adaptiveFont(11)
                         .foregroundStyle(Theme.sub)
                 }
 
@@ -88,14 +88,14 @@ struct SettingsView: View {
                     ForEach(screen.modules) { module in
                         HStack {
                             Text(module.name)
-                                .font(.system(size: 12))
+                                .adaptiveFont(12)
                                 .foregroundStyle(Theme.ink)
                             Spacer(minLength: 0)
                             Text("已学 \(module.studied)/\(module.total)")
-                                .font(.system(size: 11))
+                                .adaptiveFont(11)
                                 .foregroundStyle(Theme.sub)
                             Text("到期 \(module.due)")
-                                .font(.system(size: 11))
+                                .adaptiveFont(11)
                                 .foregroundStyle(module.due > 0 ? Theme.orange : Theme.sub)
                         }
                     }
@@ -113,10 +113,10 @@ struct SettingsView: View {
     private func stat(_ value: String, _ label: String) -> some View {
         VStack(spacing: 1) {
             Text(value)
-                .font(.system(size: 22, weight: .heavy))
+                .adaptiveFont(22, weight: .heavy)
                 .foregroundStyle(Theme.primary)
             Text(label)
-                .font(.system(size: 11))
+                .adaptiveFont(11)
                 .foregroundStyle(Theme.sub)
         }
         .frame(maxWidth: .infinity)
@@ -132,11 +132,11 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
                     Text("每日时间预算")
-                        .font(.system(size: 16, weight: .bold))
+                        .adaptiveFont(16, weight: .bold)
                         .foregroundStyle(Theme.ink)
                     Spacer(minLength: 0)
                     Text("\(screen.minutes) 分钟")
-                        .font(.system(size: 11))
+                        .adaptiveFont(11)
                         .foregroundStyle(Theme.sub)
                 }
                 Menu {
@@ -146,7 +146,7 @@ struct SettingsView: View {
                 } label: {
                     HStack {
                         Text("\(screen.minutes) 分钟 ⌄")
-                            .font(.system(size: 14))
+                            .adaptiveFont(14)
                             .foregroundStyle(Theme.ink)
                         Spacer(minLength: 0)
                     }
@@ -158,7 +158,7 @@ struct SettingsView: View {
                 }
                 .padding(.top, 8)
                 Text("断更 ≥ 3 天自动暂停新卡；当天完成不补位。")
-                    .font(.system(size: 11))
+                    .adaptiveFont(11)
                     .foregroundStyle(Theme.sub)
                     .padding(.top, 8)
             }
@@ -172,10 +172,10 @@ struct SettingsView: View {
         Surface {
             VStack(alignment: .leading, spacing: 0) {
                 Text("记录备份")
-                    .font(.system(size: 16, weight: .bold))
+                    .adaptiveFont(16, weight: .bold)
                     .foregroundStyle(Theme.ink)
                 Text("导出当前学生记录；恢复前会检查格式与所属档案。")
-                    .font(.system(size: 11))
+                    .adaptiveFont(11)
                     .foregroundStyle(Theme.sub)
                     .padding(.top, 3)
 
@@ -183,7 +183,7 @@ struct SettingsView: View {
                     if let exportURL {
                         ShareLink(item: exportURL) {
                             Text("导出记录")
-                                .font(.system(size: 14, weight: .semibold))
+                                .adaptiveFont(14, weight: .semibold)
                                 .foregroundStyle(Theme.primary)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 11)
@@ -201,7 +201,7 @@ struct SettingsView: View {
 
                 if let importError {
                     Text(importError)
-                        .font(.system(size: 11))
+                        .adaptiveFont(11)
                         .foregroundStyle(Theme.red)
                         .padding(.top, 8)
                 }
@@ -257,15 +257,15 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
                     Text("模型代理")
-                        .font(.system(size: 16, weight: .bold))
+                        .adaptiveFont(16, weight: .bold)
                         .foregroundStyle(Theme.ink)
                     Spacer(minLength: 0)
                     Text("Hy4 · Key 存于 Keychain")
-                        .font(.system(size: 11))
+                        .adaptiveFont(11)
                         .foregroundStyle(Theme.sub)
                 }
                 TextField("自有代理 HTTPS 地址", text: $base)
-                    .font(.system(size: 14))
+                    .adaptiveFont(14)
                     .urlInput()
                     .padding(10)
                     .overlay(
@@ -277,7 +277,7 @@ struct SettingsView: View {
                     .accessibilityLabel("模型代理地址")
 
                 SecureField("访问令牌（仅存本机）", text: $token)
-                    .font(.system(size: 14))
+                    .adaptiveFont(14)
                     .padding(10)
                     .overlay(
                         RoundedRectangle(cornerRadius: 10, style: .continuous)
@@ -294,7 +294,7 @@ struct SettingsView: View {
                     }
                     .buttonStyle(PrimaryButtonStyle(full: true))
                     Text(CoachService.configured() ? "已配置" : "未配置")
-                        .font(.system(size: 11))
+                        .adaptiveFont(11)
                         .foregroundStyle(CoachService.configured() ? Theme.primary : Theme.sub)
                 }
                 .padding(.top, 10)
@@ -309,7 +309,7 @@ struct SettingsView: View {
         Surface {
             VStack(alignment: .leading, spacing: 4) {
                 Text("教材信息")
-                    .font(.system(size: 16, weight: .bold))
+                    .adaptiveFont(16, weight: .bold)
                     .foregroundStyle(Theme.ink)
                 SubText("法语　En Avant · 613 词 / 简明法语 · 1,141 词")
                 SubText("生物　七、八年级 · 67 知识点 / 9 公式")
@@ -323,7 +323,7 @@ struct SettingsView: View {
         Surface {
             VStack(alignment: .leading, spacing: 4) {
                 Text("版本信息")
-                    .font(.system(size: 16, weight: .bold))
+                    .adaptiveFont(16, weight: .bold)
                     .foregroundStyle(Theme.ink)
                 SubText("应用　\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "-") ("
                         + "\(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "-"))")

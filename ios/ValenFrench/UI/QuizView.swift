@@ -31,11 +31,11 @@ struct QuizView: View {
                     Button { store.toggleConfig() } label: {
                         HStack(spacing: 4) {
                             Text("\(screen.wayLabel) · \(screen.inputLabel) · \(screen.seconds)秒")
-                                .font(.system(size: 11))
+                                .adaptiveFont(11)
                                 .foregroundStyle(Theme.sub)
                                 .lineLimit(1)
                             Image(systemName: screen.configOpen ? "chevron.up" : "chevron.down")
-                                .font(.system(size: 11, weight: .semibold))
+                                .adaptiveFont(11, weight: .semibold)
                                 .foregroundStyle(Theme.sub)
                         }
                         .frame(minHeight: 44)
@@ -49,13 +49,13 @@ struct QuizView: View {
 
                     if screen.timed {
                         Text("\(screen.countdown)s")
-                            .font(.system(size: 12))
+                            .adaptiveFont(12)
                             .foregroundStyle(Theme.primary)
                             .monospacedDigit()
                     }
                     Button { store.toggleTimer() } label: {
                         Text(screen.timed ? (screen.paused ? "继续" : "暂停") : "连续练习")
-                            .font(.system(size: 11, weight: .semibold))
+                            .adaptiveFont(11, weight: .semibold)
                             .foregroundStyle(.white)
                             .padding(.horizontal, 10)
                             .frame(minHeight: 44)
@@ -66,7 +66,7 @@ struct QuizView: View {
                     if screen.timed {
                         Button { store.cancelTimer() } label: {
                             Text("停止")
-                                .font(.system(size: 11, weight: .semibold))
+                                .adaptiveFont(11, weight: .semibold)
                                 .foregroundStyle(Theme.primary)
                                 .padding(.horizontal, 10)
                                 .frame(minHeight: 44)
@@ -89,7 +89,7 @@ struct QuizView: View {
                                ("手写", screen.inputMode == .handwriting, { store.setInputMode(.handwriting) })])
                         HStack {
                             Text("每题秒数")
-                                .font(.system(size: 12))
+                                .adaptiveFont(12)
                                 .foregroundStyle(Theme.sub)
                             Spacer(minLength: 0)
                             TextField("15", value: Binding(
@@ -98,7 +98,7 @@ struct QuizView: View {
                             ), format: .number)
                             .numberPadInput()
                             .multilineTextAlignment(.center)
-                            .font(.system(size: 14))
+                            .adaptiveFont(14)
                             .frame(width: 70)
                             .padding(6)
                             .overlay(
@@ -122,7 +122,7 @@ struct QuizView: View {
             ForEach(Array(items.enumerated()), id: \.offset) { _, item in
                 Button(action: item.2) {
                     Text(item.0)
-                        .font(.system(size: 11.5))
+                        .adaptiveFont(11.5)
                         .foregroundStyle(item.1 ? .white : Theme.sub)
                         .padding(.horizontal, 11)
                         .frame(minHeight: 44)
@@ -145,12 +145,12 @@ struct QuizView: View {
                     Pill(text: store.screen.quizTag)
                     Spacer(minLength: 8)
                     Text(question.stage)
-                        .font(.system(size: 11))
+                        .adaptiveFont(11)
                         .foregroundStyle(Theme.sub)
                 }
 
                 Text(question.prompt)
-                    .font(.system(size: 23, weight: .bold))
+                    .adaptiveFont(23, weight: .bold)
                     .foregroundStyle(Theme.ink)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
@@ -162,7 +162,7 @@ struct QuizView: View {
                             Button { store.choose(choice.id) } label: {
                                 HStack {
                                     Text(choice.label)
-                                        .font(.system(size: 14))
+                                        .adaptiveFont(14)
                                         .foregroundStyle(color(choice, question))
                                         .multilineTextAlignment(.leading)
                                     Spacer(minLength: 0)
@@ -202,7 +202,7 @@ struct QuizView: View {
                         .padding(.top, 6)
                     } else {
                         TextField("在这里写出答案", text: $store.typedAnswer)
-                            .font(.system(size: 17))
+                            .adaptiveFont(17)
                             .disabled(question.answered)
                             .padding(12)
                             .overlay(
@@ -229,9 +229,9 @@ struct QuizView: View {
     private func feedback(_ question: QuestionView) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(question.verdict.label)
-                .font(.system(size: 13, weight: .bold))
+                .adaptiveFont(13, weight: .bold)
             Text(question.answer)
-                .font(.system(size: 16, weight: .bold))
+                .adaptiveFont(16, weight: .bold)
             if !question.example.isEmpty {
                 SubText(question.example).padding(.top, 2)
             }
@@ -312,7 +312,7 @@ struct InkCanvas: View {
             )
             if store.inkStrokes.isEmpty {
                 Text("在这里手写答案")
-                    .font(.system(size: 14))
+                    .adaptiveFont(14)
                     .foregroundStyle(Theme.sub.opacity(0.6))
                     .padding(14)
             }

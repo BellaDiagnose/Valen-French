@@ -2,6 +2,7 @@ import SwiftUI
 
 struct CardPaneView: View {
     @EnvironmentObject private var store: LearningStore
+    @Environment(\.dynamicTypeSize) private var typeSize
     @StateObject private var speech = SpeechService()
 
     var body: some View {
@@ -10,23 +11,11 @@ struct CardPaneView: View {
                 VStack(spacing: 0) {
                     HStack(spacing: 8) {
                         Text("\(store.screen.moduleName) · 今日背诵")
-                            .font(.system(size: 13, weight: .bold))
+                            .adaptiveFont(13, weight: .bold)
                             .foregroundStyle(Theme.ink)
                             .lineLimit(1)
                         Spacer(minLength: 0)
-                        if store.screen.moduleKind != .french {
-                            Button { store.flipCard() } label: {
-                                Text(store.screen.flip ? "中文 ↻" : "English ↻")
-                                    .font(.system(size: 11.5, weight: .semibold))
-                                    .foregroundStyle(Theme.primary)
-                                    .padding(.horizontal, 11)
-                                    .frame(minHeight: 44)
-                                    .background(Theme.soft)
-                                    .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel(store.screen.flip ? "翻到中文面" : "翻到英文面")
-                        }
+                        flipButton
                     }
                     .padding(.bottom, 9)
 
@@ -44,22 +33,45 @@ struct CardPaneView: View {
                     .accessibilityHint("双击翻转卡片")
                     .accessibilityAction { store.flipCard() }
 
-                    HStack(spacing: 8) {
-                        Button("需要讲解") { store.startExplain(card.item.id) }
-                            .buttonStyle(LightButtonStyle(full: true))
-                        Button("独立再测") { store.retest() }
-                            .buttonStyle(LightButtonStyle(full: true))
+                    // 超大字号下横排放不下，改为纵向堆叠，而不是把文字挤出屏幕
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 8) {
+                            Button("需要讲解") { store.startExplain(card.item.id) }
+                                .buttonStyle(LightButtonStyle(full: true))
+                            Button("独立再测") { store.retest() }
+                                .buttonStyle(LightButtonStyle(full: true))
+                        }
+                        VStack(spacing: 8) {
+                            Button("需要讲解") { store.startExplain(card.item.id) }
+                                .buttonStyle(LightButtonStyle(full: true))
+                            Button("独立再测") { store.retest() }
+                                .buttonStyle(LightButtonStyle(full: true))
+                        }
                     }
                     .padding(.top, 11)
                     .padding(.bottom, 11)
 
-                    HStack(spacing: 8) {
-                        arrow("←", label: "上一张") { store.previousCard() }
-                        Button("记住了 ✓") { store.rate(remember: true) }
-                            .buttonStyle(PrimaryButtonStyle(full: true))
-                        Button("忘记了 ↻") { store.rate(remember: false) }
-                            .buttonStyle(LightButtonStyle(full: true))
-                        arrow("→", label: "下一张") { store.nextCard() }
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 8) {
+                            arrow("chevron.left", label: "上一张") { store.previousCard() }
+                            Button("记住了 ✓") { store.rate(remember: true) }
+                                .buttonStyle(PrimaryButtonStyle(full: true))
+                            Button("忘记了 ↻") { store.rate(remember: false) }
+                                .buttonStyle(LightButtonStyle(full: true))
+                            arrow("chevron.right", label: "下一张") { store.nextCard() }
+                        }
+                        VStack(spacing: 8) {
+                            HStack(spacing: 8) {
+                                Button("记住了 ✓") { store.rate(remember: true) }
+                                    .buttonStyle(PrimaryButtonStyle(full: true))
+                                Button("忘记了 ↻") { store.rate(remember: false) }
+                                    .buttonStyle(LightButtonStyle(full: true))
+                            }
+                            HStack(spacing: 8) {
+                                arrow("chevron.left", label: "上一张") { store.previousCard() }
+                                arrow("chevron.right", label: "下一张") { store.nextCard() }
+                            }
+                        }
                     }
                 }
             } else {
@@ -73,8 +85,8 @@ struct CardPaneView: View {
 
     private func arrow(_ symbol: String, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(symbol)
-                .font(.system(size: 17))
+            Image(systemName: symbol)
+                .font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(Theme.sub)
                 .frame(width: 44, height: 44)
                 .background(Theme.soft)
@@ -87,19 +99,30 @@ struct CardPaneView: View {
     @ViewBuilder
     private func cardBody(_ card: CardModel) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                Pill(text: card.stage)
-                Spacer(minLength: 8)
-                Text(card.meta)
-                    .font(.system(size: 11))
-                    .foregroundStyle(Theme.sub)
-                    .lineLimit(1)
+            Group {
+                if typeSize.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Pill(text: card.stage)
+                        Text(card.meta)
+                            .adaptiveFont(11)
+                            .foregroundStyle(Theme.sub)
+                    }
+                } else {
+                    HStack {
+                        Pill(text: card.stage)
+                        Spacer(minLength: 8)
+                        Text(card.meta)
+                            .adaptiveFont(11)
+                            .foregroundStyle(Theme.sub)
+                            .lineLimit(1)
+                    }
+                }
             }
 
             if card.isWord {
                 if store.screen.flip {
                     Text(card.title)
-                        .font(.system(size: 23, weight: .bold))
+                        .adaptiveFont(23, weight: .bold)
                         .foregroundStyle(Theme.ink)
                         .padding(.top, 10)
                     if let example = card.item.example, !example.isEmpty {
@@ -113,7 +136,7 @@ struct CardPaneView: View {
                 } else {
                     VStack(spacing: 6) {
                         Text(card.title)
-                            .font(.system(size: 34, weight: .bold, design: .serif))
+                            .adaptiveFont(typeSize.isAccessibilitySize ? 18 : 34, weight: .bold, design: .serif)
                             .foregroundStyle(Theme.ink)
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
@@ -122,15 +145,17 @@ struct CardPaneView: View {
                         }
                     }
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 60)
-                    .padding(.horizontal, 24)
+                    .padding(.vertical, typeSize.isAccessibilitySize ? 20 : 60)
+                    .padding(.leading, typeSize.isAccessibilitySize ? 12 : 24)
+                    // 右侧给朗读按钮让位：超大字号下单词会顶到浮层按钮底下
+                    .padding(.trailing, typeSize.isAccessibilitySize ? 56 : 24)
                     .overlay(alignment: .trailing) {
                         speakButton(text: card.item.fr ?? card.title, language: "fr-FR")
                     }
                 }
             } else {
                 Text(card.title)
-                    .font(.system(size: 21, weight: .bold))
+                    .adaptiveFont(21, weight: .bold)
                     .foregroundStyle(Theme.ink)
                     .padding(.top, 10)
                 if !card.subtitle.isEmpty {
@@ -139,7 +164,7 @@ struct CardPaneView: View {
                 }
                 if !card.formula.isEmpty {
                     Text(card.formula)
-                        .font(.system(size: 20, weight: .bold))
+                        .adaptiveFont(20, weight: .bold)
                         .foregroundStyle(Theme.ink)
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity)
@@ -174,10 +199,10 @@ struct CardPaneView: View {
     private var emptyState: some View {
         VStack(spacing: 0) {
             Text("✓")
-                .font(.system(size: 40))
+                .adaptiveFont(40)
                 .foregroundStyle(Theme.primary)
             Text("今天的卡组已完成")
-                .font(.system(size: 20, weight: .bold))
+                .adaptiveFont(20, weight: .bold)
                 .foregroundStyle(Theme.ink)
                 .padding(.top, 8)
             SubText("可以查看知识点、浏览全部，或进入复习计划。")
@@ -192,6 +217,31 @@ struct CardPaneView: View {
         .padding(.vertical, 30)
         .background(Theme.paper)
         .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+    }
+
+    /// 翻面入口。法语卡与科学卡都要有可见按钮：整块点按翻转是隐藏手势，
+    /// HIG 要求隐藏手势必须留一个可见的等价操作。
+    private var flipButton: some View {
+        let french = store.screen.moduleKind == .french
+        let open = store.screen.flip
+        let name = french ? (open ? "收起例句" : "看例句") : (open ? "收起补充" : "看补充")
+        return Button { store.flipCard() } label: {
+            HStack(spacing: 4) {
+                Image(systemName: open ? "chevron.up" : "chevron.down")
+                    .font(.system(size: 10, weight: .semibold))
+                Text(open ? "收起" : (french ? "例句" : "补充"))
+                    .adaptiveFont(11.5, weight: .semibold)
+                    .lineLimit(1)
+            }
+            .foregroundStyle(Theme.primary)
+            .padding(.horizontal, 11)
+            .frame(minHeight: 44)
+            .background(Theme.soft)
+            .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(open ? "收起补充内容" : name)
+        .accessibilityHint("等同于直接点按卡片")
     }
 
     private func speakButton(text: String, language: String) -> some View {
@@ -216,7 +266,7 @@ struct FlexibleTags: View {
         FlowLayout(spacing: 6) {
             ForEach(items, id: \.self) { tag in
                 Text(tag)
-                    .font(.system(size: 11.5))
+                    .adaptiveFont(11.5)
                     .foregroundStyle(Theme.ink)
                     .padding(.horizontal, 7)
                     .padding(.vertical, 4)

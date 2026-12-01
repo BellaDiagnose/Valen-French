@@ -214,7 +214,7 @@ struct Catalog {
         let raw = try JSONDecoder().decode(RawData.self, from: data)
         var modules: [String: LearningModule] = [:]
 
-        let frenchMeta = ["enavant": ("EA", "#0f8a5a"), "simple": ("CF", "#108d87")]
+        let frenchMeta = ["enavant": ("EA", "#0d7a50"), "simple": ("CF", "#0f837d")]
         for key in ["enavant", "simple"] {
             guard let source = raw.french.sources[key], let meta = frenchMeta[key] else { continue }
             let points = source.words.map { word -> Item in
@@ -242,7 +242,7 @@ struct Catalog {
                                           points: points, formulas: [], units: [])
         }
 
-        let scienceMeta = ["bio": ("BI", "#3b83a0", "生物"), "chem": ("CH", "#bf7939", "化学")]
+        let scienceMeta = ["bio": ("BI", "#387d99", "生物"), "chem": ("CH", "#a36731", "化学")]
         let subjects = ["bio": raw.science.bio, "chem": raw.science.chem]
         for key in ["bio", "chem"] {
             guard let subject = subjects[key], let meta = scienceMeta[key] else { continue }

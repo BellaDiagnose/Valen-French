@@ -36,6 +36,9 @@ struct RootView: View {
         }
         .background(Theme.bg)
         .preferredColorScheme(.light)
+        // 内容区随系统字号从 xSmall 到 AX3 缩放；AX4/AX5（2.76x 以上）停在 AX3，
+        // 否则固定高度的卡片、横向状态行会溢出无法阅读。tab bar 与顶栏图标按系统惯例不缩放。
+        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
     }
 
     @ViewBuilder
@@ -112,12 +115,16 @@ private struct HeaderView: View {
 
             VStack(spacing: 1) {
                 Text(screen.navTitle)
-                    .font(.system(size: 17, weight: .bold))
+                    .adaptiveFont(17, weight: .bold)
                     .foregroundStyle(Theme.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
                 if !screen.navSub.isEmpty {
                     Text(screen.navSub)
-                        .font(.system(size: 11, weight: .medium))
+                        .adaptiveFont(11, weight: .medium)
                         .foregroundStyle(Theme.primary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                 }
             }
         }
@@ -143,18 +150,18 @@ private struct ModuleMenuView: View {
                 Button { store.openModule(module.id) } label: {
                     HStack(spacing: 12) {
                         Text(module.code)
-                            .font(.system(size: 12, weight: .heavy))
+                            .adaptiveFont(12, weight: .heavy)
                             .foregroundStyle(Color(hex: module.colorHex))
                             .padding(.horizontal, 10)
                             .padding(.vertical, 7)
                             .background(Theme.tint(module.colorHex, 0.12))
                             .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
                         Text(module.name)
-                            .font(.system(size: 13.5))
+                            .adaptiveFont(13.5)
                             .foregroundStyle(module.id == screen.moduleId ? Theme.primary : Theme.ink)
                         Spacer(minLength: 0)
                         Text(module.id == screen.moduleId ? "✓" : "↗")
-                            .font(.system(size: 12))
+                            .adaptiveFont(12)
                             .foregroundStyle(Theme.sub)
                     }
                     .padding(.horizontal, 10)
@@ -265,7 +272,7 @@ struct StudyScrollView: View {
                 }
                 if !store.screen.notice.isEmpty {
                     Text(store.screen.notice)
-                        .font(.system(size: 12))
+                        .adaptiveFont(12)
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity)
                         .padding(12)

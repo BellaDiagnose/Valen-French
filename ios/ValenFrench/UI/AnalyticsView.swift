@@ -18,7 +18,7 @@ struct AnalyticsView: View {
                 Surface {
                     VStack(alignment: .leading, spacing: 0) {
                         Text("实测记忆曲线")
-                            .font(.system(size: 16, weight: .bold))
+                            .adaptiveFont(16, weight: .bold)
                             .foregroundStyle(Theme.ink)
                         CurveChart(bins: screen.analytics.curve)
                             .frame(height: 150)
@@ -27,7 +27,7 @@ struct AnalyticsView: View {
                             .accessibilityLabel("实测记忆曲线")
                             .accessibilityValue(curveSummary(screen.analytics.curve))
                         Text("按复习间隔统计无提示默写；缺少样本不连线，不补造数据。")
-                            .font(.system(size: 11))
+                            .adaptiveFont(11)
                             .foregroundStyle(Theme.sub)
                             .padding(.top, 8)
                     }
@@ -37,15 +37,16 @@ struct AnalyticsView: View {
                 Surface {
                     VStack(alignment: .leading, spacing: 0) {
                         Text("记忆阶段")
-                            .font(.system(size: 16, weight: .bold))
+                            .adaptiveFont(16, weight: .bold)
                             .foregroundStyle(Theme.ink)
                             .padding(.bottom, 4)
                         ForEach(screen.analytics.stages) { stage in
                             HStack(spacing: 9) {
                                 Text(stage.label)
-                                    .font(.system(size: 11))
+                                    .adaptiveFont(11)
                                     .foregroundStyle(Theme.sub)
-                                    .frame(width: 34, alignment: .leading)
+                                    .lineLimit(1)
+                                    .frame(minWidth: 34, alignment: .leading)
                                 GeometryReader { proxy in
                                     ZStack(alignment: .leading) {
                                         RoundedRectangle(cornerRadius: 4).fill(Theme.soft)
@@ -56,9 +57,10 @@ struct AnalyticsView: View {
                                 }
                                 .frame(height: 8)
                                 Text("\(stage.count)")
-                                    .font(.system(size: 11, weight: .bold))
+                                    .adaptiveFont(11, weight: .bold)
                                     .foregroundStyle(Theme.ink)
-                                    .frame(width: 32, alignment: .trailing)
+                                    .lineLimit(1)
+                                    .frame(minWidth: 32, alignment: .trailing)
                             }
                             .padding(.vertical, 6)
                         }
@@ -69,16 +71,16 @@ struct AnalyticsView: View {
                 Surface {
                     VStack(alignment: .leading, spacing: 0) {
                         Text("最近学习记录")
-                            .font(.system(size: 16, weight: .bold))
+                            .adaptiveFont(16, weight: .bold)
                             .foregroundStyle(Theme.ink)
                             .padding(.bottom, 4)
                         ForEach(screen.analytics.recent) { row in
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(row.label)
-                                    .font(.system(size: 13, weight: .semibold))
+                                    .adaptiveFont(13, weight: .semibold)
                                     .foregroundStyle(Theme.ink)
                                 Text("\(row.result) · \(row.method)")
-                                    .font(.system(size: 11))
+                                    .adaptiveFont(11)
                                     .foregroundStyle(Theme.sub)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -97,7 +99,7 @@ struct AnalyticsView: View {
                 Surface {
                     VStack(alignment: .leading, spacing: 0) {
                         Text("Hy 学习评估")
-                            .font(.system(size: 16, weight: .bold))
+                            .adaptiveFont(16, weight: .bold)
                             .foregroundStyle(Theme.ink)
                         SubText("按设置中的代理地址发送学习摘要；未连接时本地学习不受影响。")
                             .padding(.top, 3)
@@ -111,14 +113,14 @@ struct AnalyticsView: View {
 
                         if let evaluation = store.evaluation {
                             Text(evaluation)
-                                .font(.system(size: 13))
+                                .adaptiveFont(13)
                                 .foregroundStyle(Theme.ink)
                                 .lineSpacing(4)
                                 .padding(.top, 10)
                         }
                         if let error = store.evaluationError {
                             Text(error)
-                                .font(.system(size: 12))
+                                .adaptiveFont(12)
                                 .foregroundStyle(Theme.red)
                                 .padding(.top, 8)
                         }
@@ -145,10 +147,10 @@ struct AnalyticsView: View {
     private func kpi(_ value: String, _ label: String) -> some View {
         VStack(alignment: .leading, spacing: 1) {
             Text(value)
-                .font(.system(size: 23, weight: .heavy))
+                .adaptiveFont(23, weight: .heavy)
                 .foregroundStyle(Theme.primary)
             Text(label)
-                .font(.system(size: 11))
+                .adaptiveFont(11)
                 .foregroundStyle(Theme.sub)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -162,6 +164,11 @@ struct AnalyticsView: View {
 /// 记忆保持率曲线：只连有样本的点，空档断开。
 struct CurveChart: View {
     let bins: [Analytics.CurveBin]
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// 6 个分档要平分一屏宽度，无障碍字号下按 11pt 缩放会把标签挤成省略号，
+    /// 这一处单独降到 8pt 基准（放大后仍大于常规字号的 11pt）。
+    private var labelSize: CGFloat { typeSize.isAccessibilitySize ? 8 : 11 }
 
     var body: some View {
         VStack(spacing: 6) {
@@ -200,11 +207,16 @@ struct CurveChart: View {
                 ForEach(bins) { bin in
                     VStack(spacing: 1) {
                         Text(bin.percentage.map { "\($0)" } ?? "—")
-                            .font(.system(size: 11, weight: .bold))
+                            .adaptiveFont(11, weight: .bold)
                             .foregroundStyle(Theme.primary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
                         Text(bin.label)
-                            .font(.system(size: 11))
+                            .adaptiveFont(labelSize)
                             .foregroundStyle(Theme.sub)
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.6)
+                            .multilineTextAlignment(.center)
                     }
                     .frame(maxWidth: .infinity)
                 }

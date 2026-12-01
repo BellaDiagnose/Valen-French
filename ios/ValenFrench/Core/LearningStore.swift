@@ -147,7 +147,7 @@ struct Screen {
     var navSub = ""
     var moduleName = ""
     var moduleCode = ""
-    var moduleColor = "#0f8a5a"
+    var moduleColor = "#0d7a50"
     var moduleKind: ModuleKind = .french
     var moduleId = "enavant"
     var menusOpen = false

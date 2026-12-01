@@ -4,20 +4,25 @@ import SwiftUI
 
 struct PointsView: View {
     @EnvironmentObject private var store: LearningStore
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let screen = store.screen
         VStack(spacing: 0) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("\(screen.moduleName) · 知识点速查")
-                    .font(.system(size: 16, weight: .bold))
-                    .foregroundStyle(Theme.ink)
-                Spacer(minLength: 8)
-                Text(screen.moduleKind == .french
-                     ? "\(screen.grammar.count) 个单元"
-                     : "共 \(screen.points.count) 条")
-                    .font(.system(size: 11))
-                    .foregroundStyle(Theme.sub)
+            // 超大字号下标题会被计数挤成两行，改纵向堆叠
+            Group {
+                if typeSize.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: 2) {
+                        pointsTitle(screen)
+                        pointsCount(screen)
+                    }
+                } else {
+                    HStack(alignment: .firstTextBaseline) {
+                        pointsTitle(screen)
+                        Spacer(minLength: 8)
+                        pointsCount(screen)
+                    }
+                }
             }
             .padding(.bottom, 10)
 
@@ -26,7 +31,7 @@ struct PointsView: View {
                     Surface {
                         VStack(alignment: .leading, spacing: 0) {
                             Text(section.lesson)
-                                .font(.system(size: 11))
+                                .adaptiveFont(11)
                                 .foregroundStyle(Theme.primary)
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 3)
@@ -34,11 +39,11 @@ struct PointsView: View {
                                 .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
                                 .padding(.bottom, 8)
                             Text(section.topic)
-                                .font(.system(size: 16, weight: .bold))
+                                .adaptiveFont(16, weight: .bold)
                                 .foregroundStyle(Theme.ink)
                             ForEach(Array(section.points.enumerated()), id: \.offset) { _, point in
                                 Text(point)
-                                    .font(.system(size: 13))
+                                    .adaptiveFont(13)
                                     .foregroundStyle(Theme.ink)
                                     .lineSpacing(3)
                                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -56,7 +61,7 @@ struct PointsView: View {
                     Button { store.showDetail(point.id) } label: {
                         VStack(alignment: .leading, spacing: 0) {
                             Text(point.meta)
-                                .font(.system(size: 11))
+                                .adaptiveFont(11)
                                 .foregroundStyle(Theme.primary)
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 3)
@@ -64,10 +69,10 @@ struct PointsView: View {
                                 .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
                                 .padding(.bottom, 8)
                             Text(point.cn)
-                                .font(.system(size: 15, weight: .bold))
+                                .adaptiveFont(15, weight: .bold)
                                 .foregroundStyle(Theme.ink)
                             Text(point.en)
-                                .font(.system(size: 13))
+                                .adaptiveFont(13)
                                 .foregroundStyle(Theme.primary)
                                 .padding(.top, 2)
                         }
@@ -94,16 +99,33 @@ struct PointsView: View {
         }
     }
 
+    private func pointsTitle(_ screen: Screen) -> some View {
+        Text("\(screen.moduleName) · 知识点速查")
+            .adaptiveFont(16, weight: .bold)
+            .foregroundStyle(Theme.ink)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+    }
+
+    private func pointsCount(_ screen: Screen) -> some View {
+        Text(screen.moduleKind == .french
+             ? "\(screen.grammar.count) 个单元"
+             : "共 \(screen.points.count) 条")
+            .adaptiveFont(11)
+            .foregroundStyle(Theme.sub)
+            .lineLimit(1)
+    }
+
     private func detailCard(_ item: Item) -> some View {
         Surface {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(item.cn)
-                        .font(.system(size: 16, weight: .bold))
+                        .adaptiveFont(16, weight: .bold)
                         .foregroundStyle(Theme.ink)
                     Spacer(minLength: 8)
                     Text(item.en ?? "")
-                        .font(.system(size: 11))
+                        .adaptiveFont(11)
                         .foregroundStyle(Theme.sub)
                 }
                 if let defCn = item.defCn, !defCn.isEmpty {
@@ -144,7 +166,7 @@ struct ReferenceView: View {
                                     Button(name) { store.setVerb(index) }
                                 }
                             } label: {
-                                selectBox("\(screen.verbName) · \(screen.verbCn) ⌄")
+                                selectBox("\(screen.verbName) · \(screen.verbCn)")
                             }
                         }
                         selectorRow(label: "时态") {
@@ -153,12 +175,12 @@ struct ReferenceView: View {
                                     Button(name) { store.setTense(index) }
                                 }
                             } label: {
-                                selectBox("\(screen.tenseLabel) ⌄")
+                                selectBox("\(screen.tenseLabel)")
                             }
                         }
 
                         Text(screen.verbName)
-                            .font(.system(size: 19, weight: .bold))
+                            .adaptiveFont(19, weight: .bold)
                             .foregroundStyle(Theme.ink)
                             .padding(.top, 6)
                         SubText("\(screen.verbCn) · \(screen.verbGroup)")
@@ -168,7 +190,7 @@ struct ReferenceView: View {
                                 Text("人称").frame(width: 90, alignment: .leading)
                                 Text(screen.tenseLabel).frame(maxWidth: .infinity, alignment: .leading)
                             }
-                            .font(.system(size: 11))
+                            .adaptiveFont(11)
                             .foregroundStyle(Theme.sub)
                             .padding(.vertical, 9)
                             .padding(.horizontal, 7)
@@ -182,8 +204,10 @@ struct ReferenceView: View {
                                     Text(form)
                                         .frame(maxWidth: .infinity, alignment: .leading)
                                         .foregroundStyle(Theme.primary)
+                                        .lineLimit(1)
+                                        .minimumScaleFactor(0.6)
                                 }
-                                .font(.system(size: 13))
+                                .adaptiveFont(13)
                                 .padding(.vertical, 9)
                                 .padding(.horizontal, 7)
                                 .overlay(alignment: .bottom) {
@@ -200,7 +224,7 @@ struct ReferenceView: View {
                 Surface {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("记忆间隔")
-                            .font(.system(size: 16, weight: .bold))
+                            .adaptiveFont(16, weight: .bold)
                             .foregroundStyle(Theme.ink)
                         SubText("1 → 2 → 4 → 7 → 15 → 30 → 60 天；变位与词汇分开评分。")
                     }
@@ -218,21 +242,26 @@ struct ReferenceView: View {
     private func selectorRow<Content: View>(label: String, @ViewBuilder content: () -> Content) -> some View {
         HStack(spacing: 8) {
             Text(label)
-                .font(.system(size: 12))
+                .adaptiveFont(12)
                 .foregroundStyle(Theme.sub)
-                .frame(width: 48, alignment: .leading)
+                .lineLimit(1)
+                .frame(minWidth: 48, alignment: .leading)
             content()
         }
         .padding(.bottom, 9)
     }
 
     private func selectBox(_ text: String) -> some View {
-        HStack {
+        HStack(spacing: 6) {
             Text(text)
-                .font(.system(size: 14))
+                .adaptiveFont(14)
                 .foregroundStyle(Theme.ink)
                 .lineLimit(1)
+                .minimumScaleFactor(0.7)
             Spacer(minLength: 0)
+            Image(systemName: "chevron.down")
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(Theme.sub)
         }
         .padding(10)
         .frame(minHeight: 43)
@@ -247,6 +276,7 @@ struct ReferenceView: View {
 
 struct PlanView: View {
     @EnvironmentObject private var store: LearningStore
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let screen = store.screen
@@ -255,7 +285,7 @@ struct PlanView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     HStack {
                         Text("今日进度")
-                            .font(.system(size: 15, weight: .bold))
+                            .adaptiveFont(15, weight: .bold)
                             .foregroundStyle(Theme.ink)
                         Spacer(minLength: 0)
                         SubText("\(screen.ring.done) / \(screen.ring.total)")
@@ -265,28 +295,39 @@ struct PlanView: View {
                         .padding(.bottom, 12)
                     Button("开始今日背诵") { store.selectTab(.card) }
                         .buttonStyle(PrimaryButtonStyle(full: true))
-                    HStack(spacing: 8) {
-                        Button("只看待复习 · \(screen.dueCount)") { store.selectFilter(.due) }
-                            .buttonStyle(LightButtonStyle(full: true))
-                        Button("设置 · 今日方案") { store.openSettings() }
-                            .buttonStyle(LightButtonStyle(full: true))
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 8) {
+                            Button("只看待复习 · \(screen.dueCount)") { store.selectFilter(.due) }
+                                .buttonStyle(LightButtonStyle(full: true))
+                            Button("设置 · 今日方案") { store.openSettings() }
+                                .buttonStyle(LightButtonStyle(full: true))
+                        }
+                        VStack(spacing: 8) {
+                            Button("只看待复习 · \(screen.dueCount)") { store.selectFilter(.due) }
+                                .buttonStyle(LightButtonStyle(full: true))
+                            Button("设置 · 今日方案") { store.openSettings() }
+                                .buttonStyle(LightButtonStyle(full: true))
+                        }
                     }
                     .padding(.top, 8)
                 }
             }
             .padding(.bottom, 14)
 
-            HStack(spacing: 7) {
+            // 四个筛选块一行排不下时（超大字号）改两列，标签才不会被截成「今日待…」
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 7),
+                                     count: typeSize.isAccessibilitySize ? 2 : 4),
+                      spacing: 7) {
                 ForEach(screen.groups) { group in
                     Button {
                         if let bucket = Bucket(rawValue: group.id) { store.selectFilter(bucket) }
                     } label: {
                         VStack(spacing: 2) {
                             Text("\(group.count)")
-                                .font(.system(size: 22, weight: .heavy))
+                                .adaptiveFont(22, weight: .heavy)
                                 .foregroundStyle(Theme.primary)
                             Text(group.label)
-                                .font(.system(size: 11))
+                                .adaptiveFont(11)
                                 .foregroundStyle(Theme.sub)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.8)
@@ -309,10 +350,10 @@ struct PlanView: View {
             Surface {
                 VStack(alignment: .leading, spacing: 0) {
                     Text("\(screen.filterLabel) · \(screen.list.count)")
-                        .font(.system(size: 15, weight: .bold))
+                        .adaptiveFont(15, weight: .bold)
                         .foregroundStyle(Theme.ink)
                     Text("点任意条目，从这一条开始成组复习。")
-                        .font(.system(size: 11))
+                        .adaptiveFont(11)
                         .foregroundStyle(Theme.sub)
                         .padding(.top, 2)
                         .padding(.bottom, 4)
@@ -322,17 +363,17 @@ struct PlanView: View {
                             HStack(spacing: 9) {
                                 VStack(alignment: .leading, spacing: 1) {
                                     Text(row.label)
-                                        .font(.system(size: 13, weight: .semibold))
+                                        .adaptiveFont(13, weight: .semibold)
                                         .foregroundStyle(Theme.ink)
                                         .lineLimit(1)
                                     Text(row.sub)
-                                        .font(.system(size: 11))
+                                        .adaptiveFont(11)
                                         .foregroundStyle(Theme.sub)
                                         .lineLimit(1)
                                 }
                                 Spacer(minLength: 0)
                                 Text(row.stage)
-                                    .font(.system(size: 11))
+                                    .adaptiveFont(11)
                                     .foregroundStyle(Theme.primary)
                                     .lineLimit(1)
                             }
@@ -371,7 +412,7 @@ struct ExplainView: View {
             VStack(alignment: .leading, spacing: 0) {
                 Pill(text: "自由解释 · 与术语记忆分开")
                 Text(item?.cn ?? "")
-                    .font(.system(size: 19, weight: .bold))
+                    .adaptiveFont(19, weight: .bold)
                     .foregroundStyle(Theme.ink)
                     .padding(.top, 8)
                 SubText("先用自己的话解释，再尝试用目标语言表达。")
@@ -388,7 +429,7 @@ struct ExplainView: View {
                 }
 
                 TextEditor(text: $store.explainDraft)
-                    .font(.system(size: 14))
+                    .adaptiveFont(14)
                     .scrollContentBackground(.hidden)
                     .frame(minHeight: 125)
                     .padding(10)
@@ -401,7 +442,7 @@ struct ExplainView: View {
                     .overlay(alignment: .topLeading) {
                         if store.explainDraft.isEmpty {
                             Text("不要照抄定义，写出自己的理解。")
-                                .font(.system(size: 14))
+                                .adaptiveFont(14)
                                 .foregroundStyle(Theme.sub.opacity(0.7))
                                 .padding(.top, 28)
                                 .padding(.leading, 15)

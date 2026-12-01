@@ -143,7 +143,36 @@ python3 ios/Tools/make_appicon.py --preview
 
 ## 配色
 
-设计令牌集中在 `UI/Theme.swift`：`primary #0f8a5a`、`deep #053a28`、`soft #e4f1e9`，底色 `#f2f8f4`，正文墨绿黑 `#10261d`，辅色 `gold #d9a334` / `blue #3b83a0`。与小程序 `pages/learning/learning.wxss` 的 `page` 变量逐项对应，改一处要同步另一处。`AccentColor.colorset` 同为 `#0F8A5A`。
+设计令牌集中在 `UI/Theme.swift`，与小程序 `pages/learning/learning.wxss` 的 `page` 变量逐项对应，改一处要同步另一处。
+
+| 令牌 | 值 | 对白底 | 用在哪 |
+| --- | --- | --- | --- |
+| `primary` | `#0d7a50` | 5.36 | 主色文字、按钮底、进度环 |
+| `deep` | `#053a28` | — | hero 渐变起点、阴影 |
+| `soft` | `#e4f1e9` | — | 次级按钮底、标签底 |
+| `ink` | `#10261d` | 15.9 | 正文 |
+| `sub` | `#5e7368` | 5.09 | 次要正文 |
+| `muted` | `#647a6e` | 4.61 | 卡片页脚、任务理由（最小号说明文字） |
+| `orange` | `#a4672e` | 4.61 | 到期提醒 |
+| `red` | `#ba5544` | 4.72 | 错误选项、警示 |
+| `blue` | `#387d99` | 4.60 | 长期固化环、生物模块色 |
+| `gold` | `#bf8c24` | 3.00 | 记忆状态环（纯图形，按 3:1 校验） |
+
+规则：**正文类文字对白底 ≥ 4.5，纯图形 ≥ 3.0**（WCAG 2.1 AA）。新增颜色先算对比度再落地。`primary` 的取值同时满足「白底 5.36」「soft 底 4.61」「白字压在它上面 5.36」三个方向，所以按钮、标签、文字可以共用同一个值。
+
+hero 渐变 `#053a28 → #0a5f3e → #14724a` 是唯一需要按位置校验的地方：文字只覆盖渐变进度 t ≤ 0.35 的一段，预算块在 t ≈ 0.57。终点取 `#14724a` 是「白字 ≥ 4.5 且副文 `#dbefe3` ≥ 4.5」的上限；原设计的 `#37b17e`（白字 2.71）读不清，不能再往回加。
+
+`AccentColor.colorset` 同步为 `#0D7A50`。
+
+## 字号与 Dynamic Type
+
+全项目约 140 处字号用 `.adaptiveFont(size, weight:)` 而不是 `.font(.system(size:))`。前者是 `UI/Theme.swift` 里的 ViewModifier：以设计稿尺寸为基准（等于系统 `.large` 档），iOS 上经 `UIFontMetrics(forTextStyle: .body)` 换算成用户当前档位，与系统组件同一条曲线；macOS 上走查表比例，便于本机渲染核对。
+
+三条约定：
+
+1. **内容区跟随系统字号**，从 xSmall 到 AX3 全量响应；AX4/AX5 停在 AX3（`RootView` 上的 `.dynamicTypeSize(...DynamicTypeSize.accessibility3)`），否则固定高度的卡片和横向状态行会溢出到不可读。
+2. **固定尺寸容器里的字不缩放**：tab bar 图标与标签（系统 tab bar 本身也不缩放）、顶栏图标、进度环内数字、44pt 圆圈内的图标、任务序号徽章——这些用 `.font(.system(size:))`。
+3. **横向排布在大字号下换布局**：`ViewThatFits(in: .horizontal)`（卡片操作区、计划页次级按钮）、`typeSize.isAccessibilitySize` 判断（hero 纵横切换、模块卡两列转单列、卡头横排转纵排、知识点页标题）。单行文本统一 `.lineLimit(1).minimumScaleFactor(...)`，宁可缩字也不溢出容器。
 
 ## 真机安装（无本机 Xcode 的做法）
 

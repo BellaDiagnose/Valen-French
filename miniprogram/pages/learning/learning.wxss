@@ -8,13 +8,13 @@ page {
   --paper: #fff;
   --ink: #10261d;
   --sub: #5e7368;
-  --primary: #0f8a5a;
+  --primary: #0d7a50;
   --deep: #053a28;
   --soft: #e4f1e9;
   --line: #dde9e1;
-  --orange: #c37a36;
+  --orange: #a4672e;
   --red: #ba5544;
-  --blue: #3b83a0;
+  --blue: #387d99;
 }
 
 view, scroll-view, input, textarea, canvas { box-sizing: border-box; }
@@ -139,7 +139,7 @@ view, scroll-view, input, textarea, canvas { box-sizing: border-box; }
 /* ---------- 首页 hero ---------- */
 .hero {
   border-radius: 54rpx;
-  background: linear-gradient(112deg, #053a28, #109362 60%, #37b17e);
+  background: linear-gradient(112deg, #053a28, #0a5f3e 60%, #14724a);
   color: #fff;
   padding: 56rpx 44rpx;
   margin-bottom: 28rpx;
@@ -185,7 +185,7 @@ view, scroll-view, input, textarea, canvas { box-sizing: border-box; }
 }
 .task-title { font-size: 30rpx; font-weight: 700; }
 .task-meta { font-size: 22rpx; color: var(--sub); margin-top: 6rpx; }
-.task-reason { font-size: 20rpx; color: #7c9486; line-height: 1.6; margin-top: 4rpx; }
+.task-reason { font-size: 20rpx; color: #647a6e; line-height: 1.6; margin-top: 4rpx; }
 .task-arrow { font-size: 26rpx; color: var(--primary); flex-shrink: 0; }
 
 /* ---------- 学习状态环 ---------- */
@@ -232,7 +232,7 @@ view, scroll-view, input, textarea, canvas { box-sizing: border-box; }
 .learned { display: flex; justify-content: space-between; align-items: baseline; gap: 8rpx; margin-top: auto; padding-top: 28rpx; }
 .percent { font-size: 50rpx; font-weight: 800; line-height: 1.1; }
 .learned-small { font-size: 20rpx; color: var(--sub); }
-.module-summary { display: flex; justify-content: space-between; font-size: 20rpx; color: #849b8e; margin-top: 12rpx; }
+.module-summary { display: flex; justify-content: space-between; font-size: 20rpx; color: #647a6e; margin-top: 12rpx; }
 
 /* ---------- 顶栏科目切换菜单 ---------- */
 .module-menu {

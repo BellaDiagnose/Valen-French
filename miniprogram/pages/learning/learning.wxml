@@ -57,9 +57,9 @@
         <view class="status-details">
           <view class="status-h">学习状态</view>
           <view class="tiny">待复习 {{totals.due}} 项 · 累计 {{totals.studied}} 条</view>
-          <view class="status-line"><view class="dot" style="background:#0f8a5a"></view><view class="status-name grow">今日背诵</view><view class="status-num">{{today.done}}/{{today.total}}</view><view class="tiny">{{rings.today}}%</view></view>
-          <view class="status-line"><view class="dot" style="background:#d9a334"></view><view class="status-name grow">记忆状态</view><view class="status-num">{{totals.studied}}/{{totals.total}}</view><view class="tiny">{{rings.memory}}%</view></view>
-          <view class="status-line"><view class="dot" style="background:#3b83a0"></view><view class="status-name grow">长期固化</view><view class="status-num">{{totals.graduated}}/{{totals.total}}</view><view class="tiny">{{rings.solid}}%</view></view>
+          <view class="status-line"><view class="dot" style="background:#0d7a50"></view><view class="status-name grow">今日背诵</view><view class="status-num">{{today.done}}/{{today.total}}</view><view class="tiny">{{rings.today}}%</view></view>
+          <view class="status-line"><view class="dot" style="background:#bf8c24"></view><view class="status-name grow">记忆状态</view><view class="status-num">{{totals.studied}}/{{totals.total}}</view><view class="tiny">{{rings.memory}}%</view></view>
+          <view class="status-line"><view class="dot" style="background:#387d99"></view><view class="status-name grow">长期固化</view><view class="status-num">{{totals.graduated}}/{{totals.total}}</view><view class="tiny">{{rings.solid}}%</view></view>
         </view>
       </view>
 

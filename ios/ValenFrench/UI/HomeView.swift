@@ -2,6 +2,7 @@ import SwiftUI
 
 struct HomeView: View {
     @EnvironmentObject private var store: LearningStore
+    @Environment(\.dynamicTypeSize) private var typeSize
     let bottomInset: CGFloat
 
     var body: some View {
@@ -12,7 +13,7 @@ struct HomeView: View {
                 tasks(screen)
                 status(screen)
                 Text("内容库 · 自由学习")
-                    .font(.system(size: 16, weight: .bold))
+                    .adaptiveFont(16, weight: .bold)
                     .foregroundStyle(Theme.ink)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.top, 18)
@@ -20,7 +21,7 @@ struct HomeView: View {
                 modules(screen)
                 if !screen.notice.isEmpty {
                     Text(screen.notice)
-                        .font(.system(size: 12))
+                        .adaptiveFont(12)
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity)
                         .padding(12)
@@ -39,54 +40,101 @@ struct HomeView: View {
     // MARK: hero
 
     private func hero(_ screen: Screen) -> some View {
-        HStack(alignment: .center, spacing: 12) {
-            VStack(alignment: .leading, spacing: 0) {
-                Text("\(screen.studentUpper) · TODAY")
-                    .font(.system(size: 11, weight: .bold))
-                    .kerning(3)
-                    .foregroundStyle(Color(hex: "#c2e4d1"))
-                Text("今天按计划学")
-                    .font(.system(size: 25, weight: .bold))
-                    .foregroundStyle(.white)
-                    .padding(.top, 8)
-                Text("已完成 \(screen.today.done) / \(screen.today.total) 项 · 连续 \(screen.streak) 天")
-                    .font(.system(size: 12))
-                    .foregroundStyle(Color(hex: "#dbefe3"))
-                    .padding(.top, 5)
-            }
-            Spacer(minLength: 0)
-
-            Menu {
-                ForEach([10, 15, 20, 30, 40, 60], id: \.self) { minutes in
-                    Button("\(minutes) 分钟") { store.setMinutes(minutes) }
+        // 无障碍字号下横排会把主标题挤成三行，改为纵向堆叠
+        Group {
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 14) {
+                    heroText(screen)
+                    budgetBadge(screen)
                 }
-            } label: {
-                VStack(spacing: 1) {
-                    Text("\(screen.minutes)")
-                        .font(.system(size: 28, weight: .heavy))
-                        .foregroundStyle(.white)
-                    Text("分钟预算⌄")
-                        .font(.system(size: 11))
-                        .foregroundStyle(.white.opacity(0.9))
+            } else {
+                HStack(alignment: .center, spacing: 12) {
+                    heroText(screen)
+                    Spacer(minLength: 0)
+                    budgetBadge(screen)
                 }
-                .frame(width: 76, height: 80)
-                .background(Color.white.opacity(0.13))
-                .clipShape(RoundedRectangle(cornerRadius: 23, style: .continuous))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 23, style: .continuous)
-                        .stroke(Color.white.opacity(0.21), lineWidth: 0.5)
-                )
             }
         }
         .padding(.horizontal, 22)
         .padding(.vertical, 26)
         .frame(maxWidth: .infinity, minHeight: 150, alignment: .leading)
         .background(
-            LinearGradient(colors: [Color(hex: "#053a28"), Color(hex: "#109362"), Color(hex: "#37b17e")],
+            // 文字只覆盖渐变进度 t≤0.35 的一段（startPoint→endPoint 投影），预算块在 t≈0.57。
+            // 终点取 #14724a：白字 5.94、副文 #dbefe3 4.94，都过 4.5；原 #37b17e 只有 2.71 / 2.25。
+            LinearGradient(colors: [Color(hex: "#053a28"), Color(hex: "#0a5f3e"), Color(hex: "#14724a")],
                            startPoint: UnitPoint(x: 0.06, y: 0.1), endPoint: UnitPoint(x: 1, y: 0.95))
         )
         .clipShape(RoundedRectangle(cornerRadius: 27, style: .continuous))
         .padding(.bottom, 14)
+    }
+
+    private func heroText(_ screen: Screen) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text("\(screen.studentUpper) · TODAY")
+                .adaptiveFont(11, weight: .bold)
+                .kerning(3)
+                .foregroundStyle(Color(hex: "#c2e4d1"))
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            Text("今天按计划学")
+                .adaptiveFont(25, weight: .bold)
+                .foregroundStyle(.white)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 8)
+            Text("已完成 \(screen.today.done) / \(screen.today.total) 项 · 连续 \(screen.streak) 天")
+                .adaptiveFont(12)
+                .foregroundStyle(Color(hex: "#dbefe3"))
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 5)
+        }
+    }
+
+    /// 每日预算入口。常规字号是 76×80 方形数字块，无障碍字号下改成横向胶囊，
+    /// 否则 28pt 的数字会撑破固定框。
+    private func budgetBadge(_ screen: Screen) -> some View {
+        Menu {
+            ForEach([10, 15, 20, 30, 40, 60], id: \.self) { minutes in
+                Button("\(minutes) 分钟") { store.setMinutes(minutes) }
+            }
+        } label: {
+            Group {
+                if typeSize.isAccessibilitySize {
+                    HStack(spacing: 6) {
+                        Text("\(screen.minutes)")
+                            .adaptiveFont(22, weight: .heavy)
+                        Text("分钟")
+                            .adaptiveFont(12)
+                        Image(systemName: "chevron.down")
+                            .font(.system(size: 11, weight: .semibold))
+                    }
+                    .padding(.horizontal, 16)
+                    .frame(minHeight: 44)
+                    .fixedSize(horizontal: true, vertical: false)
+                } else {
+                    VStack(spacing: 1) {
+                        Text("\(screen.minutes)")
+                            .adaptiveFont(28, weight: .heavy)
+                        HStack(spacing: 3) {
+                            Text("分钟预算")
+                                .adaptiveFont(11)
+                            Image(systemName: "chevron.down")
+                                .font(.system(size: 8, weight: .semibold))
+                        }
+                    }
+                    .foregroundStyle(.white.opacity(0.9))
+                    .frame(width: 76, height: 80)
+                }
+            }
+            .foregroundStyle(.white)
+            .background(Color.white.opacity(0.13))
+            .clipShape(RoundedRectangle(cornerRadius: typeSize.isAccessibilitySize ? 16 : 23, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: typeSize.isAccessibilitySize ? 16 : 23, style: .continuous)
+                    .stroke(Color.white.opacity(0.21), lineWidth: 0.5)
+            )
+        }
+        .accessibilityLabel("每日时间预算，当前 \(screen.minutes) 分钟")
     }
 
     // MARK: 今日任务
@@ -105,22 +153,29 @@ struct HomeView: View {
                             .clipShape(Circle())
                         VStack(alignment: .leading, spacing: 2) {
                             Text(task.title)
-                                .font(.system(size: 15, weight: .bold))
+                                .adaptiveFont(15, weight: .bold)
                                 .foregroundStyle(Theme.ink)
                             Text("\(task.moduleName) · \(task.minutes) 分 · \(task.done)/\(task.target) "
                                  + (task.activity == .expression ? "份解释" : "条作答"))
-                                .font(.system(size: 11))
+                                .adaptiveFont(11)
                                 .foregroundStyle(Theme.sub)
                             Text(task.reason)
-                                .font(.system(size: 11))
-                                .foregroundStyle(Color(hex: "#7c9486"))
+                                .adaptiveFont(11)
+                                .foregroundStyle(Theme.muted)
                                 .lineSpacing(2)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         Spacer(minLength: 0)
-                        Text(task.completed ? "完成" : "→")
-                            .font(.system(size: 13))
-                            .foregroundStyle(Theme.primary)
+                        if task.completed {
+                            Text("完成")
+                                .adaptiveFont(13)
+                                .foregroundStyle(Theme.primary)
+                                .lineLimit(1)
+                        } else {
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundStyle(Theme.primary)
+                        }
                     }
                     .padding(16)
                     .background(Theme.paper)
@@ -134,7 +189,7 @@ struct HomeView: View {
                 Surface {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("今天的预算已用完")
-                            .font(.system(size: 16, weight: .bold))
+                            .adaptiveFont(16, weight: .bold)
                             .foregroundStyle(Theme.ink)
                         SubText("可以查看学习记录，或从内容库自由复习。")
                     }
@@ -166,10 +221,10 @@ struct HomeView: View {
 
                 VStack(alignment: .leading, spacing: 0) {
                     Text("学习状态")
-                        .font(.system(size: 14, weight: .semibold))
+                        .adaptiveFont(14, weight: .semibold)
                         .foregroundStyle(Theme.sub)
                     Text("待复习 \(screen.totals.due) 项 · 累计 \(screen.totals.studied) 条")
-                        .font(.system(size: 11))
+                        .adaptiveFont(11)
                         .foregroundStyle(Theme.sub)
                         .padding(.top, 2)
                     statusLine(color: Theme.primary, name: "今日背诵",
@@ -190,10 +245,10 @@ struct HomeView: View {
     private func statusLine(color: Color, name: String, value: String, percent: Int) -> some View {
         HStack(spacing: 5) {
             Circle().fill(color).frame(width: 8, height: 8)
-            Text(name).font(.system(size: 12)).foregroundStyle(Theme.sub)
+            Text(name).adaptiveFont(12).foregroundStyle(Theme.sub).lineLimit(1).minimumScaleFactor(0.7)
             Spacer(minLength: 0)
-            Text(value).font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.ink)
-            Text("\(percent)%").font(.system(size: 11)).foregroundStyle(Theme.sub)
+            Text(value).adaptiveFont(12, weight: .semibold).foregroundStyle(Theme.ink).lineLimit(1)
+            Text("\(percent)%").adaptiveFont(11).foregroundStyle(Theme.sub).lineLimit(1)
         }
         .padding(.top, 6)
     }
@@ -201,28 +256,33 @@ struct HomeView: View {
     // MARK: 模块卡
 
     private func modules(_ screen: Screen) -> some View {
-        LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)],
-                  spacing: 12) {
+        // 两列在超大字号下会把模块名和百分比挤成多行，无障碍字号改单列
+        let columns = typeSize.isAccessibilitySize
+            ? [GridItem(.flexible())]
+            : [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
+        return LazyVGrid(columns: columns, spacing: 12) {
             ForEach(screen.modules) { module in
                 Button { store.openModule(module.id) } label: {
                     VStack(alignment: .leading, spacing: 0) {
                         HStack {
                             Text(module.code)
-                                .font(.system(size: 12, weight: .heavy))
+                                .adaptiveFont(12, weight: .heavy)
                                 .foregroundStyle(Color(hex: module.colorHex))
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 7)
                                 .background(Theme.tint(module.colorHex, 0.12))
                                 .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
                             Spacer(minLength: 0)
-                            Text("↗").font(.system(size: 13)).foregroundStyle(Theme.sub)
+                            Image(systemName: "arrow.up.right")
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundStyle(Theme.sub)
                         }
                         Text(module.name)
-                            .font(.system(size: 18, weight: .bold))
+                            .adaptiveFont(18, weight: .bold)
                             .foregroundStyle(Theme.ink)
                             .padding(.top, 11)
                         Text(module.desc)
-                            .font(.system(size: 11))
+                            .adaptiveFont(11)
                             .foregroundStyle(Theme.sub)
                             .lineSpacing(2)
                             .fixedSize(horizontal: false, vertical: true)
@@ -232,12 +292,14 @@ struct HomeView: View {
 
                         HStack(alignment: .firstTextBaseline) {
                             Text("\(module.percent)%")
-                                .font(.system(size: 25, weight: .heavy))
+                                .adaptiveFont(25, weight: .heavy)
                                 .foregroundStyle(Color(hex: module.colorHex))
                             Spacer(minLength: 4)
                             Text("已学 \(module.studied)/\(module.total)")
-                                .font(.system(size: 11))
+                                .adaptiveFont(11)
                                 .foregroundStyle(Theme.sub)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.7)
                         }
                         ProgressBar(value: Double(module.percent) / 100, color: Color(hex: module.colorHex), height: 5)
                             .padding(.top, 6)
@@ -246,8 +308,8 @@ struct HomeView: View {
                             Spacer(minLength: 0)
                             Text("待复习 \(module.due)")
                         }
-                        .font(.system(size: 11))
-                        .foregroundStyle(Color(hex: "#849b8e"))
+                        .adaptiveFont(11)
+                        .foregroundStyle(Theme.muted)
                         .padding(.top, 6)
                     }
                     .padding(17)
