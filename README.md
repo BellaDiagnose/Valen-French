@@ -5,9 +5,9 @@
 | 平台 | 位置 | 技术栈 | 状态 |
 | --- | --- | --- | --- |
 | 微信小程序 | `miniprogram/` | WXML / WXSS / 原生 JS，纯本地存储；法语 + 科学（生物 7/8、化学 8） | 已可用，未真机预览 |
-| iOS | `ios/` | SwiftUI 宿主 + `WKWebView` 托管 HTML 界面，iOS 16+；数据与界面均由同一份 `miniprogram/core/` 与原型生成 | 已编译并侧载到真机运行 |
+| iOS | `ios/` | 纯 SwiftUI（iOS 16+）：内核用 Swift 重写，界面原生绘制，数据由 `miniprogram/core/` 导出为 JSON | 已编译并侧载到真机运行 |
 
-> 科学模块在**两端均已实现**：生物覆盖七、八年级，化学为八年级。数据以 `miniprogram/core/science.js` 为唯一真源，`node tools/sync-learning-ui.cjs` 把它注入 iOS 的 `LearningApp.html`，两端记忆档案互相隔离（键名 `science_*`）。
+> 科学模块在**两端均已实现**：生物覆盖七、八年级，化学为八年级。数据以 `miniprogram/core/science.js` 为唯一真源，`node tools/export-data.cjs` 导出 iOS 读取的 `Data.json`，两端记忆档案互相隔离。
 
 ## 快速开始
 
@@ -21,7 +21,7 @@ AppID `wx7c642f582ed0c718`，基础库 3.18.0，`urlCheck: false`（无后端、
 
 #### 启动页：学习助手（`pages/learning`）
 
-启动页是与 `docs/Bella_Valen_Full_App_Prototype.html` **同一套设计**的实现，也是 iOS `LearningApp.html` 的原生等价物。它是小程序唯一注册的页面（`app.json` 里只有 `pages/learning/learning`）；早期分页界面（home / french / science / settings）已删除，需要对照时用 `git show 733cc54:miniprogram/pages/...` 取回。
+启动页是与 `docs/Bella_Valen_Full_App_Prototype.html` **同一套设计**的实现，也是 iOS `UI/` 原生视图的等价物。它是小程序唯一注册的页面（`app.json` 里只有 `pages/learning/learning`）；早期分页界面（home / french / science / settings）已删除，需要对照时用 `git show 733cc54:miniprogram/pages/...` 取回。
 
 | 区域 | 对齐原型的做法 |
 | --- | --- |
@@ -92,7 +92,7 @@ open ios/ValenFrench.xcodeproj
 
 ### 科学：生物 7/8 年级 + 化学 8 年级（两端）
 
-由 landing page 的四模块卡进入，独立页面、独立记忆档案，不与法语词库混记。进页即对应科目，切换科目走顶栏圆环的下拉，页内不设学科切换块。两端共用同一份数据：`miniprogram/core/science.js`，iOS 侧由 `tools/sync-learning-ui.cjs` 注入 `LearningApp.html`。iOS 科学页复习计划与法语页同构：今日进度条 + 开始今日背诵 + 只看待复习 + 设置 · 今日方案，四个科目入口一致。
+由 landing page 的四模块卡进入，独立页面、独立记忆档案，不与法语词库混记。进页即对应科目，切换科目走顶栏圆环的下拉，页内不设学科切换块。两端共用同一份数据：`miniprogram/core/science.js`，iOS 侧由 `tools/export-data.cjs` 导出 `Data.json`。iOS 科学页复习计划与法语页同构：今日进度条 + 开始今日背诵 + 只看待复习 + 设置 · 今日方案，四个科目入口一致。
 
 | 模块 | 说明 |
 | --- | --- |
@@ -129,7 +129,7 @@ LC 衔接专题标注了上海八年级不单独教但 LC 必考的内容（酶�
 | `ink` | `#10261d` | 正文（墨绿黑，替代原藏青 `#1f2740`） |
 | `sub` | `#5e7368` | 次要文字（鼠尾草灰，替代原冷灰） |
 
-iOS 见 `LearningApp.html` 的 CSS 变量与 `AccentColor.colorset`；小程序见 `app.wxss`。橙色（待复习）与红色（答错）语义色保持不变。
+iOS 见 `ios/ValenFrench/UI/Theme.swift` 与 `AccentColor.colorset`；小程序见 `app.wxss`。橙色（待复习）与红色（答错）语义色保持不变。
 
 ## 词库数据
 
@@ -158,9 +158,14 @@ Valen-French/
 │       ├── learning.js/json         启动页，薄壳（导航适配 + 转发 action）
 │       └── learning.wxml/wxss       原型设计实现（顶栏 / 首页 / 卡组 / 五 tab / 设置）
 ├── ios/                             iOS 原生（详见 ios/README.md）
-│   ├── ValenFrench.xcodeproj/
-│   ├── ValenFrench/{App,Models,Views,Design,Services,Resources}
-│   ├── Tools/sync-learning-ui.cjs    原型 + core/{words,science,planner}.js → Resources/LearningApp.html
+│   ├── ValenFrench.xcodeproj/       由 tools/gen-xcodeproj.py 按文件树生成
+│   ├── ValenFrench/
+│   │   ├── App/ValenFrenchApp.swift 入口
+│   │   ├── Core/                    Swift 内核：Catalog / Engine / Planner / Recall / 状态机
+│   │   ├── UI/                      SwiftUI 界面：顶栏、首页、卡片、五个 tab、设置、记录
+│   │   ├── Services/                AVSpeechSynthesizer 朗读、Hy4 批改、Keychain
+│   │   └── Resources/Data.json      由 core/{words,science}.js 导出，不手改
+│   ├── Tests/                       内核等价测试 + 状态机冒烟测试（macOS 直接跑）
 │   ├── Tools/make_appicon.py        生成 AppIcon 1024 与主屏预览图
 │   └── Tools/install_iphone.sh      取最新 ipa → xtool 签名 → 装到 iPhone（7 天续期也用它）
 ├── .github/workflows/ios-ipa.yml    云端 macOS 构建 unsigned ipa
@@ -170,28 +175,27 @@ Valen-French/
 
 ## 记忆曲线与学习计划
 
-两端算法一致，小程序实现见 `miniprogram/core/engine.js`，iOS 见 `StudyEngine.swift`：
+两端算法一致，小程序见 `miniprogram/core/engine.js`，iOS 见 `ios/ValenFrench/Core/Engine.swift`（Swift 重写，不是网页）：
 
 - 阶段间隔 `1 / 2 / 4 / 7 / 15 / 30 / 60` 天，走完第 7 阶段视为「已固化」。
 - 每日新词默认 20，区间 10–30：自测正确率 ≥ 85% 加 5，< 60% 减 5，昨日完成率 < 50% 再减 5。
 - 距上次打开 ≥ 3 天 → 强制热身自测 10 题，答完按正确率调整次日额度。
 - 进度环 = 今日已背词数（`lastReview` 落在今天且属于当前词库）÷ 今日队列长度，封顶 100%。
 
-持久化键名两端对齐：`french_memory_v2`（记忆档案）、`french_study_plan_v1`（学习计划）、`french_source_v1`（当前词库）、`french_verb_memory_v1`（变位记忆）、`french_asked_ids_v1` / `french_quiz_score_v1`（自测）、`science_memory_v1` / `science_plan_v1` / `science_stats_v1`（科学）。小程序落 `wx.setStorageSync`，iOS 落 `UserDefaults`——字段结构一致，将来做导入导出可以互认。
+持久化：小程序落 `wx.setStorageSync`（键名见 `pages/learning/learning.js`），iOS 落 `UserDefaults` 的 `valen.learning.db.v3`（整份 `LearningDatabase` JSON）。iOS 首次启动会把旧版保留的 `french_memory_v2` / `science_memory_v1` / `french_verb_memory_v1`（秒级时间戳）迁进新档案，只迁一次、只迁 Bella、不覆盖已有记录。
 
 ## 数据同源
 
 数据只有一份：`miniprogram/core/{words,science}.js`（613 + 1141 词、39 动词五时态、212 组词卡变位、30 课语法、125 知识点 / 21 单元；科学 132 条 —— 生物 67 / 化学 35 / 公式 30）。
 
-iOS 侧不再导出 JSON（`Words.json` / `Science.json` 与原生五 tab 一起移除了），改由生成脚本把同一份数据注入 HTML：
+iOS 侧读的是同一份数据导出的 JSON：
 
 ```bash
-node tools/sync-learning-ui.cjs
-# docs/Bella_Valen_Full_App_Prototype.html + core/{words,science,planner}.js
-# → ios/ValenFrench/Resources/LearningApp.html
+node tools/export-data.cjs          # 写 ios/ValenFrench/Resources/Data.json
+node tools/export-data.cjs --check  # 校验是否与 core 源一致（test-core.sh 会先跑）
 ```
 
-改了词库、例句或变位后跑这一条，再重新编译 iOS 即可，Swift 代码不用动。`LearningApp.html` 是生成物，不要手改。
+改了词库、例句或变位后跑这一条，再重新编译 iOS 即可，Swift 代码不用动。`Data.json` 是生成物，不要手改。`docs/Bella_Valen_Full_App_Prototype.html` 仅作设计参考，两端都不再加载它。
 
 图标同理：`python3 ios/Tools/make_appicon.py` 刷新 `AppIcon-1024.png`。
 
@@ -202,7 +206,7 @@ node tools/sync-learning-ui.cjs
 - [x] iOS 已在真机跑起来：GitHub Actions 编译 unsigned ipa → 本机 xtool 签名安装，首页 / 法语 / 化学 / 生物四页可正常进入。本机无 Xcode，类型检查只能靠云端构建。
 - [x] iOS AppIcon：爱尔兰绿渐变 + 三叶草 + BELLA 字标，`ios/Tools/make_appicon.py` 可重新生成。
 - [x] 两端主色统一为爱尔兰绿（`#0f8a5a` / `#22ac70` / `#053a28`），语义色（橙/红）保留。
-- [x] 科学两端同步：132 条数据（生物 67 / 化学 35 / 公式 30）、707 个 LC 关键词；唯一真源为 `miniprogram/core/science.js`，iOS 侧由 `sync-learning-ui.cjs` 注入 HTML，无需手改。
+- [x] 科学两端同步：132 条数据（生物 67 / 化学 35 / 公式 30）、707 个 LC 关键词；唯一真源为 `miniprogram/core/science.js`，iOS 侧由 `export-data.cjs` 导出 JSON，无需手改。
 - [x] 科学两端都是五 tab（每日背诵 / 知识点 / 自测 / 公式 / 复习计划）：到期的按到期先后排进卡组、新卡按当日额度发一次，评完离场并自动翻下一张；计划页四卡统计、主按钮回卡组、公式待复习单独入口、清单点条目成队；章节 chip 只在知识点页，每日背诵不带。
 - [x] 教材目录级校对：化学按沪科技版八年级全一册目录（含页码）校正章节归属、补碳单质；生物按沪教版五四学制 2024 七上/七下/八上/八下目录校正到节，补七年级 30 条与八年级三条遗漏；酸碱盐方程式标注为教材外。
 - [ ] 教材全文需付费，**尚未逐页校对**；LC 衔接专题按 2027 首考新大纲编写，表述细节建议对照 Curriculum Online 官方 specification 复核。

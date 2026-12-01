@@ -4,30 +4,31 @@ This branch implements the reviewed full-app prototype and the latest TTS scope.
 
 ## iOS
 
-The SwiftUI application hosts the bundled `Resources/LearningApp.html` through
-`LearningAppView`. The earlier native five-tab screens (`RootView`, `AppStore`,
-`StudyEngine`, `WordBank`, `Theme`, `SpeechService` …) and their
-`Words.json` / `Science.json` were removed; the tag `ios-v0.8.4` still has them
-for comparison or rollback. This is a hybrid interface, not a claim that the
-HTML has been rewritten as native SwiftUI controls. It needs no hosted website.
+The SwiftUI application renders the learning UI natively (`ios/ValenFrench/UI/`) and
+runs a Swift port of the engine (`ios/ValenFrench/Core/`). There is no WKWebView
+and no bundled HTML: the interface is SwiftUI views over a single `Screen`
+snapshot, so safe areas, scrolling and input are handled by the system rather
+than by injected CSS. The earlier five-tab native screens were removed in
+`ios-v0.8.5` and the prototype-HTML host in `ios-v0.9.0`; both remain reachable
+from their tags for comparison. It needs no hosted website.
 
-Apple `AVSpeechSynthesizer` supplies all speech through a restricted main-frame
-bridge: language selection, slow playback, pause/resume, text-boundary progress,
-repeated dictation prompts and one-shot playlist selection. There is no cloud
-TTS. Actual speech quality, installed voices, interruptions and offline behavior
-must be tested on an iPhone/iPad.
+Apple `AVSpeechSynthesizer` supplies all speech directly (`Services/SpeechService.swift`):
+French cards read in `fr-FR`, science entries in `en-IE`. There is no cloud TTS.
+Actual speech quality, installed voices, interruptions and offline behavior must
+be tested on an iPhone/iPad.
 
-Model requests use native URLSession so they do not depend on browser CORS. The
-provider API key is stored in Keychain, not localStorage. The previous plaintext
-key is migrated only after a successful Keychain write. Responses from an old
-learner are rejected by the learning UI. Old study records are copied once to
-Bella; original UserDefaults remain unchanged as a rollback source. Export
-opens the native share sheet. Restore uses the reviewed archive validation.
+Model requests use native URLSession (`Services/CoachService.swift`). The
+provider token is stored in Keychain. Old study records written by the pre-0.8
+native app (`french_memory_v2`, `science_memory_v1`, `french_verb_memory_v1`,
+second-based timestamps) are copied once into Bella's profile and the originals
+are left untouched as a rollback source. Export opens the native share sheet;
+restore reuses the archive validation from `Core/Planner.swift`.
 
-The reviewed interface is in `docs/Bella_Valen_Full_App_Prototype.html`. After
-updating it run `node tools/sync-learning-ui.cjs`. That produces the native
-bundle, removes seeded demonstration progress and injects the same planner
-used by the mini-program. It does not modify the Library artifact.
+The reviewed design is still `docs/Bella_Valen_Full_App_Prototype.html`, used as
+a visual reference only. After changing `miniprogram/core/{words,science}.js`
+run `node tools/export-data.cjs` to regenerate `ios/ValenFrench/Resources/Data.json`;
+`./tools/test-core.sh` then checks it is in sync and runs the 108 local
+assertions. It does not modify the Library artifact.
 
 ## WeChat mini-program
 

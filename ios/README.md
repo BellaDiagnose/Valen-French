@@ -1,6 +1,6 @@
 # BELLA 助手 · iOS 原生版
 
-法语复习 App 的 iOS 实现：SwiftUI 宿主 + `WKWebView` 托管与小程序同一套设计的 HTML 界面，数据与排卡逻辑同源。仓库总览（两端对照）见 [`../README.md`](../README.md)。
+法语复习 App 的 iOS 实现：**纯 SwiftUI**，学习内核用 Swift 重写，界面用原生视图绘制，不含任何内嵌网页。仓库总览（两端对照）见 [`../README.md`](../README.md)。
 
 ## 打开与运行
 
@@ -12,67 +12,114 @@ open ios/ValenFrench.xcodeproj
 2. 需要时改 `PRODUCT_BUNDLE_IDENTIFIER`（默认 `cn.valenrobotic.bellafrench`）。
 3. 选择 iPhone 模拟器或真机 → ⌘R。
 
-**环境要求**：Xcode 15 及以上、iOS 16.0 及以上。工程为手写 `project.pbxproj`（objectVersion 56），未包含 `xcuserdata`，首次打开由 Xcode 自行生成。
+**环境要求**：Xcode 15 及以上、iOS 16.0 及以上。工程文件由 `tools/gen-xcodeproj.py` 按文件树生成（见下文「工程文件」）。
 
 ## 两端怎么分工
 
-iOS 是 **SwiftUI 宿主 + `WKWebView`**：界面、交互、排卡逻辑跑的是与小程序同一份设计（`docs/Bella_Valen_Full_App_Prototype.html`），Swift 只负责 WebView 装不下的能力。
-
 | 方面 | 小程序 | iOS |
 | --- | --- | --- |
-| 界面载体 | WXML / WXSS（`pages/learning`，按原型手写） | `WKWebView` 加载 `Resources/LearningApp.html`（由原型生成） |
-| 学习数据 | `miniprogram/core/{words,science}.js` | 同一份，由生成脚本注入 HTML 的 `BVData` |
-| 排卡算法 | `miniprogram/core/planner.js` | 同一份，整个 script 段替换进 HTML |
-| 学习记录 | `wx.setStorageSync` | WebView 的 `localStorage`（同一份键名与结构） |
-| 发音 | 无（已移除） | `AVSpeechSynthesizer`，通过 `learningNative` 桥伪装成 `window.speechSynthesis` |
-| 模型调用 | `wx.request` 直连 TokenHub | 原生 `URLSession`（绕开 CORS），Key 存 Keychain |
-| 导出备份 | 复制 JSON 到剪贴板 | 原生分享面板（`UIActivityViewController`） |
+| 界面载体 | WXML / WXSS（`pages/learning`） | SwiftUI（`UI/`），按同一套设计令牌手写 |
+| 学习内核 | `miniprogram/core/*.js` | Swift 重写（`Core/`），逐函数对照移植，无 JS 运行时 |
+| 学习数据 | `miniprogram/core/{words,science}.js` | 同一份源导出的 `Resources/Data.json` |
+| 学习记录 | `wx.setStorageSync` | `UserDefaults` 的 `valen.learning.db.v3`（整份 JSON） |
+| 发音 | 无 | `AVSpeechSynthesizer`（fr-FR / en-IE） |
+| 模型调用 | `wx.request` 直连 TokenHub | 原生 `URLSession`，Key 存 Keychain |
+| 导出备份 | 复制 JSON 到剪贴板 | 原生分享面板（`ShareLink`）+ `fileImporter` 恢复 |
 
-## 重复点与唯一真源
+两端共享的是**逻辑口径与数据**，不是代码文件。Swift 侧每个函数在 `core/*.js` 里都有对应实现，改名时两边一起看：
 
-入口只有一条：`ValenFrenchApp` → `LearningAppView` → `Resources/LearningApp.html`。三样东西各只有一个真源，其余都是生成物：
-
-| 内容 | 唯一真源 | 生成物 | 生成方式 |
-| --- | --- | --- | --- |
-| 学习数据（词库/语法/科学/变位） | `miniprogram/core/{words,science}.js` | HTML 内嵌 `BVData` | `node tools/sync-learning-ui.cjs` |
-| 界面 | `docs/Bella_Valen_Full_App_Prototype.html` | `Resources/LearningApp.html` | 同上 |
-| 排卡算法 | `miniprogram/core/planner.js` | HTML 内嵌 planner | 同上，整段替换 |
-
-改动顺序固定为：先改 `docs/` 原型与 `miniprogram/core/`，再跑 `sync-learning-ui.cjs`，最后提交生成物。`LearningApp.html` 是生成物，不要手改。
-
-原生 SwiftUI 五 tab（`RootView` / `AppStore` / `StudyEngine` / `WordBank` / `Theme` / `SpeechService` 等 20 个文件、约 7.4k 行）与配套的 `Words.json` / `Science.json` 已删除；需要对照或回滚时从 tag `ios-v0.8.4` 取回。
+| 小程序 | iOS |
+| --- | --- |
+| `core/engine.js` | `Core/Engine.swift` |
+| `core/planner.js` | `Core/Planner.swift` |
+| `core/recall.js` | `Core/Recall.swift` |
+| `core/app.js` 的 `view()` / `dispatch()` | `Core/LearningStore.swift`（一次性的 `Screen` 快照） |
+| `core/app.js` 的 `analytics()` | `Core/Analytics.swift` |
 
 ## 目录结构
 
 ```
 ios/
-├── ValenFrench.xcodeproj/project.pbxproj   手写工程文件（2 个 Swift 源 + 1 个 HTML 资源）
+├── ValenFrench.xcodeproj/project.pbxproj   由 tools/gen-xcodeproj.py 生成，勿手改
 ├── ValenFrench/
-│   ├── App/ValenFrenchApp.swift            入口：WindowGroup { LearningAppView() }
-│   ├── Learning/LearningAppView.swift      WKWebView 宿主 + learningNative 桥 + Keychain + URLSession
-│   ├── Resources/LearningApp.html          生成物（原型 + core 数据 + planner），勿手改
+│   ├── App/ValenFrenchApp.swift            入口：WindowGroup { RootView() }
+│   ├── Core/                               内核（Foundation only，可在 macOS 上编译测试）
+│   │   ├── Catalog.swift                   题库组装（Data.json → 四门课）
+│   │   ├── Profile.swift                   档案、设置、事件、计划等数据模型
+│   │   ├── Engine.swift                    SRS 阶段、卡组、作答记录、出题
+│   │   ├── Planner.swift                   今日四模块计划、完成推进、备份校验
+│   │   ├── Recall.swift                    默写判分三档、提示骨架
+│   │   ├── Analytics.swift                 记忆曲线与阶段分布
+│   │   ├── LegacyMigration.swift           旧 UserDefaults 记录迁移
+│   │   └── LearningStore.swift             状态机 + Screen 快照 + 持久化
+│   ├── UI/
+│   │   ├── Theme.swift                     色板、卡片、按钮、进度环、流式布局
+│   │   ├── RootView.swift                  顶栏 / 科目菜单 / 贴底 tabbar / 路由
+│   │   ├── HomeView.swift                  今日计划、三环状态、模块卡
+│   │   ├── CardPaneView.swift              每日背诵卡面
+│   │   ├── StudyTabs.swift                 知识点 / 变位表 / 复习计划 / 讲解
+│   │   ├── QuizView.swift                  自测（四选一、默写、手写板）
+│   │   ├── SettingsView.swift              档案、预算、备份、代理
+│   │   └── AnalyticsView.swift             学习记录与 Hy 评估
+│   ├── Services/
+│   │   ├── SpeechService.swift             AVSpeechSynthesizer 朗读
+│   │   └── CoachService.swift              Hy4 批改 + Keychain
+│   ├── Resources/Data.json                 生成物（勿手改）
 │   ├── Assets.xcassets                     AppIcon（由 Tools/make_appicon.py 生成）
 │   └── Info.plist                          CFBundleDisplayName = BELLA 助手
-├── Design/                                 设计稿导出（appicon-preview.png）
-├── Tools/sync-learning-ui.cjs              原型 + core/{words,science,planner}.js → LearningApp.html
+├── Tests/
+│   ├── CoreCheck/main.swift                内核等价测试（62 项）
+│   └── StoreCheck/StoreMain.swift          状态机冒烟测试（46 项）
 ├── Tools/make_appicon.py                   生成 AppIcon（爱尔兰三叶草 + BELLA 字标）
 └── Tools/install_iphone.sh                 取最新 ipa → xtool 签名 → 装机（7 天续期）
 ```
+
+## 工程文件
+
+`project.pbxproj` 不再手改。Xcode 工程是单 target，文件列表完全由目录决定：
+
+```bash
+python3 tools/gen-xcodeproj.py     # 扫描 ios/ValenFrench/**，重写 pbxproj
+plutil -lint ios/ValenFrench.xcodeproj/project.pbxproj
+```
+
+`Sources` 阶段收 `App/Core/UI/Services` 下所有 `.swift`，`Resources` 阶段收 `Resources/` 下的非 `.swift` 文件。对象 ID 由相对路径的 md5 派生，重跑结果稳定、diff 可读。新增文件后重跑一次即可，不需要开 Xcode 点加号。
 
 ## 数据流
 
 ```
 miniprogram/core/words.js    ┐
-miniprogram/core/science.js  ├─→ tools/sync-learning-ui.cjs ─→ Resources/LearningApp.html ─→ WKWebView
-miniprogram/core/planner.js  ┘        ↑
-                       docs/Bella_Valen_Full_App_Prototype.html
+miniprogram/core/science.js  ├─→ tools/export-data.cjs ─→ Resources/Data.json ─→ Catalog.swift
+                             ┘                                   （383 KB，构建期只读）
 ```
 
-改了词库、例句、变位或科学知识点后，重跑生成脚本再编译，Swift 代码不用动：
+改了词库、例句、变位或科学知识点后：
 
 ```bash
-node tools/sync-learning-ui.cjs
+node tools/export-data.cjs          # 重新导出
+node tools/export-data.cjs --check  # 校验与 core 源一致（test-core.sh 会先跑这条）
 ```
+
+Swift 代码不用动。`Data.json` 是生成物，不要手改。
+
+## 本地校验（无 Xcode）
+
+本机只有 Command Line Tools，`xcodebuild` 跑不了，但**内核与状态机可以直接在 macOS 上编译运行**：
+
+```bash
+./tools/test-core.sh
+```
+
+它会先校验 `Data.json` 与 core 源一致，然后用 `swiftc` 编出两个可执行文件：
+
+| 测试 | 覆盖 |
+| --- | --- |
+| `CoreCheck`（62 项） | 题库条目数、SRS 阶段推进、同天不跳档、忘记归零、91 天复查、预算伸缩、已完成任务存活、判分三档、括号/阴阳性写法、化学式下标还原、提示骨架、曲线口径、备份校验、旧记录迁移、四模块出题 |
+| `StoreCheck`（46 项） | 首页→切科目→卡片翻面→作答推进→自测选择/默写/手写→知识点/变位表/计划→科学模块翻转→讲解保存→设置切换学员/预算/代理→备份导出恢复→学习记录→反复重建 |
+
+`tools/test-core.sh` 里有一段绕过 Command Line Tools 自身问题的处理：`usr/include/swift` 下 `module.modulemap` 与 `bridging.modulemap` 重复定义 `SwiftBridging`，Foundation 因此无法编译。脚本用一棵去掉重复项的符号链接树（`/tmp/valen-swift-root`）避开，不改系统目录。
+
+iOS 目标本身（SwiftUI 视图）只能在 CI 的 macOS runner 上真编译。
 
 ## App 图标
 
@@ -88,22 +135,23 @@ python3 ios/Tools/make_appicon.py --preview
 
 ## 记忆曲线（与 core/engine.js 一致）
 
-- 阶段间隔 `1 / 2 / 4 / 7 / 15 / 30 / 60` 天，到达第 7 阶段视为「已固化」。
-- 每日新词默认 20，动态区间 10–30：自测正确率 ≥ 85% 加 5，< 60% 减 5，昨日完成率 < 50% 再减 5。
-- 间隔 ≥ 3 天打开 → 强制热身自测 10 题，答完按正确率调整次日额度。
-- 进度环 = 今日已背词数（按 `lastReview` 落在今天、且属于当前词库）÷ 今日队列长度，封顶 100%。
+- 阶段间隔 `1 / 2 / 4 / 7 / 15 / 30 / 60` 天，到达第 7 阶段视为「已固化」，90 天后重新抽查。
+- 同一天连续作答不跳档（`sameDay` 时保持原阶段）；答错直接归零。
+- 每日新卡额度 20，动态区间 15–25：正确率 ≥ 85% 取 25，< 60% 取 15。
+- 断更 ≥ 3 天 → 当日新卡额度归 0，只恢复旧知识。
+- 进度环 = 今日已作答条目 ÷ 今日队列长度，封顶 100%。
 
 ## 配色
 
-色板在 `Resources/LearningApp.html` 的 CSS 变量里：`primary #0F8A5A`、`primarySoft #22AC70`、`primaryDeep #053A28`，底色 `#F2F8F4`，正文墨绿黑 `#10261D`；主色取自图标渐变。`AccentColor.colorset` 同步为 `#0F8A5A`，与小程序 `app.wxss` 的变量保持一致。
+设计令牌集中在 `UI/Theme.swift`：`primary #0f8a5a`、`deep #053a28`、`soft #e4f1e9`，底色 `#f2f8f4`，正文墨绿黑 `#10261d`，辅色 `gold #d9a334` / `blue #3b83a0`。与小程序 `pages/learning/learning.wxss` 的 `page` 变量逐项对应，改一处要同步另一处。`AccentColor.colorset` 同为 `#0F8A5A`。
 
 ## 真机安装（无本机 Xcode 的做法）
 
 本机只有 Command Line Tools（没有 Xcode，磁盘也放不下），所以编译与签名拆成两段：**GitHub 的 macOS runner 负责编译，本机只做签名和推包**。
 
 ```
-git tag -f ios-v0.1.2 && git push -f origin ios-v0.1.2   # 触发 .github/workflows/ios-ipa.yml
-./ios/Tools/install_iphone.sh                            # 取最新 ipa → xtool 签名 → 装到 iPhone
+git tag ios-v0.9.0 && git push origin ios-v0.9.0   # 触发 .github/workflows/ios-ipa.yml
+./ios/Tools/install_iphone.sh                      # 取最新 ipa → xtool 签名 → 装到 iPhone
 ```
 
 | 环节 | 谁做 | 说明 |
@@ -124,9 +172,8 @@ xtool auth login      # Apple ID + 密码 + 双重认证码，交互式，凭证
 
 几条实测事实：
 
-- **bundle ID 会被改写**。免费账号的 App ID 必须全局唯一，xtool 会注册成 `XTL-<TeamID>.cn.valenrobotic.bellafrench`，装到设备上的 `CFBundleIdentifier` 也是这个。`xtool launch` 用它才找得到，用原 ID 会报 `Could not find an installed app`。
+- **bundle ID 会被改写**。免费账号的 App ID 必须全局唯一，xtool 会注册成 `XTL-<TeamID>.cn.valenrobotic.bellafrench`，装到设备上的 `CFBundleIdentifier` 也是这个。
 - **首次打开要先信任开发者**：设置 → 通用 → VPN 与设备管理 → 信任 `jibin.zou@gmail.com`。
 - **签名 7 天过期**，重跑 `install_iphone.sh` 即可续期（同一份 ipa，不需要重新编译）。
 - **`xtool launch` 会失败**（`DebugserverClient.Error.unknown`）：本机没有 Developer Disk Image，`DDIMounter` 在 xtool 里是 `#if false` 的死代码。装完从桌面图标启动，不要用命令行启动。
-- 工程文件的 `Resources` 阶段必须引用 `PBXBuildFile`（`003F`），不能直接塞 `PBXFileReference`；塞错会让 xcodebuild 直接报「project is damaged」并以 `-[PBXFileReference buildPhase]: unrecognized selector` 崩溃。
-
+- 装机脚本下载失败会静默复用旧 ipa 的问题已修：下载前 `rm -f`、`curl -sSLf`、装前从 `Info.plist` 打印实际版本。**CI 刚 success 时 Release 可能还没创建，报出旧版本号就再跑一次。**
