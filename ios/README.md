@@ -31,25 +31,35 @@ open ios/ValenFrench.xcodeproj
 | 科学（生物 7/8、化学 8） | 独立科学页（每日背诵 / 知识点 / 自测 / 公式 / 复习计划） | 与首页、法语页**平行**的根页面，五 tab 同构，自测含四选一与默写 |
 | 发音 | 已移除（曾用 MP3） | **系统离线 TTS**（`AVSpeechSynthesizer` fr-FR），无需音频文件 |
 
+## 重复点与唯一真源
+
+界面入口只有一条：`ValenFrenchApp` → `LearningAppView` → `Resources/LearningApp.html`。原生五 tab 那套代码仍在编译但在运行时不可达，因此同一个东西会存在多份物理副本：
+
+| 内容 | 唯一真源 | 派生副本 | 同步方式 |
+| --- | --- | --- | --- |
+| 学习数据（词库/语法/科学/变位） | `miniprogram/core/{words,science}.js` | `Resources/{Words,Science}.json`（原生 tab 用）、`LearningApp.html` 内嵌 `BVData` | `node ios/Tools/export_words.js`；HTML 那份靠 `sync-learning-ui.cjs` 从原型带过来 |
+| 界面 | `docs/Bella_Valen_Full_App_Prototype.html` | `Resources/LearningApp.html`（生成物，勿手改） | `node tools/sync-learning-ui.cjs` |
+| 排卡算法 | `miniprogram/core/planner.js` | HTML 内嵌 planner | 同上，脚本会整段替换 |
+
+改动顺序固定为：先改 `docs/` 原型与 `miniprogram/core/`，再跑上面两个脚本，最后才提交生成物。
+
 ## 目录结构
 
 ```
 ios/
 ├── ValenFrench.xcodeproj/project.pbxproj   手写工程文件
 ├── ValenFrench/
-│   ├── App/            ValenFrenchApp / RootView（含顶部导航）/ AppStore（状态机）
-│   ├── Models/         Models（Word/MemoryRecord/StudyPlan/Verb…）
-│   │                   StudyEngine（core/engine.js 的 Swift 移植）
-│   │                   WordBank（Words.json 解码与聚合）
-│   │                   ScienceBank / ScienceStore（Science.json 解码与科学页状态）
-│   ├── Services/       SpeechService（fr-FR TTS）
-│   ├── Design/         Theme（色板、卡片、按钮、Toast）
-│   ├── Views/          Home / Card / Quiz / Verb / Plan / Points / Science / NavRingMenu / ForceQuiz
-│   ├── Resources/      Words.json（357KB）+ Science.json（102KB，生物/化学/公式）
+│   ├── Learning/       LearningAppView（实际入口：WKWebView + AVSpeech 桥接）
+│   ├── Resources/      LearningApp.html（生成物，源码是 docs/ 原型）
+│   │                   Words.json（357KB）+ Science.json（136KB）——仅原生五 tab 使用
+│   ├── App/ Models/ Views/ Design/ Services/   原生 SwiftUI 五 tab：RootView / AppStore /
+│   │                   StudyEngine / WordBank / Theme / SpeechService …
+│   │                   **入口已不实例化它们**，留作对照与回滚（约 7.4k 行）
 │   ├── Assets.xcassets AppIcon（1024，由 Tools/make_appicon.py 生成）
 │   └── Info.plist      CFBundleDisplayName = BELLA 助手
 ├── Design/             设计稿导出（appicon-preview.png）
 ├── Tools/export_words.js                   导出 Words.json + Science.json
+├── Tools/sync-learning-ui.cjs              原型 + core/planner.js → Resources/LearningApp.html
 ├── Tools/make_appicon.py                   生成 AppIcon（爱尔兰三叶草 + BELLA 字标）
 └── Tools/install_iphone.sh                 取最新 ipa → xtool 签名 → 装机（7 天续期）
 ```
@@ -58,6 +68,8 @@ ios/
 
 `miniprogram/core/words.js` →（`node ios/Tools/export_words.js`）→ `Words.json` → `WordBank` → `AppStore`；
 `miniprogram/core/science.js` → 同一脚本 → `Science.json` → `ScienceBank` → `ScienceStore` → `ScienceView`。
+
+> 这条链路服务的是**原生五 tab**。当前入口 `LearningAppView` 走 HTML，界面与数据都在 `Resources/LearningApp.html` 内嵌（`BVData`），不读这两份 JSON；两者数值目前一致，但改数据要同时更新两处（见 README 顶部「重复点」一节）。
 
 改了词库、例句、变位或科学知识点后，只需重跑导出脚本，iOS 端不用改代码：
 
