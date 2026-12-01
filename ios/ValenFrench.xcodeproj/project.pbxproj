@@ -7,23 +7,57 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
- AA1111111111111111111101 = {isa = PBXBuildFile; fileRef = AA1111111111111111111102; };
- AA1111111111111111111103 = {isa = PBXBuildFile; fileRef = AA1111111111111111111104; };
-		FA0000000000000000000027 /* ValenFrenchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA0000000000000000000015 /* ValenFrenchApp.swift */; };
-		FA000000000000000000003F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = FA0000000000000000000025 /* Assets.xcassets */; };
+		FBFF0A766F74FE132A0C08EA /* ValenFrenchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB94D2E0E8E10ABD85970CC1 /* ValenFrenchApp.swift */; };
+		FBCF6EA4B6F26C9BA6EFB75E /* Analytics.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB0EFAEBDDA098D5F8E2E085 /* Analytics.swift */; };
+		FB108ABE2E0A6F9D404F1CCA /* Catalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB048E5DDC7640170CA9B9CE /* Catalog.swift */; };
+		FB6D49083FD13153AED1D7D5 /* Engine.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB258B843369DE905B7848F3 /* Engine.swift */; };
+		FBE96BF22153DBB3581795A7 /* LearningStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB685D2D39B1CE4CB89973A1 /* LearningStore.swift */; };
+		FB6928C6E01AB65700E03BFC /* LegacyMigration.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBD53D5BBC7863ACD0C6F341 /* LegacyMigration.swift */; };
+		FB39F22C66CD50699C5AE9B6 /* Planner.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB9B1093A68B5FBA04F3DD17 /* Planner.swift */; };
+		FBFB9312275E13E5B50B7E9B /* Profile.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBA82459A192D6C7B673AC49 /* Profile.swift */; };
+		FBD569C906C2801E99B1B6C1 /* Recall.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB44959E9E06D8AE67F537DF /* Recall.swift */; };
+		FB851A6774429CA1E14B2707 /* AnalyticsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB605D0C187480D8F83D3881 /* AnalyticsView.swift */; };
+		FB45D5A1260649159E5E2CED /* CardPaneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB911A8557532DF903B2FB11 /* CardPaneView.swift */; };
+		FBE4E95AE1BB522B51E8D644 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB241596CD65242E9E519190 /* HomeView.swift */; };
+		FB72F449C974A0CCE497E416 /* QuizView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB98F5A6A4FB6A0E064B7C77 /* QuizView.swift */; };
+		FB98167194B6347DA21497EC /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBAD7CD0A01B95BD88EEAF66 /* RootView.swift */; };
+		FBB197DAEACA50E0B6C504F2 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBEA8827619823F993322012 /* SettingsView.swift */; };
+		FB289688B5446EFD8C9D6940 /* StudyTabs.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBA88451CA33877D175594F7 /* StudyTabs.swift */; };
+		FB8BB52079A8459430CC97DB /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB9E35C85C856EAA64F8749B /* Theme.swift */; };
+		FBE659035BFE3E38104FB707 /* CoachService.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB243B820CAB984CDA6B4633 /* CoachService.swift */; };
+		FB6321DFA02FFAEE48C8768E /* SpeechService.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBB90F87BC4E83F2F911465B /* SpeechService.swift */; };
+		FB5AED4CD517E6DBD9062DE7 /* Data.json in Resources */ = {isa = PBXBuildFile; fileRef = FBA04598B25D29BF913867EC /* Data.json */; };
+		FB1BB8E4A8EF14595F39E91C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = FBD8703406E9B80F661A813D /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
- AA1111111111111111111102 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ValenFrench/Learning/LearningAppView.swift; sourceTree = SOURCE_ROOT; };
- AA1111111111111111111104 = {isa = PBXFileReference; lastKnownFileType = text.html; path = ValenFrench/Resources/LearningApp.html; sourceTree = SOURCE_ROOT; };
-		FA0000000000000000000015 /* ValenFrenchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ValenFrenchApp.swift; sourceTree = "<group>"; };
-		FA0000000000000000000025 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		FA0000000000000000000026 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		FA0000000000000000000009 /* ValenFrench.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ValenFrench.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		FB94D2E0E8E10ABD85970CC1 /* ValenFrenchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ValenFrenchApp.swift; sourceTree = "<group>"; };
+		FB0EFAEBDDA098D5F8E2E085 /* Analytics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Analytics.swift; sourceTree = "<group>"; };
+		FB048E5DDC7640170CA9B9CE /* Catalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Catalog.swift; sourceTree = "<group>"; };
+		FB258B843369DE905B7848F3 /* Engine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Engine.swift; sourceTree = "<group>"; };
+		FB685D2D39B1CE4CB89973A1 /* LearningStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LearningStore.swift; sourceTree = "<group>"; };
+		FBD53D5BBC7863ACD0C6F341 /* LegacyMigration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LegacyMigration.swift; sourceTree = "<group>"; };
+		FB9B1093A68B5FBA04F3DD17 /* Planner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Planner.swift; sourceTree = "<group>"; };
+		FBA82459A192D6C7B673AC49 /* Profile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Profile.swift; sourceTree = "<group>"; };
+		FB44959E9E06D8AE67F537DF /* Recall.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Recall.swift; sourceTree = "<group>"; };
+		FB605D0C187480D8F83D3881 /* AnalyticsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyticsView.swift; sourceTree = "<group>"; };
+		FB911A8557532DF903B2FB11 /* CardPaneView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardPaneView.swift; sourceTree = "<group>"; };
+		FB241596CD65242E9E519190 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		FB98F5A6A4FB6A0E064B7C77 /* QuizView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuizView.swift; sourceTree = "<group>"; };
+		FBAD7CD0A01B95BD88EEAF66 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		FBEA8827619823F993322012 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		FBA88451CA33877D175594F7 /* StudyTabs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudyTabs.swift; sourceTree = "<group>"; };
+		FB9E35C85C856EAA64F8749B /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		FB243B820CAB984CDA6B4633 /* CoachService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachService.swift; sourceTree = "<group>"; };
+		FBB90F87BC4E83F2F911465B /* SpeechService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechService.swift; sourceTree = "<group>"; };
+		FBA04598B25D29BF913867EC /* Data.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Data.json; sourceTree = "<group>"; };
+		FBD8703406E9B80F661A813D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		FBCC637901ACFE841FF5877B /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		FB0E9DE09E0BCD8E9A043AE6 /* ValenFrench.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ValenFrench.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		FA000000000000000000000D /* Frameworks */ = {
+		FBEA8594C83D82D703505DFA /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -33,29 +67,80 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		FA0000000000000000000007 = {
+		FBCF1C561808781F1BC83415 = {
 			isa = PBXGroup;
 			children = (
-				FA0000000000000000000001 /* App */,
-				FA0000000000000000000025 /* Assets.xcassets */,
-				FA0000000000000000000026 /* Info.plist */,
-				FA0000000000000000000008 /* Products */,
+				FB22EE43E5F9A80405E6DFEA /* App */,
+				FB39173558B7F8BBD9119F85 /* Core */,
+				FB96D7D5659D1003A0F191DD /* UI */,
+				FB254F45A960FD7BBEFB5A69 /* Services */,
+				FBD7836E24B5D1D972A77E37 /* Resources */,
+				FBD8703406E9B80F661A813D /* Assets.xcassets */,
+				FBCC637901ACFE841FF5877B /* Info.plist */,
+				FB8241ED42B56CC1DA7F7265 /* Products */,
 			);
 			path = ValenFrench;
 			sourceTree = "<group>";
 		};
-		FA0000000000000000000001 /* App */ = {
+		FB22EE43E5F9A80405E6DFEA /* App */ = {
 			isa = PBXGroup;
 			children = (
-				FA0000000000000000000015 /* ValenFrenchApp.swift */,
+				FB94D2E0E8E10ABD85970CC1 /* ValenFrenchApp.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
 		};
-		FA0000000000000000000008 /* Products */ = {
+		FB39173558B7F8BBD9119F85 /* Core */ = {
 			isa = PBXGroup;
 			children = (
-				FA0000000000000000000009 /* ValenFrench.app */,
+				FB0EFAEBDDA098D5F8E2E085 /* Analytics.swift */,
+				FB048E5DDC7640170CA9B9CE /* Catalog.swift */,
+				FB258B843369DE905B7848F3 /* Engine.swift */,
+				FB685D2D39B1CE4CB89973A1 /* LearningStore.swift */,
+				FBD53D5BBC7863ACD0C6F341 /* LegacyMigration.swift */,
+				FB9B1093A68B5FBA04F3DD17 /* Planner.swift */,
+				FBA82459A192D6C7B673AC49 /* Profile.swift */,
+				FB44959E9E06D8AE67F537DF /* Recall.swift */,
+			);
+			path = Core;
+			sourceTree = "<group>";
+		};
+		FB96D7D5659D1003A0F191DD /* UI */ = {
+			isa = PBXGroup;
+			children = (
+				FB605D0C187480D8F83D3881 /* AnalyticsView.swift */,
+				FB911A8557532DF903B2FB11 /* CardPaneView.swift */,
+				FB241596CD65242E9E519190 /* HomeView.swift */,
+				FB98F5A6A4FB6A0E064B7C77 /* QuizView.swift */,
+				FBAD7CD0A01B95BD88EEAF66 /* RootView.swift */,
+				FBEA8827619823F993322012 /* SettingsView.swift */,
+				FBA88451CA33877D175594F7 /* StudyTabs.swift */,
+				FB9E35C85C856EAA64F8749B /* Theme.swift */,
+			);
+			path = UI;
+			sourceTree = "<group>";
+		};
+		FB254F45A960FD7BBEFB5A69 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				FB243B820CAB984CDA6B4633 /* CoachService.swift */,
+				FBB90F87BC4E83F2F911465B /* SpeechService.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		FBD7836E24B5D1D972A77E37 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				FBA04598B25D29BF913867EC /* Data.json */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		FB8241ED42B56CC1DA7F7265 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				FB0E9DE09E0BCD8E9A043AE6 /* ValenFrench.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -63,13 +148,13 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		FA000000000000000000000A /* ValenFrench */ = {
+		FB42AEFBAE01D2DFD981F7DA /* ValenFrench */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = FA0000000000000000000010 /* Build configuration list for PBXNativeTarget "ValenFrench" */;
+			buildConfigurationList = FBADA8AAA82D482A53271150 /* Build configuration list for PBXNativeTarget "ValenFrench" */;
 			buildPhases = (
-				FA000000000000000000000C /* Sources */,
-				FA000000000000000000000D /* Frameworks */,
-				FA000000000000000000000E /* Resources */,
+				FB80DAA310FC779194862C0D /* Sources */,
+				FBEA8594C83D82D703505DFA /* Frameworks */,
+				FB16B6DB84760A9CCAF0F0E4 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -77,25 +162,25 @@
 			);
 			name = ValenFrench;
 			productName = ValenFrench;
-			productReference = FA0000000000000000000009 /* ValenFrench.app */;
+			productReference = FB0E9DE09E0BCD8E9A043AE6 /* ValenFrench.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
-		FA000000000000000000000B /* Project object */ = {
+		FB46F86FAA6BBF9AC94A7E45 /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
 				LastSwiftUpdateCheck = 1600;
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
-					FA000000000000000000000A = {
+					FB42AEFBAE01D2DFD981F7DA = {
 						CreatedOnToolsVersion = 16.0;
 					};
 				};
 			};
-			buildConfigurationList = FA000000000000000000000F /* Build configuration list for PBXProject "ValenFrench" */;
+			buildConfigurationList = FBBEE1607168D4EBCB69E53B /* Build configuration list for PBXProject "ValenFrench" */;
 			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = zh_CN;
 			hasScannedForEncodings = 0;
@@ -104,42 +189,59 @@
 				en,
 				Base,
 			);
-			mainGroup = FA0000000000000000000007;
-			productRefGroup = FA0000000000000000000008 /* Products */;
+			mainGroup = FBCF1C561808781F1BC83415;
+			productRefGroup = FB8241ED42B56CC1DA7F7265 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				FA000000000000000000000A /* ValenFrench */,
+				FB42AEFBAE01D2DFD981F7DA /* ValenFrench */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		FA000000000000000000000E /* Resources */ = {
+		FB16B6DB84760A9CCAF0F0E4 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
- AA1111111111111111111103,
-				FA000000000000000000003F /* Assets.xcassets in Resources */,
+				FB5AED4CD517E6DBD9062DE7 /* Data.json in Resources */,
+				FB1BB8E4A8EF14595F39E91C /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		FA000000000000000000000C /* Sources */ = {
+		FB80DAA310FC779194862C0D /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
- AA1111111111111111111101,
-				FA0000000000000000000027 /* ValenFrenchApp.swift in Sources */,
+				FBFF0A766F74FE132A0C08EA /* ValenFrenchApp.swift in Sources */,
+				FBCF6EA4B6F26C9BA6EFB75E /* Analytics.swift in Sources */,
+				FB108ABE2E0A6F9D404F1CCA /* Catalog.swift in Sources */,
+				FB6D49083FD13153AED1D7D5 /* Engine.swift in Sources */,
+				FBE96BF22153DBB3581795A7 /* LearningStore.swift in Sources */,
+				FB6928C6E01AB65700E03BFC /* LegacyMigration.swift in Sources */,
+				FB39F22C66CD50699C5AE9B6 /* Planner.swift in Sources */,
+				FBFB9312275E13E5B50B7E9B /* Profile.swift in Sources */,
+				FBD569C906C2801E99B1B6C1 /* Recall.swift in Sources */,
+				FB851A6774429CA1E14B2707 /* AnalyticsView.swift in Sources */,
+				FB45D5A1260649159E5E2CED /* CardPaneView.swift in Sources */,
+				FBE4E95AE1BB522B51E8D644 /* HomeView.swift in Sources */,
+				FB72F449C974A0CCE497E416 /* QuizView.swift in Sources */,
+				FB98167194B6347DA21497EC /* RootView.swift in Sources */,
+				FBB197DAEACA50E0B6C504F2 /* SettingsView.swift in Sources */,
+				FB289688B5446EFD8C9D6940 /* StudyTabs.swift in Sources */,
+				FB8BB52079A8459430CC97DB /* Theme.swift in Sources */,
+				FBE659035BFE3E38104FB707 /* CoachService.swift in Sources */,
+				FB6321DFA02FFAEE48C8768E /* SpeechService.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin XCBuildConfiguration section */
-		FA0000000000000000000011 /* Debug */ = {
+		FB79202D6F05A2EB0B50AEA7 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -179,7 +281,7 @@
 			};
 			name = Debug;
 		};
-		FA0000000000000000000012 /* Release */ = {
+		FBBA9524E20EE286DFD03FCC /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -213,13 +315,13 @@
 			};
 			name = Release;
 		};
-		FA0000000000000000000013 /* Debug */ = {
+		FBAF9D2D27DADC25B267ED81 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = ValenFrench/Info.plist;
@@ -228,7 +330,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.8.7;
+				MARKETING_VERSION = 0.9.0;
 				PRODUCT_BUNDLE_IDENTIFIER = cn.valenrobotic.bellafrench;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
@@ -239,13 +341,13 @@
 			};
 			name = Debug;
 		};
-		FA0000000000000000000014 /* Release */ = {
+		FB7D8C6F6E45786682C7D8EF /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = ValenFrench/Info.plist;
@@ -254,7 +356,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.8.7;
+				MARKETING_VERSION = 0.9.0;
 				PRODUCT_BUNDLE_IDENTIFIER = cn.valenrobotic.bellafrench;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -267,25 +369,25 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		FA000000000000000000000F /* Build configuration list for PBXProject "ValenFrench" */ = {
+		FBBEE1607168D4EBCB69E53B /* Build configuration list for PBXProject "ValenFrench" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				FA0000000000000000000011 /* Debug */,
-				FA0000000000000000000012 /* Release */,
+				FB79202D6F05A2EB0B50AEA7 /* Debug */,
+				FBBA9524E20EE286DFD03FCC /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		FA0000000000000000000010 /* Build configuration list for PBXNativeTarget "ValenFrench" */ = {
+		FBADA8AAA82D482A53271150 /* Build configuration list for PBXNativeTarget "ValenFrench" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				FA0000000000000000000013 /* Debug */,
-				FA0000000000000000000014 /* Release */,
+				FBAF9D2D27DADC25B267ED81 /* Debug */,
+				FB7D8C6F6E45786682C7D8EF /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
 	};
-	rootObject = FA000000000000000000000B /* Project object */;
+	rootObject = FB46F86FAA6BBF9AC94A7E45 /* Project object */;
 }

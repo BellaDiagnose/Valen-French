@@ -36,5 +36,15 @@ swiftc -resource-dir "$WORK/usr/lib/swift" -Onone \
   ios/ValenFrench/Core/*.swift \
   ios/Tests/CoreCheck/main.swift
 
-echo "→ 运行"
+echo "→ 运行内核测试"
 "$OUT/corecheck"
+
+echo "→ 编译状态机冒烟测试"
+swiftc -resource-dir "$WORK/usr/lib/swift" -Onone \
+  -o "$OUT/storecheck" \
+  ios/ValenFrench/Core/*.swift \
+  ios/ValenFrench/Services/CoachService.swift \
+  ios/Tests/StoreCheck/StoreMain.swift
+
+echo "→ 运行状态机冒烟测试"
+"$OUT/storecheck"

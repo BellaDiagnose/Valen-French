@@ -2,11 +2,12 @@ import SwiftUI
 
 @main
 struct ValenFrenchApp: App {
+    @StateObject private var store = LearningStore()
 
     var body: some Scene {
         WindowGroup {
-            LearningAppView()
-                .ignoresSafeArea()
+            RootView()
+                .environmentObject(store)
                 .preferredColorScheme(.light)
         }
     }
