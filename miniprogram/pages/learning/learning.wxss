@@ -234,15 +234,41 @@ view, scroll-view, input, textarea, canvas { box-sizing: border-box; }
 .learned-small { font-size: 20rpx; color: var(--sub); }
 .module-summary { display: flex; justify-content: space-between; font-size: 20rpx; color: #849b8e; margin-top: 12rpx; }
 
+/* ---------- 顶栏科目切换菜单 ---------- */
+.module-menu {
+  position: absolute;
+  right: 32rpx;
+  top: 100%;
+  margin-top: 12rpx;
+  z-index: 15;
+  width: 450rpx;
+  background: #fff;
+  box-shadow: 0 24rpx 60rpx rgba(16, 61, 37, 0.19);
+  border: 1rpx solid var(--line);
+  padding: 20rpx;
+  border-radius: 36rpx;
+}
+.module-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  padding: 18rpx 20rpx;
+  border-radius: 20rpx;
+  font-size: 27rpx;
+}
+.module-menu-item.active { background: var(--soft); color: var(--primary); }
+.module-menu-name { flex: 1; min-width: 0; }
+.module-menu-mark { font-size: 24rpx; color: var(--sub); flex-shrink: 0; }
+
 /* ---------- 底部 tab ---------- */
 .tabbar {
-  margin: 10rpx 24rpx calc(24rpx + env(safe-area-inset-bottom));
+  margin: 10rpx 24rpx 0;
   display: flex;
   gap: 4rpx;
   flex-shrink: 0;
   background: var(--soft);
-  padding: 10rpx;
-  border-radius: 36rpx;
+  padding: 10rpx 10rpx calc(10rpx + env(safe-area-inset-bottom));
+  border-radius: 36rpx 36rpx 0 0;
 }
 .tab-item {
   flex: 1;
