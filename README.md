@@ -13,12 +13,9 @@
 
 ### 微信小程序
 
-微信开发者工具 →「导入项目」→ 目录选本仓库根目录。两种打开方式都受支持：
+微信开发者工具 →「导入项目」→ 目录选**本仓库根目录**。工程配置只有仓库根一份 `project.config.json`，其中 `"miniprogramRoot": "miniprogram/"` 指向小程序源码。
 
-1. **打开仓库根**（推荐，`project.config.json` 里 `"miniprogramRoot": "miniprogram/"`）。
-2. **直接打开 `miniprogram/`**——该目录自带一份 `project.config.json`（`miniprogramRoot` 为空串），可当独立工程用。
-
-> 若编译报 `app.json is not found in the project root directory`，是工具把 `miniprogramRoot` 解析成了空串、跑去仓库根找 `app.json` 了。两份配置现在都显式声明了根目录，退出工具重开或改用第 2 种方式即可。
+> 不要单独打开 `miniprogram/` 子目录：它不再有独立的工程配置，直接打开会被当成新工程、小程序根解析成空串，报 `app.json is not found in the project root directory`。`project.private.config.json` 由工具在本机生成（记录基础库版本、编译条件），已在 `.gitignore` 里，不进仓库。
 
 AppID `wx7c642f582ed0c718`，基础库 3.18.0，`urlCheck: false`（无后端、无网络请求）。
 
@@ -149,7 +146,6 @@ iOS 见 `Design/Theme.swift` 与 `AccentColor.colorset`；小程序见 `app.wxss
 Valen-French/
 ├── miniprogram/                     微信小程序（唯一注册页面：pages/learning）
 │   ├── app.js / app.json / app.wxss
-│   ├── project.config.json          独立打开本目录时用的工程配置
 │   ├── sitemap.json
 │   ├── core/                        学习内核：无 Page()，纯 CommonJS
 │   │   ├── app.js                   create()/view()/dispatch()，页面只 require 这个
@@ -199,7 +195,7 @@ node ios/Tools/export_words.js
 
 ## 已知问题 / 待办
 
-- [x] 小程序 `audio/` 里 1.2M MP3 无代码引用（发音逻辑整体移除），已移出项目，并在两份 `project.config.json` 的 `packOptions.ignore` 排除该目录；`miniprogram/` 由 1.7M 降到 608K，代码质量「图片和音频资源 >200K」项消除。
+- [x] 小程序 `audio/` 里 1.2M MP3 无代码引用（发音逻辑整体移除），已移出项目，并在 `project.config.json` 的 `packOptions.ignore` 排除该目录；`miniprogram/` 由 1.7M 降到 608K，代码质量「图片和音频资源 >200K」项消除。
 - [x] 小程序 `app.json` 开启 `lazyCodeLoading: requiredComponents`（代码质量「LazyCodeLoading」项）。
 - [x] iOS 已在真机跑起来：GitHub Actions 编译 unsigned ipa → 本机 xtool 签名安装，首页 / 法语 / 化学 / 生物四页可正常进入。本机无 Xcode，类型检查只能靠云端构建。
 - [x] iOS AppIcon：爱尔兰绿渐变 + 三叶草 + BELLA 字标，`ios/Tools/make_appicon.py` 可重新生成。

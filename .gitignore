@@ -12,3 +12,6 @@ ios/**/*.xcuserstate
 
 # 本机 Hy4 Key（装机脚本注入 ipa，不进仓库）
 ios/Tools/.coach-key
+
+# 微信开发者工具的本机私有配置（会随打开/编译被重写）
+project.private.config.json
