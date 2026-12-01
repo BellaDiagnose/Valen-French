@@ -1,4 +1,4 @@
-const test=require('node:test'),assert=require('node:assert/strict'),{create,E,P,M}=require('../miniprogram/learning/app');
+const test=require('node:test'),assert=require('node:assert/strict'),{create,E,P,M}=require('../miniprogram/core/app');
 const fresh=()=>create({load:()=>null,save(){}});
 test('real catalogs, fresh profiles and settings-only learner switch',()=>{const a=fresh(),v=a.view();assert.deepEqual(v.modules.map(m=>m.total),[613,1141,76,56]);assert(v.modules.every(m=>m.studied===0));a.dispatch('module','chem');a.dispatch('remember');assert(Object.keys(a.db().profiles.Bella.memory).length);a.dispatch('profile','Valen');assert.equal(Object.keys(a.db().profiles.Valen.memory).length,0);});
 test('one-time migration keeps original data, does not migrate to Valen',()=>{const a=fresh(),input={french:{e1:{stage:2,lastReview:123,dueAt:456}},science:{}};a.migrate(input);assert.deepEqual(a.db().profiles.Bella.memory.e1,input.french.e1);input.french.e1.stage=6;a.migrate(input);assert.equal(a.db().profiles.Bella.memory.e1.stage,2);assert(!a.db().profiles.Valen.memory.e1);});

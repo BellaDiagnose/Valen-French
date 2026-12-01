@@ -31,7 +31,28 @@ used by the mini-program. It does not modify the Library artifact.
 ## WeChat mini-program
 
 `pages/learning/learning` is the new entry point. Existing pages/data remain
-available for rollback. The new native WXML page uses `learning/app.js` with
+available for rollback.
+
+Layout (mini-program root is `miniprogram/`; only `pages/**` are registered
+pages, `core/` is a plain CommonJS library required by the page):
+
+```
+miniprogram/
+├── app.{js,json,wxss}
+├── core/            # 学习内核：无 Page()，纯 JS
+│   ├── app.js       # create()/view()/dispatch()，页面只 require 这个
+│   ├── engine.js    # 记忆算法（原型移植）
+│   ├── planner.js   # 今日方案排卡
+│   ├── recall.js    # 默写提示与判分
+│   ├── words.js     # 法语词库 + 语法 + 变位
+│   └── science.js   # 生物 / 化学知识点与公式
+└── pages/
+    ├── learning/    # 启动页，薄壳（25 行 js）
+    ├── home|french|science|settings/  # 旧四页，保留供回滚
+    └── common/      # 旧四页共用组件（nav-bar / recall / equation）
+```
+
+The new native WXML page uses `core/app.js` with
 versioned Bella/Valen records, one-time legacy copy, executable daily tasks,
 complete French/science catalogs, grammar, conjugations, formulas, recall,
 choice questions, a compact configuration panel, timed practice, handwritten

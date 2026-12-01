@@ -1,4 +1,4 @@
-const Core=require('../../learning/app');
+const Core=require('../../core/app');
 const KEY='bella_valen_learning_v3';
 Page({
  data:{page:'home',state:{},navTop:24,navRight:0,timed:false,paused:false,countdown:0,settingsURL:'',settingsToken:'',hyText:'',hyError:'',hyLoading:false},
