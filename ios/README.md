@@ -39,7 +39,7 @@ ios/
 ├── ValenFrench/
 │   ├── App/            ValenFrenchApp / RootView（含顶部导航）/ AppStore（状态机）
 │   ├── Models/         Models（Word/MemoryRecord/StudyPlan/Verb…）
-│   │                   StudyEngine（study.js 的 Swift 移植）
+│   │                   StudyEngine（core/engine.js 的 Swift 移植）
 │   │                   WordBank（Words.json 解码与聚合）
 │   │                   ScienceBank / ScienceStore（Science.json 解码与科学页状态）
 │   ├── Services/       SpeechService（fr-FR TTS）
@@ -56,8 +56,8 @@ ios/
 
 ## 数据流
 
-`miniprogram/pages/french/*.js` →（`node ios/Tools/export_words.js`）→ `Words.json` → `WordBank` → `AppStore`；
-`miniprogram/pages/science/*.js` → 同一脚本 → `Science.json` → `ScienceBank` → `ScienceStore` → `ScienceView`。
+`miniprogram/core/words.js` →（`node ios/Tools/export_words.js`）→ `Words.json` → `WordBank` → `AppStore`；
+`miniprogram/core/science.js` → 同一脚本 → `Science.json` → `ScienceBank` → `ScienceStore` → `ScienceView`。
 
 改了词库、例句、变位或科学知识点后，只需重跑导出脚本，iOS 端不用改代码：
 
@@ -77,7 +77,7 @@ python3 ios/Tools/make_appicon.py --preview
 
 设计：爱尔兰绿渐变底（`#22AC70` → `#053A28`）+ 白色三叶草 + Avenir Next Heavy 的 `BELLA` 字标。三叶草三片叶由心形参数方程生成（叶尖汇于中心、叶缘外翻成缺口），叶宽/间隙/茎宽集中在脚本顶部 `SHAMROCK` 常量；底色改 `GREEN_TOP` / `GREEN_BOTTOM` 即可。输出 1024×1024 RGB 无 alpha，符合 App Store 要求。
 
-## 记忆曲线（与 study.js 一致）
+## 记忆曲线（与 core/engine.js 一致）
 
 - 阶段间隔 `1 / 2 / 4 / 7 / 15 / 30 / 60` 天，到达第 7 阶段视为「已固化」。
 - 每日新词默认 20，动态区间 10–30：自测正确率 ≥ 85% 加 5，< 60% 减 5，昨日完成率 < 50% 再减 5。

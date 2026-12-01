@@ -30,8 +30,9 @@ used by the mini-program. It does not modify the Library artifact.
 
 ## WeChat mini-program
 
-`pages/learning/learning` is the new entry point. Existing pages/data remain
-available for rollback.
+`pages/learning/learning` is the only registered page. The earlier split pages
+(home / french / science / settings) were removed; recover them from commit
+`733cc54` if a comparison is needed.
 
 Layout (mini-program root is `miniprogram/`; only `pages/**` are registered
 pages, `core/` is a plain CommonJS library required by the page):
@@ -47,9 +48,7 @@ miniprogram/
 │   ├── words.js     # 法语词库 + 语法 + 变位
 │   └── science.js   # 生物 / 化学知识点与公式
 └── pages/
-    ├── learning/    # 启动页，薄壳（25 行 js）
-    ├── home|french|science|settings/  # 旧四页，保留供回滚
-    └── common/      # 旧四页共用组件（nav-bar / recall / equation）
+    └── learning/    # 启动页，薄壳（导航适配 + 转发 action）
 ```
 
 The new native WXML page uses `core/app.js` with

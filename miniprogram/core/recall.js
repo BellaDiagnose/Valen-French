@@ -1,4 +1,4 @@
-// pages/common/recall.js —— 自测「默写」模式：提示文案生成 + 答案比对
+// core/recall.js —— 自测「默写」模式：提示文案生成 + 答案比对
 // 纯函数、无 wx API，便于 Node 里直接测。
 //
 // 判分三档：

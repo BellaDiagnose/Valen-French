@@ -1,10 +1,6 @@
 {
   "pages": [
-    "pages/learning/learning",
-    "pages/home/home",
-    "pages/settings/settings",
-    "pages/french/french",
-    "pages/science/science"
+    "pages/learning/learning"
   ],
   "window": {
     "navigationBarBackgroundColor": "#ffffff",

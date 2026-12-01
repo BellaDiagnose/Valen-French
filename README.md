@@ -7,7 +7,7 @@
 | 微信小程序 | `miniprogram/` | WXML / WXSS / 原生 JS，纯本地存储；法语 + 科学（生物 7/8、化学 8） | 已可用，未真机预览 |
 | iOS 原生 | `ios/` | SwiftUI，iOS 16+，UserDefaults 持久化；法语 + 科学（生物 7/8、化学 8） | 已编译并侧载到真机运行 |
 
-> 科学模块在**两端均已实现**：生物覆盖七、八年级，化学为八年级。数据由同一份 `miniprogram/pages/science/*.js` 导出到 iOS `Science.json`，两端记忆档案互相隔离（键名 `science_*`）。
+> 科学模块在**两端均已实现**：生物覆盖七、八年级，化学为八年级。数据以 `miniprogram/core/science.js` 为唯一真源，`node ios/Tools/export_words.js` 导出到 iOS `Science.json`，两端记忆档案互相隔离（键名 `science_*`）。
 
 ## 快速开始
 
@@ -24,7 +24,7 @@ AppID `wx7c642f582ed0c718`，基础库 3.18.0，`urlCheck: false`（无后端、
 
 #### 启动页：学习助手（`pages/learning`）
 
-启动页是与 `docs/Bella_Valen_Full_App_Prototype.html` **同一套设计**的实现，也是 iOS `LearningApp.html` 的原生等价物；`pages/home|french|science|settings` 是早期分页界面，保留可回滚，不再从启动链进入。
+启动页是与 `docs/Bella_Valen_Full_App_Prototype.html` **同一套设计**的实现，也是 iOS `LearningApp.html` 的原生等价物。它是小程序唯一注册的页面（`app.json` 里只有 `pages/learning/learning`）；早期分页界面（home / french / science / settings）已删除，需要对照时用 `git show 733cc54:miniprogram/pages/...` 取回。
 
 | 区域 | 对齐原型的做法 |
 | --- | --- |
@@ -108,7 +108,7 @@ open ios/ValenFrench.xcodeproj
 | 自测 · 四选一 | 术语互译 / 公式配对 × 英→中 / 中→英；答对推进记忆、答错缩短间隔 |
 | 自测 · 默写 | 术语：看中文写 LC 英文术语（the / a 可省，大小写不限）；公式：看中文名与文字表达式写化学式/方程式，下标直接打普通数字、→ 可写 = 或 ->。提示按题型给「首字母 + 词数 + 字母数」或「箭头左右各几个物质」。文字型条目（如「沿浓度梯度：高浓度 → 低浓度」）不进默写池 |
 | 复习计划 | 按当前科目统计「今日待复习 / 学习中 / 新卡片 / 已固化」四卡；主按钮「开始今日背诵」直接回到每日卡组，公式待复习另给入口（公式不进入每日卡组，仍按单元翻阅）；四组清单点任意一条即从该条成队背起、评完自动出队，顶部「复习/浏览 · N 条 ✕」可随时退回今日卡组 |
-| 记忆 | 复用 `study.js` 的 1/2/4/7/15/30/60 天；键名 `science_memory_v1` / `science_plan_v1` / `science_stats_v1` |
+| 记忆 | 复用 `core/engine.js` 的 1/2/4/7/15/30/60 天；键名 `science_memory_v1` / `science_plan_v1` / `science_stats_v1` |
 
 **教材与考纲依据**：上海 2027 新教改（化学下放初二，沪教版八年级全一册四主题；生物沪教版 2024 五四学制七上细胞/植物、七下分类/多样性/生态、八上人体保障/调节、八下健康/遗传进化）；爱尔兰 Leaving Certificate 2027 新大纲（Nature of Science + 三条 strand，定义题占 15–20% 分、须覆盖全部关键词）。
 
@@ -147,30 +147,24 @@ iOS 见 `Design/Theme.swift` 与 `AccentColor.colorset`；小程序见 `app.wxss
 
 ```
 Valen-French/
-├── miniprogram/                     微信小程序
+├── miniprogram/                     微信小程序（唯一注册页面：pages/learning）
 │   ├── app.js / app.json / app.wxss
 │   ├── project.config.json          独立打开本目录时用的工程配置
-│   ├── audio/                       旧 MP3（已无引用，待重新生成后接回）
 │   ├── sitemap.json
-│   ├── pages/common/
-│   │   ├── nav-bar.js/wxml/wxss     自定义顶栏：home 圆钮 + 标题/科目 + 进度环下拉
-│   │   ├── recall.js/wxml/wxss      默写题判分、提示骨架与题面模板
-│   │   └── equation.js              公式排版（按箭头 / 等号断行，运算符不拆）
-│   ├── pages/french/
-│   │   ├── french.js/wxml/wxss/json 页面与交互（五 tab、课次 chip、顶栏圆环）
-│   │   ├── study.js                 记忆曲线与学习计划（法语 + 科学共用）
-│   │   ├── conjugation.js           现在时变位生成器
-│   │   ├── data.js                  简明法语词库 / 动词 / 语法
-│   │   └── enavant.js               En Avant 词库 / 知识点 / 单元
-│   └── pages/science/
-│       ├── science.js/wxml/wxss/json 科学页（五 tab：每日背诵 / 知识点 / 自测 / 公式 / 复习计划）
-│       ├── data-bio.js              生物 67 条（沪教版 2024 五四学制）
-│       ├── data-chem.js             化学 35 条（沪教版八年级新教材）
-│       └── data-formula.js          公式 30 条（表达式 / 方程式 / 计算式）
+│   ├── core/                        学习内核：无 Page()，纯 CommonJS
+│   │   ├── app.js                   create()/view()/dispatch()，页面只 require 这个
+│   │   ├── engine.js                记忆算法（浏览器原型移植）
+│   │   ├── planner.js               今日方案排卡
+│   │   ├── recall.js                默写提示与判分
+│   │   ├── words.js                 法语双词库 / 语法 / 变位（iOS Words.json 源头）
+│   │   └── science.js               生物 67 / 化学 35 / 公式 30（iOS Science.json 源头）
+│   └── pages/learning/
+│       ├── learning.js/json         启动页，薄壳（导航适配 + 转发 action）
+│       └── learning.wxml/wxss       原型设计实现（顶栏 / 首页 / 卡组 / 五 tab / 设置）
 ├── ios/                             iOS 原生（详见 ios/README.md）
 │   ├── ValenFrench.xcodeproj/
 │   ├── ValenFrench/{App,Models,Views,Design,Services,Resources}
-│   ├── Tools/export_words.js        从小程序数据导出 Words.json + Science.json
+│   ├── Tools/export_words.js        core/{words,science}.js → Words.json + Science.json
 │   ├── Tools/make_appicon.py        生成 AppIcon 1024 与主屏预览图
 │   └── Tools/install_iphone.sh      取最新 ipa → xtool 签名 → 装到 iPhone（7 天续期也用它）
 ├── .github/workflows/ios-ipa.yml    云端 macOS 构建 unsigned ipa
@@ -180,7 +174,7 @@ Valen-French/
 
 ## 记忆曲线与学习计划
 
-两端算法一致，小程序实现见 `study.js`，iOS 见 `StudyEngine.swift`：
+两端算法一致，小程序实现见 `miniprogram/core/engine.js`，iOS 见 `StudyEngine.swift`：
 
 - 阶段间隔 `1 / 2 / 4 / 7 / 15 / 30 / 60` 天，走完第 7 阶段视为「已固化」。
 - 每日新词默认 20，区间 10–30：自测正确率 ≥ 85% 加 5，< 60% 减 5，昨日完成率 < 50% 再减 5。
