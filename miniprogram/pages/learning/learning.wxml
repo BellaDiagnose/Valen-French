@@ -1,7 +1,7 @@
 <!-- 学习助手 · 视觉与 docs/Bella_Valen_Full_App_Prototype.html 对齐 -->
 <view class="app">
   <view class="app-header" style="padding-top:{{navTop}}px;padding-right:{{navRight}}px">
-    <view class="nav-circle" bindtap="action" data-act="{{page==='home'?'settings':'home'}}" hover-class="tap">{{page==='home'?'⚙':'⌂'}}</view>
+    <view class="nav-circle" bindtap="action" data-act="{{page==='home'?'settings':'home'}}" hover-class="tap"><view class="i {{page==='home'?'i-gear':'i-house'}}"></view></view>
     <view class="app-title">{{navTitle}}<view wx:if="{{navSub}}" class="app-title-sub">{{navSub}}</view></view>
     <view wx:if="{{page==='study'}}" class="nav-ring" style="{{ring.style}}" bindtap="action" data-act="menu" hover-class="tap">
       <view class="nav-ring-inner"><view class="nav-ring-num">{{ring.label}}</view><view class="nav-ring-unit">{{ring.unit}}</view></view>
@@ -12,7 +12,7 @@
       <view wx:for="{{modules}}" wx:key="id" class="module-menu-item {{item.id===module?'active':''}}" data-act="module" data-value="{{item.id}}" bindtap="action" hover-class="tap">
         <view class="module-code" style="background:{{item.tint}};color:{{item.color}}">{{item.code}}</view>
         <view class="module-menu-name">{{item.name}}</view>
-        <view class="module-menu-mark">{{item.id===module?'✓':'↗'}}</view>
+        <view class="module-menu-mark"><view class="i i-sm {{item.id===module?'i-check':'i-arrow-up-right'}}"></view></view>
       </view>
     </view>
   </view>
@@ -27,19 +27,19 @@
           <view class="hero-note">已完成 {{today.done}} / {{today.total}} 项 · 连续 {{streak}} 天</view>
         </view>
         <picker class="budget-picker" range="{{[10,15,20,30,40,60]}}" value="{{budgetIndex}}" bindchange="budget">
-          <view class="streakbox"><view class="streak-num">{{minutes}}</view><view class="streak-label">分钟预算⌄</view></view>
+          <view class="streakbox"><view class="streak-num">{{minutes}}</view><view class="streak-label">分钟预算<view class="i i-xs i-chevron-down caret"></view></view></view>
         </picker>
       </view>
 
       <view class="daily-task-list">
         <view wx:for="{{tasks}}" wx:key="id" class="daily-task" data-act="task" data-value="{{item.id}}" bindtap="action" hover-class="tap">
-          <view class="task-order">{{item.status==='completed'?'✓':index+1}}</view>
+          <view class="task-order"><block wx:if="{{item.status==='completed'}}"><view class="i i-xs i-check"></view></block><block wx:else>{{index+1}}</block></view>
           <view class="grow">
             <view class="task-title">{{item.title}}</view>
             <view class="task-meta">{{item.moduleName}} · {{item.minutes}} 分 · {{item.done}}/{{item.target}} {{item.activity==='expression'?'份解释':'条作答'}}</view>
             <view class="task-reason">{{item.reason}}</view>
           </view>
-          <view class="task-arrow">{{item.status==='completed'?'完成':'→'}}</view>
+          <view class="task-arrow"><block wx:if="{{item.status==='completed'}}">完成</block><view wx:else class="i i-sm i-chevron-right"></view></view>
         </view>
       </view>
       <view wx:if="{{!tasks.length}}" class="surface">
@@ -67,7 +67,7 @@
       <view class="modules">
         <view wx:for="{{modules}}" wx:key="id" class="module-card" data-act="module" data-value="{{item.id}}" bindtap="action" hover-class="tap">
           <view class="module-bar" style="background:{{item.color}}"></view>
-          <view class="row"><view class="module-code" style="background:{{item.tint}};color:{{item.color}}">{{item.code}}</view><view class="sub">↗</view></view>
+          <view class="row"><view class="module-code" style="background:{{item.tint}};color:{{item.color}}">{{item.code}}</view><view class="sub"><view class="i i-sm i-arrow-up-right"></view></view></view>
           <view class="module-name">{{item.name}}</view>
           <view class="module-desc">{{item.desc}}</view>
           <view class="learned"><view class="percent" style="color:{{item.color}}">{{item.percent}}%</view><view class="learned-small">已学 {{item.studied}}/{{item.total}}</view></view>
@@ -119,7 +119,7 @@
       <block wx:if="{{tab==='quiz'}}">
         <view class="surface quiz-compact">
           <view class="quiz-compact-row">
-            <view class="quiz-config-summary" data-act="config" bindtap="action">{{wayLabel}} · {{inputLabel}} · {{seconds}}秒 ⌄</view>
+            <view class="quiz-config-summary" data-act="config" bindtap="action">{{wayLabel}} · {{inputLabel}} · {{seconds}}秒<view class="i i-xs i-chevron-down caret"></view></view>
             <view wx:if="{{timed}}" class="quiz-countdown">{{countdown}}s</view>
             <view class="primary qbtn" bindtap="startTimer">{{timed?(paused?'继续':'暂停'):'连续练习'}}</view>
             <view wx:if="{{timed}}" class="lightbtn qbtn" bindtap="stopTimer">停止</view>
@@ -151,7 +151,7 @@
             <canvas wx:if="{{inputMode==='handwriting'}}" canvas-id="answer-ink" class="ink" disable-scroll bindtouchstart="canvasStart" bindtouchmove="canvasMove" bindtouchend="canvasEnd"></canvas>
             <input wx:else class="recall-input" value="{{answer}}" bindinput="answer" placeholder="在这里写出答案" disabled="{{q.answered}}" />
             <view wx:if="{{inputMode==='handwriting'}}" class="row" style="margin-top:12rpx"><view class="lightbtn" bindtap="clearInk">清空</view></view>
-            <view wx:if="{{!q.answered}}" class="primary full" data-act="submit" bindtap="action">对答案 ↵</view>
+            <view wx:if="{{!q.answered}}" class="primary full" data-act="submit" bindtap="action">对答案<view class="i i-xs i-return caret-right"></view></view>
           </block>
           <view wx:if="{{q.answered}}" class="feedback {{q.verdict==='wrong'?'wrong':(q.verdict==='near'?'near':'')}}">
             <view class="feedback-title">{{q.verdictLabel}}</view>
@@ -159,7 +159,7 @@
             <view wx:if="{{q.item.example}}" class="sub">{{q.item.example}}</view>
           </view>
         </view>
-        <view wx:if="{{q&&q.answered}}" class="primary full next-question" data-act="nextQuestion" bindtap="action">下一题 →</view>
+        <view wx:if="{{q&&q.answered}}" class="primary full next-question" data-act="nextQuestion" bindtap="action">下一题<view class="i i-xs i-chevron-right caret-right"></view></view>
       </block>
 
       <!-- 变位表（法语） -->
@@ -167,11 +167,11 @@
         <view class="surface">
           <view class="selector-row">
             <view class="selector-label">动词</view>
-            <picker range="{{verbs}}" value="{{verb}}" bindchange="pickVerb"><view class="select-box">{{verbName}} · {{verbCn}} ⌄</view></picker>
+            <picker range="{{verbs}}" value="{{verb}}" bindchange="pickVerb"><view class="select-box">{{verbName}} · {{verbCn}}<view class="i i-sm i-chevron-down caret-end"></view></view></picker>
           </view>
           <view class="selector-row">
             <view class="selector-label">时态</view>
-            <picker range="{{tenses}}" value="{{tense}}" bindchange="pickTense"><view class="select-box">{{tenseLabel}} ⌄</view></picker>
+            <picker range="{{tenses}}" value="{{tense}}" bindchange="pickTense"><view class="select-box">{{tenseLabel}}<view class="i i-sm i-chevron-down caret-end"></view></view></picker>
           </view>
           <view class="verb-head">
             <view class="surface-h2">{{verbName}}</view>
@@ -263,7 +263,7 @@
 
       <view class="surface">
         <view class="row"><view class="surface-h3">每日时间预算</view><view class="tiny">{{minutes}} 分钟</view></view>
-        <picker range="{{[10,15,20,30,40,60]}}" value="{{budgetIndex}}" bindchange="budget"><view class="select-box full-box">{{minutes}} 分钟 ⌄</view></picker>
+        <picker range="{{[10,15,20,30,40,60]}}" value="{{budgetIndex}}" bindchange="budget"><view class="select-box full-box">{{minutes}} 分钟<view class="i i-sm i-chevron-down caret-end"></view></view></picker>
         <view class="tiny">断更 ≥ 3 天自动暂停新卡；当天完成不补位。</view>
       </view>
 
@@ -341,7 +341,7 @@
         <view wx:if="{{card}}" class="card-fill">
           <view class="card-heading">
             <view class="card-heading-title grow">{{title}} · 今日背诵</view>
-            <view wx:if="{{moduleType!=='french'}}" class="lightbtn language-toggle" data-act="flip" bindtap="action">{{flip?'中文 ↻':'English ↻'}}</view>
+            <view class="lightbtn language-toggle" data-act="flip" bindtap="action">{{flip?'收起':(moduleType==='french'?'例句':'补充')}}<view class="i i-xs {{flip?'i-chevron-up':'i-chevron-down'}} caret"></view></view>
           </view>
           <view class="flashcard-wrap"><scroll-view scroll-y enhanced show-scrollbar="{{false}}" class="flashcard" data-act="flip" bindtap="action">
             <view class="row"><view class="pill">{{card.stage}}</view><view class="tiny">{{card.meta}}</view></view>
@@ -376,14 +376,14 @@
             <view class="lightbtn grow" data-act="retest" bindtap="action">独立再测</view>
           </view>
           <view class="card-actions">
-            <view class="arrow" data-act="prev" bindtap="action">←</view>
+            <view class="arrow" data-act="prev" bindtap="action"><view class="i i-chevron-left"></view></view>
             <view class="primary" data-act="remember" bindtap="action">记住了 ✓</view>
             <view class="lightbtn" data-act="forget" bindtap="action">忘记了 ↻</view>
-            <view class="arrow" data-act="next" bindtap="action">→</view>
+            <view class="arrow" data-act="next" bindtap="action"><view class="i i-chevron-right"></view></view>
           </view>
         </view>
         <view wx:else class="empty">
-          <view class="empty-check">✓</view>
+          <view class="empty-check"><view class="i i-check empty-check-icon"></view></view>
           <view class="empty-title">今天的卡组已完成</view>
           <view class="empty-note">可以查看知识点、浏览全部，或进入复习计划。</view>
           <view class="primary full" data-act="tab" data-value="plan" bindtap="action">查看复习计划</view>
@@ -393,6 +393,6 @@
   </view>
 
   <view wx:if="{{page==='study'}}" class="tabbar">
-    <view wx:for="{{tabs}}" wx:key="id" class="tab-item {{tab===item.id?'active':''}}" data-act="tab" data-value="{{item.id}}" bindtap="action">{{item.label}}</view>
+    <view wx:for="{{tabs}}" wx:key="id" class="tab-item {{tab===item.id?'active':''}}" data-act="tab" data-value="{{item.id}}" bindtap="action"><view class="i {{item.icon}}"></view><view class="tab-label">{{item.label}}</view></view>
   </view>
 </view>
