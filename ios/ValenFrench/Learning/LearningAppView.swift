@@ -18,7 +18,9 @@ struct LearningAppView: UIViewRepresentable {
         config.userContentController = controller
         let web = WKWebView(frame: .zero, configuration: config)
         web.isOpaque = false
-        web.backgroundColor = UIColor(red: 0.95, green: 0.97, blue: 0.95, alpha: 1)
+        web.backgroundColor = UIColor(red: 0.949, green: 0.973, blue: 0.957, alpha: 1)
+        // 页面自己用 env(safe-area-inset-*) 接管安全区；关掉 WebView 的自动 inset，避免双重留白。
+        web.scrollView.contentInsetAdjustmentBehavior = .never
         web.navigationDelegate = context.coordinator
         context.coordinator.web = web
         context.coordinator.synthesizer.delegate = context.coordinator
@@ -84,7 +86,7 @@ struct LearningAppView: UIViewRepresentable {
             for(const [id,r] of Object.entries(raw.french_verb_memory_v1||{}))p.verbMemory[id]={...r,lastReview:time(r.lastReview),dueAt:time(r.dueAt)};
             BVApp.db.appleMigration={version:1,time:Date.now()};
           }BVApp.render();}
-        const style=document.createElement('style');style.textContent='.guide,.devicebar{display:none!important}.workspace{display:block;margin:0;padding:0;max-width:none}.phone{height:100dvh!important;min-height:0!important;border:0;border-radius:0;box-shadow:none;max-width:none}.app-header{height:56px}';document.head.append(style);
+        const style=document.createElement('style');style.textContent='html,body{background:var(--bg)!important}.guide,.devicebar{display:none!important}.workspace{display:block;margin:0;padding:0;max-width:none}.phone{height:100dvh!important;min-height:0!important;border:0;border-radius:0;box-shadow:none;max-width:none;background:var(--bg)}.app-header{height:calc(56px + env(safe-area-inset-top))!important;padding-top:calc(6px + env(safe-area-inset-top))}.scroll-body:last-child{padding-bottom:calc(14px + env(safe-area-inset-bottom))}';document.head.append(style);
       });
     })();
     """#
