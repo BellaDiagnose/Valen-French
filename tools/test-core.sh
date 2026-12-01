@@ -30,10 +30,13 @@ fi
 OUT="${TMPDIR:-/tmp}/valen-corecheck"
 mkdir -p "$OUT"
 
+# 纯内核（不依赖 Keychain / 网络）：状态机单独编译，避免把 UI 服务拖进来。
+ENGINE=$(ls ios/ValenFrench/Core/*.swift | grep -v 'LearningStore.swift')
+
 echo "→ 编译 iOS 内核与测试"
 swiftc -resource-dir "$WORK/usr/lib/swift" -Onone \
   -o "$OUT/corecheck" \
-  ios/ValenFrench/Core/*.swift \
+  $ENGINE \
   ios/Tests/CoreCheck/main.swift
 
 echo "→ 运行内核测试"
@@ -42,7 +45,8 @@ echo "→ 运行内核测试"
 echo "→ 编译状态机冒烟测试"
 swiftc -resource-dir "$WORK/usr/lib/swift" -Onone \
   -o "$OUT/storecheck" \
-  ios/ValenFrench/Core/*.swift \
+  $ENGINE \
+  ios/ValenFrench/Core/LearningStore.swift \
   ios/ValenFrench/Services/CoachService.swift \
   ios/Tests/StoreCheck/StoreMain.swift
 

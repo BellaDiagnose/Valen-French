@@ -622,6 +622,7 @@ final class LearningStore: ObservableObject {
         page = .study
         index = 0
         flip = false
+        way = .recall
         switch task.activity {
         case .quiz:
             tab = .quiz
@@ -632,7 +633,6 @@ final class LearningStore: ObservableObject {
         case .cards:
             tab = .card
         }
-        way = .recall
         commit()
     }
 
@@ -815,11 +815,14 @@ final class LearningStore: ObservableObject {
     // MARK: 计时
 
     func toggleTimer() {
-        if timed {
-            paused.toggle()
-            paused ? stopTimer() : startTimer()
-        } else {
+        if !timed {
             startTimer()
+        } else if paused {
+            startTimer()
+        } else {
+            paused = true
+            timer?.invalidate()
+            timer = nil
         }
         rebuild()
     }

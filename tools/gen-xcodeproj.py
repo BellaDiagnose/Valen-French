@@ -14,8 +14,8 @@ IOS = ROOT / "ios"
 APP = IOS / "ValenFrench"
 
 BUNDLE_ID = "cn.valenrobotic.bellafrench"
-MARKETING_VERSION = "0.9.0"
-BUILD_NUMBER = "5"
+MARKETING_VERSION = "0.9.1"
+BUILD_NUMBER = "6"
 
 GROUPS = ["App", "Core", "UI", "Services", "Resources"]
 
