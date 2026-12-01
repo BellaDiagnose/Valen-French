@@ -70,14 +70,15 @@ private struct HeaderView: View {
                 Button {
                     if screen.page == .home { store.openSettings() } else { store.goHome() }
                 } label: {
-                    Text(screen.page == .home ? "⚙" : "⌂")
-                        .font(.system(size: 20))
-                        .foregroundStyle(Theme.sub)
-                        .frame(width: 42, height: 42)
-                        .background(Color(hex: "#e9efea"))
-                        .clipShape(Circle())
+                    Image(systemName: screen.page == .home ? "gearshape" : "house")
+                        .font(.system(size: 18, weight: .medium))
+                        .foregroundStyle(Theme.primary)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .padding(.leading, -9)
+                .accessibilityLabel(screen.page == .home ? "设置" : "返回首页")
 
                 Spacer(minLength: 8)
 
@@ -178,35 +179,66 @@ private struct ModuleMenuView: View {
 
 // MARK: - 底部 tab
 
+/// 系统标准 tab bar：49pt 内容区 + 底部安全区、顶部 hairline 分隔线、
+/// 半透明毛玻璃底（内容可从下方滚过）、SF Symbols 图标 + 10pt 标签、选中态用主题主色。
 private struct TabBarView: View {
     @EnvironmentObject private var store: LearningStore
     let bottomInset: CGFloat
 
+    private static let tabs: [StudyTab] = [.card, .points, .quiz, .reference, .plan]
+
     var body: some View {
         let screen = store.screen
-        let tabs: [StudyTab] = [.card, .points, .quiz, .reference, .plan]
-        HStack(spacing: 2) {
-            ForEach(tabs, id: \.rawValue) { tab in
-                Button { store.selectTab(tab) } label: {
-                    Text(label(tab, kind: screen.moduleKind))
-                        .font(.system(size: 11.5, weight: .semibold))
-                        .foregroundStyle(tab == screen.tab ? Theme.primary : Theme.sub)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 8)
-                        .background(tab == screen.tab ? Theme.paper : Color.clear)
-                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        // 讲解页是从自测里推进去的子页面，tab bar 上继续高亮「自测」，保证始终有一个选中项。
+        let active: StudyTab = screen.tab == .explain ? .quiz : screen.tab
+        VStack(spacing: 0) {
+            Rectangle()
+                .fill(Theme.hairline)
+                .frame(height: 0.5)
+
+            HStack(spacing: 0) {
+                ForEach(Self.tabs, id: \.rawValue) { tab in
+                    item(tab, selected: tab == active, kind: screen.moduleKind)
                 }
-                .buttonStyle(.plain)
             }
+            .frame(height: 49)
+            .padding(.bottom, bottomInset)
         }
-        .padding(.horizontal, 5)
-        .padding(.top, 5)
-        .padding(.bottom, 5 + bottomInset)
-        .background(TopRoundedShape(radius: 18).fill(Theme.soft))
-        .padding(.horizontal, 12)
-        .padding(.top, 5)
+        .background(.bar)
+    }
+
+    private func item(_ tab: StudyTab, selected: Bool, kind: ModuleKind) -> some View {
+        let tint = selected ? Theme.primary : Theme.sub
+        return Button {
+            store.selectTab(tab)
+        } label: {
+            VStack(spacing: 3) {
+                Image(systemName: symbol(tab, selected: selected))
+                    .font(.system(size: 21, weight: .regular))
+                    .frame(height: 25)
+                Text(label(tab, kind: kind))
+                    .font(.system(size: 10, weight: .medium))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+            }
+            .foregroundStyle(tint)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label(tab, kind: kind))
+        .accessibilityAddTraits(selected ? [.isSelected] : [])
+    }
+
+    private func symbol(_ tab: StudyTab, selected: Bool) -> String {
+        switch tab {
+        case .card:      return selected ? "rectangle.stack.fill" : "rectangle.stack"
+        case .points:    return selected ? "lightbulb.fill" : "lightbulb"
+        case .quiz:      return selected ? "checkmark.circle.fill" : "checkmark.circle"
+        case .reference: return selected ? "tablecells.fill" : "tablecells"
+        case .plan:      return "calendar"
+        case .explain:   return selected ? "text.bubble.fill" : "text.bubble"
+        }
     }
 
     private func label(_ tab: StudyTab, kind: ModuleKind) -> String {

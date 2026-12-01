@@ -10,6 +10,8 @@ enum Theme {
     static let deep = Color(hex: "#053a28")
     static let soft = Color(hex: "#e4f1e9")
     static let line = Color(hex: "#dde9e1")
+    /// tab bar 顶部分隔线：比卡片描边重一档，才能在毛玻璃底上看清。
+    static let hairline = Color(hex: "#c7d6cd")
     static let orange = Color(hex: "#c37a36")
     static let red = Color(hex: "#ba5544")
     static let blue = Color(hex: "#3b83a0")
@@ -98,24 +100,6 @@ struct ProgressRing: View {
                 .rotationEffect(.degrees(-90))
         }
         .frame(width: diameter, height: diameter)
-    }
-}
-
-struct TopRoundedShape: Shape {
-    var radius: CGFloat
-
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        path.move(to: CGPoint(x: rect.minX, y: rect.maxY))
-        path.addLine(to: CGPoint(x: rect.minX, y: rect.minY + radius))
-        path.addQuadCurve(to: CGPoint(x: rect.minX + radius, y: rect.minY),
-                          control: CGPoint(x: rect.minX, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.maxX - radius, y: rect.minY))
-        path.addQuadCurve(to: CGPoint(x: rect.maxX, y: rect.minY + radius),
-                          control: CGPoint(x: rect.maxX, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
-        path.closeSubpath()
-        return path
     }
 }
 
