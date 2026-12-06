@@ -23,7 +23,7 @@
 
 **未完成 / 下一步**
 
-- 本次原则速查的 4 个文件改动（LearningStore.swift / lint.py / LINT.md / AGENTS.md）尚未 commit。
+- 原则速查改动已提交：4803bfb（5 files），commit 后重跑 lint/typecheck/Node/Swift/数据/链接全绿；main 领先 origin/main 1 commit，未 push。
 - 装机对照尚未做；若用户要求，走 `ios-v0.9.5` tag → Actions → `./ios/Tools/install_iphone.sh`。
 - `brain/me.md` / `facts.md` 中标「待确认」的条目需要用户校正。
 
