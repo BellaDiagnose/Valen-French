@@ -65,7 +65,7 @@ lines.append("\tobjectVersion = 56;")
 lines.append("\tobjects = {")
 lines.append("")
 
-# PBXBuildFile
+
 lines.append("/* Begin PBXBuildFile section */")
 for path in sources:
     rel = path.relative_to(APP)
@@ -87,7 +87,7 @@ lines.append(
 lines.append("/* End PBXBuildFile section */")
 lines.append("")
 
-# PBXFileReference
+
 lines.append("/* Begin PBXFileReference section */")
 for path in sources:
     rel = path.relative_to(APP)
@@ -118,7 +118,7 @@ lines.append(
 lines.append("/* End PBXFileReference section */")
 lines.append("")
 
-# Frameworks
+
 lines.append("/* Begin PBXFrameworksBuildPhase section */")
 lines.append(
     f"\t\t{oid('phase', 'frameworks')} /* Frameworks */ = {{\n"
@@ -132,7 +132,7 @@ lines.append(
 lines.append("/* End PBXFrameworksBuildPhase section */")
 lines.append("")
 
-# Groups
+
 lines.append("/* Begin PBXGroup section */")
 children = "\n".join(f"\t\t\t\t{oid('group', g)} /* {g} */," for g in GROUPS)
 children += f"\n\t\t\t\t{assets_id} /* Assets.xcassets */,"
@@ -175,7 +175,7 @@ lines.append(
 lines.append("/* End PBXGroup section */")
 lines.append("")
 
-# Target
+
 lines.append("/* Begin PBXNativeTarget section */")
 lines.append(
     f"\t\t{oid('target')} /* ValenFrench */ = {{\n"
@@ -199,7 +199,7 @@ lines.append(
 lines.append("/* End PBXNativeTarget section */")
 lines.append("")
 
-# Project
+
 lines.append("/* Begin PBXProject section */")
 lines.append(
     f"\t\t{oid('project')} /* Project object */ = {{\n"
@@ -235,7 +235,7 @@ lines.append(
 lines.append("/* End PBXProject section */")
 lines.append("")
 
-# Resources phase
+
 lines.append("/* Begin PBXResourcesBuildPhase section */")
 entries = "\n".join(
     f"\t\t\t\t{oid('build', str(p.relative_to(APP)))} /* {p.name} in Resources */," for p in resources
@@ -254,7 +254,7 @@ lines.append(
 lines.append("/* End PBXResourcesBuildPhase section */")
 lines.append("")
 
-# Sources phase
+
 lines.append("/* Begin PBXSourcesBuildPhase section */")
 entries = "\n".join(
     f"\t\t\t\t{oid('build', str(p.relative_to(APP)))} /* {p.name} in Sources */," for p in sources

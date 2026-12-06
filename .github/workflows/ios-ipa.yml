@@ -1,10 +1,10 @@
 name: iOS IPA (unsigned)
 
-# 无需本机安装 Xcode：在 GitHub 的 macOS runner 上编译 SwiftUI 工程，产出可侧载的 ipa。
-# 公开仓库标准 runner 不计量分钟数（免费）；私有仓库按 macOS 10x 计费。
-#
-# 用法：Actions 页面 -> iOS IPA (unsigned) -> Run workflow，跑完下载 artifact。
-# 产物是**未签名** ipa，安装时由 iloader / SideStore / Sideloadly 用你自己的 Apple ID 签名。
+
+
+
+
+
 
 on:
   workflow_dispatch:
@@ -31,8 +31,8 @@ jobs:
           xcode-select -p
           swift --version
 
-      # 工程是手写的 project.pbxproj，没有共享 scheme，因此用 -target 而不是 -scheme。
-      # CODE_SIGNING_ALLOWED=NO：跳过签名，产出的 .app 由侧载工具重新签名。
+
+
       - name: Build (Release, unsigned)
         working-directory: ios
         run: |
@@ -67,7 +67,7 @@ jobs:
           rm -rf Payload ValenFrench-unsigned.ipa
           mkdir -p Payload
           cp -R "$APP" Payload/
-          # 不压缩已经是压缩格式的资源，体积更接近 xcodebuild 产物
+
           zip -qry ValenFrench-unsigned.ipa Payload
           ls -lh ValenFrench-unsigned.ipa
           echo "--- ipa 内顶层结构 ---"
@@ -81,8 +81,8 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      # 公开仓库的 Release 附件可匿名下载，不需要 token —— 本机用 curl 直接取回 ipa 交给 xtool 签名安装。
-      # 构建日志一并附上：失败时能直接读到 xcodebuild 报错原文。
+
+
       - name: Publish release assets
         if: always()
         uses: softprops/action-gh-release@v2

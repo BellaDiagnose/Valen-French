@@ -1,7 +1,7 @@
 import Foundation
 import AVFoundation
 
-/// 朗读：法语词条读 fr-FR，科学条目读英文（en-IE，与设置里的口音一致）。
+
 @MainActor
 final class SpeechService: NSObject, ObservableObject {
     private let synthesizer = AVSpeechSynthesizer()

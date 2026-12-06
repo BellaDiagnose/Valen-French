@@ -1,7 +1,7 @@
 import Foundation
 import Security
 
-/// 学习评估请求：走设置里的代理地址，Key 只存 Keychain。
+
 enum CoachService {
     struct Failure: LocalizedError {
         let message: String

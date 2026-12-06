@@ -1,7 +1,7 @@
 import Foundation
 
-/// 学习记录页用的统计：实测记忆曲线、阶段分布、最近作答。
-/// 与 core/app.js 的 analytics() 同一口径：只统计无提示的客观作答，待核对不计入曲线。
+
+
 struct Analytics {
     struct CurveBin: Identifiable {
         let label: String

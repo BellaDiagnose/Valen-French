@@ -56,7 +56,7 @@ ios/
 │   │   ├── Theme.swift                     色板、卡片、按钮、进度环、流式布局
 │   │   ├── RootView.swift                  顶栏 / 科目菜单 / 贴底 tabbar / 路由
 │   │   ├── HomeView.swift                  今日计划、三环状态、模块卡
-│   │   ├── CardPaneView.swift              每日背诵卡面
+│   │   ├── CardPaneView.swift              每日背诵卡面：正反两面同时建模，3D 翻转只改朝向；标签随面切换，减少动态效果时直接换面
 │   │   ├── StudyTabs.swift                 知识点 / 变位表 / 复习计划 / 讲解
 │   │   ├── QuizView.swift                  自测（四选一、默写、手写板）
 │   │   ├── SettingsView.swift              档案、预算、备份、代理
@@ -69,7 +69,7 @@ ios/
 │   └── Info.plist                          CFBundleDisplayName = BELLA 助手
 ├── Tests/
 │   ├── CoreCheck/main.swift                内核等价测试（62 项）
-│   └── StoreCheck/StoreMain.swift          状态机冒烟测试（46 项）
+│   └── StoreCheck/StoreMain.swift          状态机冒烟测试（53 项）
 ├── Tools/make_appicon.py                   生成 AppIcon（爱尔兰三叶草 + BELLA 字标）
 └── Tools/install_iphone.sh                 取最新 ipa → xtool 签名 → 装机（7 天续期）
 ```
@@ -115,7 +115,7 @@ Swift 代码不用动。`Data.json` 是生成物，不要手改。
 | 测试 | 覆盖 |
 | --- | --- |
 | `CoreCheck`（62 项） | 题库条目数、SRS 阶段推进、同天不跳档、忘记归零、91 天复查、预算伸缩、已完成任务存活、判分三档、括号/阴阳性写法、化学式下标还原、提示骨架、曲线口径、备份校验、旧记录迁移、四模块出题 |
-| `StoreCheck`（46 项） | 首页→切科目→卡片翻面→作答推进→自测选择/默写/手写→知识点/变位表/计划→科学模块翻转→讲解保存→设置切换学员/预算/代理→备份导出恢复→学习记录→反复重建 |
+| `StoreCheck`（53 项） | 首页→切科目→卡片翻面→作答推进→自测选择/默写/手写→知识点/变位表/计划→科学模块翻转→讲解保存→设置切换学员/预算/代理→备份导出恢复→学习记录→反复重建 |
 
 `tools/test-core.sh` 里有一段绕过 Command Line Tools 自身问题的处理：`usr/include/swift` 下 `module.modulemap` 与 `bridging.modulemap` 重复定义 `SwiftBridging`，Foundation 因此无法编译。脚本用一棵去掉重复项的符号链接树（`/tmp/valen-swift-root`）避开，不改系统目录。
 

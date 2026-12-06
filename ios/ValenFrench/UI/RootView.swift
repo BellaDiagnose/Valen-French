@@ -36,8 +36,8 @@ struct RootView: View {
         }
         .background(Theme.bg)
         .preferredColorScheme(.light)
-        // 内容区随系统字号从 xSmall 到 AX3 缩放；AX4/AX5（2.76x 以上）停在 AX3，
-        // 否则固定高度的卡片、横向状态行会溢出无法阅读。tab bar 与顶栏图标按系统惯例不缩放。
+
+
         .dynamicTypeSize(...DynamicTypeSize.accessibility3)
     }
 
@@ -60,7 +60,7 @@ struct RootView: View {
     }
 }
 
-// MARK: - 顶栏
+
 
 private struct HeaderView: View {
     @EnvironmentObject private var store: LearningStore
@@ -138,7 +138,7 @@ private struct HeaderView: View {
     }
 }
 
-// MARK: - 科目切换菜单
+
 
 private struct ModuleMenuView: View {
     @EnvironmentObject private var store: LearningStore
@@ -184,10 +184,10 @@ private struct ModuleMenuView: View {
     }
 }
 
-// MARK: - 底部 tab
 
-/// 系统标准 tab bar：49pt 内容区 + 底部安全区、顶部 hairline 分隔线、
-/// 半透明毛玻璃底（内容可从下方滚过）、SF Symbols 图标 + 10pt 标签、选中态用主题主色。
+
+
+
 private struct TabBarView: View {
     @EnvironmentObject private var store: LearningStore
     let bottomInset: CGFloat
@@ -196,7 +196,7 @@ private struct TabBarView: View {
 
     var body: some View {
         let screen = store.screen
-        // 讲解页是从自测里推进去的子页面，tab bar 上继续高亮「自测」，保证始终有一个选中项。
+
         let active: StudyTab = screen.tab == .explain ? .quiz : screen.tab
         VStack(spacing: 0) {
             Rectangle()
@@ -254,7 +254,7 @@ private struct TabBarView: View {
     }
 }
 
-// MARK: - 滚动容器
+
 
 struct StudyScrollView: View {
     @EnvironmentObject private var store: LearningStore

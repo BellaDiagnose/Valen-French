@@ -9,6 +9,10 @@
 
 > 科学模块在**两端均已实现**：生物覆盖七、八年级，化学为八年级。数据以 `miniprogram/core/science.js` 为唯一真源，`node tools/export-data.cjs` 导出 iOS 读取的 `Data.json`，两端记忆档案互相隔离。
 
+> Agent 规则入口是 [`AGENTS.md`](AGENTS.md)，长期记忆在 [`brain/`](brain/AGENTS.md)，角色分工与自治边界见 [`docs/AGENT-ARCHITECTURE.md`](docs/AGENT-ARCHITECTURE.md)。工程流程/原则插件 `cursor/plugins/pstack` 已原样 vendored 到 [`plugins/pstack/`](plugins/pstack/README.local.md)；它是流程参考，不是视觉设计规范。
+
+> 代码规范见 [`LINT.md`](LINT.md)：源码零注释，提交前跑 `python3 tools/lint.py`。
+
 ## 快速开始
 
 ### 微信小程序
@@ -62,7 +66,7 @@ open ios/ValenFrench.xcodeproj
 
 | 模块 | 说明 |
 | --- | --- |
-| 每日背诵 | 3D 翻面卡（卡片吃掉课次条与操作区之间的剩余高度，翻面不变）；背面内嵌**现在时变位表** + 法语例句 + 中文译文；四个评分按钮与提示贴底；横排挤不下时（无障碍字号）自动换两行，见 `ios/README.md` 的字号约定 |
+| 每日背诵 | 3D 翻面卡：正反两面同时建模，翻转只换朝向并淡入淡出「记忆 / 例句」或「知识点 / 补充」标签，减少动态效果开启时直接切换；卡片吃掉课次条与操作区之间的剩余高度，翻面不变；背面内嵌**现在时变位表** + 法语例句 + 中文译文；四个评分按钮与提示贴底；横排挤不下时（无障碍字号）自动换两行，见 `ios/README.md` 的字号约定 |
 | 按课背诵 | 第 1–30 课课次条，每个 chip 两行显示课次与词数 |
 | 自测 · 四选一 | 法↔中交替出题；答后绿/红反馈并给出例句 |
 | 自测 · 默写 | 看中文自己写法语原形，不带选项。提示只给骨架（首字母 + 词数 + 字母数）。判分三档：写对 / 差一点（重音、连字符、冠词差别，算对但要重写）/ 写错；变体写法通吃（ton/ta/tes、cadeau(x)、animal (animaux)、ami, e）。可「不会，看答案」，同样推进 1/2/4/7 记忆曲线 |
@@ -169,7 +173,16 @@ Valen-French/
 │   ├── Tools/make_appicon.py        生成 AppIcon 1024 与主屏预览图
 │   └── Tools/install_iphone.sh      取最新 ipa → xtool 签名 → 装到 iPhone（7 天续期也用它）
 ├── .github/workflows/ios-ipa.yml    云端 macOS 构建 unsigned ipa
+├── tools/                           export-data / gen-xcodeproj / test-core / lint
+├── LINT.md                          源码规范；tools/lint.py 的可执行规则
 ├── project.config.json              仓库根工程配置（miniprogramRoot）
+├── AGENTS.md                        agent 入口规则（唯一规则源）
+├── brain/                           记忆层：me / voice / facts / decisions / taste / handoff
+├── skills/                          一页一个可复用工作（双端 UI 改动 / 装机验证）
+├── evals/                           双端 UI 改动 case、grader、结果与 log
+├── briefs/                          任务简报模板与今日 / backlog 队列
+├── plugins/pstack/                  vendored 工程流程/原则插件（MIT，固定 commit ab87fbc）
+├── docs/AGENT-ARCHITECTURE.md       agent 架构与角色分工
 └── 小程序项目档案.md                 教材提取过程与素材来源记录
 ```
 
@@ -216,4 +229,4 @@ node tools/export-data.cjs --check  # 校验是否与 core 源一致（test-core
 
 ## License
 
-Apache License 2.0，见 `LICENSE`。
+Apache License 2.0，见 `LICENSE`。浏览器原型固定在 commit `b479709`；数据与默写辅助函数保留仓库 Apache-2.0 署名。

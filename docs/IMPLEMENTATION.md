@@ -27,7 +27,7 @@ restore reuses the archive validation from `Core/Planner.swift`.
 The reviewed design is still `docs/Bella_Valen_Full_App_Prototype.html`, used as
 a visual reference only. After changing `miniprogram/core/{words,science}.js`
 run `node tools/export-data.cjs` to regenerate `ios/ValenFrench/Resources/Data.json`;
-`./tools/test-core.sh` then checks it is in sync and runs the 108 local
+`./tools/test-core.sh` then checks it is in sync and runs the 115 local
 assertions. It does not modify the Library artifact.
 
 ## WeChat mini-program
@@ -85,6 +85,18 @@ shared quota store before running multiple instances.
 - Valen's dedicated primary-school curriculum and officially verified course
   mappings are still content work, not fabricated from Bella's science pack.
 - Hy reminders do not automatically grade free answers or rewrite the plan.
+
+## Motion and design decisions
+
+[cursor/plugins 的 `pstack`](https://github.com/cursor/plugins/tree/main/pstack) 是工程流程 / 原则插件，**不含视觉规范或 design token**，所以不能照搬一套色值与组件。这里只采用其中可验证的设计原则：
+
+| 原则 | 在卡片上的落点 |
+| --- | --- |
+| subtract-before-add | 不再为动画复制一份卡面状态；`Screen` 同时给出 `cardFront` / `cardBack`，`flip` 只决定朝向 |
+| experience-first | 翻面用 0.32s 3D 旋转 + 卡面标签过渡，系统「减少动态效果」开启时立即切换 |
+| minimize-reader-load | 卡头固定显示当前是「记忆 / 例句」还是「知识点 / 补充」，不靠颜色暗示语义 |
+| visual parity | iOS 与小程序使用相同两面模型、相同 360ms 曲线与 22rpx/11pt 标签尺度 |
+| prove-it-works | 测试断言两面字段、当前面标签和翻转状态，而不是只检查样式文件存在 |
 
 ## Validation
 

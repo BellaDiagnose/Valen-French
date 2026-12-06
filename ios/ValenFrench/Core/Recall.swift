@@ -1,6 +1,6 @@
 import Foundation
 
-/// core/recall.js 的 Swift 版：默写判分三档、提示骨架、公式是否可默写。
+
 enum Recall {
     private static let accents: [Character: String] = [
         "à": "a", "á": "a", "â": "a", "ä": "a", "å": "a", "ã": "a",
@@ -27,7 +27,7 @@ enum Recall {
 
     private static let articles = ["the ", "a ", "an "]
 
-    // MARK: 归一化
+
 
     static func base(_ text: String?) -> String {
         var value = text ?? ""
@@ -89,9 +89,9 @@ enum Recall {
         return text
     }
 
-    // MARK: 判分
 
-    /// 法语词条的合法写法：ton/ta/tes、cadeau(x)、animal (animaux)、ami, e
+
+
     static func wordVariants(_ answer: String?) -> [String] {
         var out: [String] = []
         var seen = Set<String>()
@@ -121,7 +121,7 @@ enum Recall {
         let answer = answer ?? ""
         add(answer)
 
-        // 括号补充：cadeau(x) → cadeaux；animal (animaux) → animaux
+
         if let open = answer.firstIndex(of: "("),
            let close = answer[open...].firstIndex(of: ")") {
             let before = String(answer[answer.startIndex ..< open])
@@ -140,7 +140,7 @@ enum Recall {
         return out
     }
 
-    /// 空输入返回 nil（调用方提示「先写出答案」），否则给出三档判定。
+
     static func judge(_ input: String?, _ answer: String?, _ kind: String) -> Verdict? {
         let typed = (input ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         guard !typed.isEmpty else { return nil }
@@ -171,7 +171,7 @@ enum Recall {
         return .wrong
     }
 
-    // MARK: 提示
+
 
     static func letterCount(_ text: String?) -> Int {
         (text ?? "").filter { $0.isLetter && $0.isASCII || "àáâäåãçèéêëìíîïñòóôöõøùúûüýÿœæß".contains($0) }.count
@@ -182,7 +182,7 @@ enum Recall {
         return String(character)
     }
 
-    /// 只给骨架，不给答案。
+
     static func hint(_ answer: String?, _ kind: String) -> String {
         let text = (answer ?? "").trimmingCharacters(in: .whitespaces)
         if kind == "chem" {
@@ -205,7 +205,7 @@ enum Recall {
         return parts.joined(separator: " · ")
     }
 
-    /// 公式类词条才适合默写：纯文字描述、列表、含中文的条目跳过。
+
     static func isDictatableFormula(_ formula: String) -> Bool {
         guard formula.count >= 5 else { return false }
         guard formula.contains(where: { $0.isASCII && $0.isLetter }) else { return false }
@@ -216,7 +216,7 @@ enum Recall {
         }
         guard !hasCJK else { return false }
         if formula.contains("→") || formula.contains("=") { return true }
-        // [A-Za-z]\s*[=×÷/]
+
         let characters = Array(formula)
         for index in characters.indices where characters[index].isASCII && characters[index].isLetter {
             var cursor = index + 1

@@ -16,7 +16,7 @@ function create(storage){
  case 'settings':state.page='settings';state.menu=false;break;
  case 'profile':if(['Bella','Valen'].includes(value)){db.student=value;state.task=null;state.queue=null;state.question=null;state.page='settings';}break;
  case 'minutes':p.settings.dailyMinutes=Math.max(10,Math.min(60,Number(value)||30));P.daily(p,M,Date.now(),true);break;
- case 'module':if(M[value]){state.module=value;state.page='study';state.tab='card';state.queue=null;state.index=0;state.task=null;}state.menu=false;break;
+ case 'module':if(M[value]){state.module=value;state.page='study';state.tab='card';state.queue=null;state.index=0;state.task=null;state.flip=false;}state.menu=false;break;
  case 'tab':state.tab=value;state.menu=false;state.index=0;state.queue=null;state.detail=null;if(value==='quiz'){state.asked=[];question();}break;
  case 'task':{const t=P.daily(p,M).tasks.find(t=>t.id===value);if(!t||t.status==='completed')break;state.module=t.moduleId;state.menu=false;state.task=t.id;state.queue=t.itemIds.filter(id=>!t.evidence.some(e=>e.itemId===id));state.page='study';state.index=0;state.flip=false;state.tab=t.activity==='quiz'?'quiz':t.activity==='expression'?'explain':'card';state.way='recall';if(state.tab==='quiz')question();break;}
  case 'flip':state.flip=!state.flip;break;
@@ -58,14 +58,16 @@ function create(storage){
   const names={due:'今日待复习',learning:'学习中',fresh:'新卡片',graduated:'已固化'};
   const verb=W.verbs[state.verb]||{name:'',cn:'',group:'',tenses:{}},tenseLabel=W.tenseNames[state.tense]||'';
   const verdictLabel={right:'答对了 ✓',near:'差一点 · 计正确，请重写正确形式',wrong:'还没记住 · 正确答案如下',pending:'手写已保存，待核对',skipped:'未作答'}[state.question&&state.question.verdict]||'';
-  const card=raw?{...raw,stage:E.stage(p.memory[raw.id]),title:raw.fr||(eng?raw.en:raw.cn),subtitle:raw.fr?raw.cn:(eng?raw.cn:raw.en),definition:eng?raw.defEn:raw.defCn,expression:eng?raw.exprEn:raw.expr,note:eng?raw.noteEn:raw.noteCn,meta:raw.kind==='word'?(raw.source==='simple'?'第'+(raw.lesson||raw.unit)+'课':'Unit '+raw.unit+(raw.theme?' · '+raw.theme:'')):raw.kind==='formula'?'公式':(raw.book||'')+(raw.chapter?' · '+raw.chapter:''),defLabel:eng?'英文解释':'中文解释',exprLabel:eng?'英文表达':'中文表达',example:raw.example||'',exampleCn:raw.exampleCn||'',pos:raw.pos||'',lcTip:raw.lcTip||'',keywords:raw.keywords||[]}:null;
+  const buildCard = eng => raw?{...raw,stage:E.stage(p.memory[raw.id]),title:raw.fr||(eng?raw.en:raw.cn),subtitle:raw.fr?raw.cn:(eng?raw.cn:raw.en),definition:eng?raw.defEn:raw.defCn,expression:eng?raw.exprEn:raw.expr,note:eng?raw.noteEn:raw.noteCn,meta:raw.kind==='word'?(raw.source==='simple'?'第'+(raw.lesson||raw.unit)+'课':'Unit '+raw.unit+(raw.theme?' · '+raw.theme:'')):raw.kind==='formula'?'公式':(raw.book||'')+(raw.chapter?' · '+raw.chapter:''),defLabel:eng?'英文解释':'中文解释',exprLabel:eng?'英文表达':'中文表达',example:raw.example||'',exampleCn:raw.exampleCn||'',pos:raw.pos||'',lcTip:raw.lcTip||'',keywords:raw.keywords||[]}:null;
+  const cardFront=buildCard(false),cardBack=buildCard(true),card=eng?cardBack:cardFront;
+  const cardFaceLabel=eng?(m.type==='french'?'例句 · 用法':'英文 · 补充'):(m.type==='french'?'词汇 · 记忆':'知识点 · 记忆');
   const ringToday=Math.min(100,Math.round(doneTasks.length/Math.max(1,tasks.length)*100)),ringMemory=Math.round(totals.studied/Math.max(1,totals.total)*100),ringSolid=Math.round(totals.graduated/Math.max(1,totals.total)*100);
   return {...state,student:db.student,cardPane:state.page==='study'&&(state.tab==='card'||(state.tab==='reference'&&m.type!=='french')),studentUpper:db.student.toUpperCase(),navTitle:db.student+' 助手',navSub:state.page==='study'?m.name:'',title:m.name,moduleCode:m.code,moduleColor:m.color,moduleType:m.type,minutes:p.settings.dailyMinutes,budgetIndex:Math.max(0,[10,15,20,30,40,60].indexOf(p.settings.dailyMinutes)),streak:Math.max(1,p.streak||1),days:(p.days||[]).length,todayKey:E.dateKey(),
    tabs:[{id:'card',label:'每日背诵',icon:'i-stack'},{id:'points',label:'知识点',icon:'i-bulb'},{id:'quiz',label:'自测',icon:'i-check-circle'},{id:'reference',label:m.type==='french'?'变位表':'公式',icon:'i-table'},{id:'plan',label:'复习计划',icon:'i-calendar'}],
    modules:mods,totals,tasks,today:{done:doneTasks.length,total:tasks.length,minutes:doneTasks.reduce((s,t)=>s+t.minutes,0),budget:plan.budget},
    ring:{done,total:queueLen,pct,label:m.type==='french'?Math.max(1,p.streak||1):done,unit:m.type==='french'?'天':'今日',style:'background:conic-gradient(#0d7a50 '+pct+'%, #e4f1e9 0)'},
    rings:{today:ringToday,memory:ringMemory,solid:ringSolid,s1:'background:conic-gradient(#0d7a50 '+ringToday+'%, #e6f0ea 0)',s2:'background:conic-gradient(#bf8c24 '+ringMemory+'%, #e6f0ea 0)',s3:'background:conic-gradient(#387d99 '+ringSolid+'%, #e6f0ea 0)'},
-   card,grammar,points:m.points.slice(0,state.limit).map(i=>({...i,meta:i.kind==='word'?(i.source==='simple'?'第'+(i.lesson||i.unit)+'课':'Unit '+i.unit):i.kind==='formula'?'公式':(i.book||'')+(i.chapter?' · '+i.chapter:'')})),
+   card,cardFront,cardBack,cardFaceLabel,grammar,points:m.points.slice(0,state.limit).map(i=>({...i,meta:i.kind==='word'?(i.source==='simple'?'第'+(i.lesson||i.unit)+'课':'Unit '+i.unit):i.kind==='formula'?'公式':(i.book||'')+(i.chapter?' · '+i.chapter:'')})),
    groups:Object.entries(groupsAll).map(([id,list])=>({id,label:names[id],count:list.length})),
    dueCount:groupsAll.due.length,filterLabel:names[state.filter]||names.due,
    list:groupsAll[state.filter].slice(0,state.limit).map(i=>({...i,label:i.fr||i.cn,sub:i.kind==='word'?i.cn:i.kind==='formula'?i.expr:i.en,stage:(i.kind==='formula'?'公式 · ':'')+E.stage(p.memory[i.id])})),

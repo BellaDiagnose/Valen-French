@@ -1,6 +1,6 @@
 import Foundation
 
-// MARK: - 记忆与事件
+
 
 struct MemoryRecord: Codable, Hashable {
     var stage: Int
@@ -68,7 +68,7 @@ struct MasterySlot: Codable, Hashable {
     var lastTime: Double = 0
 }
 
-// MARK: - 设置
+
 
 struct Settings: Codable, Hashable {
     var base: String = "https://tokenhub.tencentmaas.com/v1"
@@ -84,7 +84,7 @@ struct Settings: Codable, Hashable {
     var structuredOutput: Bool = true
 }
 
-// MARK: - 计划
+
 
 enum Activity: String, Codable {
     case cards, quiz, expression
@@ -132,7 +132,7 @@ struct DayPlan: Codable {
     var validation: Validation?
 }
 
-/// 每门课当天抽出的卡组（core/engine.js ensurePlan 的返回）
+
 struct ModulePlan: Codable, Hashable {
     var date: String
     var quota: Int
@@ -149,7 +149,7 @@ struct QuizStat: Codable, Hashable {
     var right: Int = 0
 }
 
-// MARK: - 学习档案
+
 
 struct Profile: Codable {
     var learnerId: String = ""
@@ -168,7 +168,7 @@ struct Profile: Codable {
 
     init() {}
 
-    // 存档来自旧版本时缺字段不算异常：集合类字段缺省为空，设置项逐项兜底。
+
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         learnerId = (try? container.decode(String.self, forKey: .learnerId)) ?? ""
@@ -187,7 +187,7 @@ struct Profile: Codable {
     }
 }
 
-// MARK: - 存储的整体状态
+
 
 struct LearningDatabase: Codable {
     var version: Int = 3
@@ -195,7 +195,7 @@ struct LearningDatabase: Codable {
     var profiles: [String: Profile] = ["Bella": Profile(), "Valen": Profile()]
     var migratedLegacy: Bool = false
 
-    /// 新建档案：Valen 默认 20 分钟 / 小学学段，与小程序 create() 的初始值一致。
+
     static func fresh() -> LearningDatabase {
         var valen = Profile()
         valen.settings.dailyMinutes = 20
@@ -206,7 +206,7 @@ struct LearningDatabase: Codable {
     }
 }
 
-// MARK: - 时间
+
 
 enum Clock {
     static let dayMilliseconds: Double = 86_400_000
@@ -222,7 +222,7 @@ enum Clock {
         return String(format: "%04d-%02d-%02d", year, month, day)
     }
 
-    /// 当日 12:00 的毫秒时间戳，用于两日间隔运算（避免 DST 造成的 23/25 小时）
+
     static func noon(_ key: String) -> Double {
         let parts = key.split(separator: "-").compactMap { Int($0) }
         guard parts.count == 3 else { return 0 }

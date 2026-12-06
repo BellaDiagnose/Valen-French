@@ -136,7 +136,7 @@ struct AnalyticsView: View {
         .scrollIndicators(.hidden)
     }
 
-    /// Canvas 画出来的东西 VoiceOver 完全读不到，另外给一段文字摘要。
+
     private func curveSummary(_ bins: [Analytics.CurveBin]) -> String {
         let parts = bins.compactMap { bin in
             bin.percentage.map { "\(bin.label) \($0)%" }
@@ -161,19 +161,19 @@ struct AnalyticsView: View {
     }
 }
 
-/// 记忆保持率曲线：只连有样本的点，空档断开。
+
 struct CurveChart: View {
     let bins: [Analytics.CurveBin]
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    /// 6 个分档要平分一屏宽度，无障碍字号下按 11pt 缩放会把标签挤成省略号，
-    /// 这一处单独降到 8pt 基准（放大后仍大于常规字号的 11pt）。
+
+
     private var labelSize: CGFloat { typeSize.isAccessibilitySize ? 8 : 11 }
 
     var body: some View {
         VStack(spacing: 6) {
             Canvas { context, size in
-                // 参考线
+
                 for level in [0.0, 0.5, 1.0] {
                     var line = Path()
                     let y = size.height * level

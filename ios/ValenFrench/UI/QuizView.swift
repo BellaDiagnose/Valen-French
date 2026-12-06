@@ -22,7 +22,7 @@ struct QuizView: View {
         }
     }
 
-    // MARK: 配置条
+
 
     private func configBar(_ screen: Screen) -> some View {
         Surface(padding: 12) {
@@ -136,7 +136,7 @@ struct QuizView: View {
         }
     }
 
-    // MARK: 题目
+
 
     private func questionCard(_ question: QuestionView) -> some View {
         Surface {
@@ -244,7 +244,7 @@ struct QuizView: View {
         .padding(.top, 13)
     }
 
-    /// 对错是用颜色区分的，VoiceOver 读不到，这里把颜色承载的信息转成文字。
+
     private func choiceLabel(_ choice: Choice, _ question: QuestionView) -> String {
         guard question.answered else { return choice.label }
         if choice.id == question.itemId { return choice.label + "，正确答案" }
@@ -290,7 +290,7 @@ struct QuizView: View {
     }
 }
 
-/// 手写板：拖动记录笔画，判定为「待核对」而不是直接判对错。
+
 struct InkCanvas: View {
     @EnvironmentObject private var store: LearningStore
 

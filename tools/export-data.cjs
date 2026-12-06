@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// 把 miniprogram/core/{words,science}.js 的题库导出为 iOS 端读取的 Data.json。
-// 数据只有这一份源：小程序 require 同一批模块，iOS 读这里生成的 JSON。
-// 运行：node tools/export-data.cjs [--check]
+
+
+
 const fs = require('node:fs');
 const path = require('node:path');
 

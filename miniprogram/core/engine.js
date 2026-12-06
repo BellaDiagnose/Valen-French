@@ -1,4 +1,3 @@
-/* Browser prototype of Valen-French, pinned to b479709. Data and recall helpers retain the repository's Apache-2.0 attribution. */
 module.exports=(function(){const g={BVRecall:require('./recall')};
 'use strict';
 const DAYS=[1,2,4,7,15,30,60],DAY=86400000;

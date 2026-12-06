@@ -1,5 +1,5 @@
 'use strict';
-// Node 20+. The mini-program calls this authenticated proxy; provider keys stay here.
+
 const http=require('node:http'),crypto=require('node:crypto');
 const {URL}=require('node:url');
 const windows=new Map();

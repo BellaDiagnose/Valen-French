@@ -1,4 +1,3 @@
-/* app.wxss —— 全局基础样式（爱尔兰绿色板，取自 AppIcon #22ac70 → #053a28） */
 page {
   --color-primary: #0d7a50;
   --color-primary-soft: #22ac70;

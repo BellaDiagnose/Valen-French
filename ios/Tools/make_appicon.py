@@ -19,17 +19,17 @@ import sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-# ---------- 品牌常量 ----------
-GREEN_TOP = (34, 172, 112)      # 爱尔兰国旗绿 #169B62 提亮
-GREEN_BOTTOM = (5, 58, 40)      # 深绿
+
+GREEN_TOP = (34, 172, 112)
+GREEN_BOTTOM = (5, 58, 40)
 WHITE = (255, 255, 255)
 FONT_PATH = '/System/Library/Fonts/Avenir Next.ttc'
-FONT_HEAVY = 8                  # Avenir Next Heavy
+FONT_HEAVY = 8
 
-S = 3072                        # 超采样画布
+S = 3072
 OUT = 1024
 
-# 三叶草几何（相对画布，已调到最像真实 shamrock 的比例）
+
 SHAMROCK = dict(leaf_len=0.262, width_ratio=0.95, gap=0.012,
                 stem_w=0.105, stem_reach=1.05)
 
@@ -37,7 +37,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ICONSET = os.path.join(ROOT, 'ValenFrench/Assets.xcassets/AppIcon.appiconset')
 
 
-# ---------- 基础绘制 ----------
+
 def diag_gradient(size, c1, c2, angle=122):
     yy, xx = np.mgrid[0:size, 0:size].astype(np.float32)
     a = np.deg2rad(angle)
@@ -59,7 +59,7 @@ def glow(base, center, radius, color, peak):
     return base
 
 
-# ---------- 三叶草 ----------
+
 def _heart(n=200):
     """心形参数方程 → 归一化：叶尖 (0,0)，叶片沿 +y，高度 1、半宽 1"""
     pts = []
@@ -73,7 +73,7 @@ def _heart(n=200):
     ymin, ymax = min(ys), max(ys)
     h = ymax - ymin
     half_w = max(abs(min(xs)), abs(max(xs))) / h
-    # 叶尖在 y=ymin，翻转 ny 使叶片沿 +y 生长
+
     return [((x / h) / half_w, (y - ymin) / h) for x, y in pts]
 
 
@@ -100,14 +100,14 @@ def shamrock_sprite(target_h, ss=4, **kw):
     cx, cy = W / 2, W * 0.455
     L = W * kw['leaf_len']
 
-    # 三片叶：上、左下、右下（120° 均分），叶尖汇于中心
+
     for ang in (-90, 30, 150):
         a = math.radians(ang)
         ox = cx + kw['gap'] * W * math.cos(a)
         oy = cy + kw['gap'] * W * math.sin(a)
         _leaf(d, ox, oy, L, ang - 90, kw['width_ratio'])
 
-    # 茎：锥形收细，向下略弯
+
     if kw['stem_w'] > 0:
         w0 = L * kw['stem_w']
         y0, y1 = cy - L * 0.04, cy + L * kw['stem_reach']
@@ -131,7 +131,7 @@ def shamrock_sprite(target_h, ss=4, **kw):
     return Image.new('RGB', padded.size, WHITE), padded
 
 
-# ---------- 字标 ----------
+
 def _measure(draw, text, font, tracking):
     ws = []
     for ch in text:
@@ -174,7 +174,7 @@ def draw_text_centered(canvas, text, font, color, tracking, cx, cap_center_y):
     return canvas
 
 
-# ---------- 合成 ----------
+
 def build(content_scale=1.0):
     """content_scale < 1 时缩小主体图形，用于 maskable 图标的安全区"""
     base = diag_gradient(S, GREEN_TOP, GREEN_BOTTOM)
@@ -188,7 +188,7 @@ def build(content_scale=1.0):
     h = cap_height(f)
     gap = S * 0.052 * content_scale
 
-    # 三叶草 + 字标作为一个整体垂直居中
+
     group = sm_h + gap + h
     top = (S - group) / 2
 

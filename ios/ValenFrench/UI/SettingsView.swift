@@ -33,7 +33,7 @@ struct SettingsView: View {
         .onAppear { base = store.profileBase }
     }
 
-    // MARK: 档案
+
 
     private func profiles(_ screen: Screen) -> some View {
         Surface {
@@ -61,7 +61,7 @@ struct SettingsView: View {
         .padding(.bottom, 14)
     }
 
-    // MARK: 今日方案
+
 
     private func planSummary(_ screen: Screen) -> some View {
         Surface {
@@ -125,7 +125,7 @@ struct SettingsView: View {
         .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
     }
 
-    // MARK: 预算
+
 
     private func budget(_ screen: Screen) -> some View {
         Surface {
@@ -166,7 +166,7 @@ struct SettingsView: View {
         .padding(.bottom, 14)
     }
 
-    // MARK: 备份
+
 
     private var backup: some View {
         Surface {
@@ -216,7 +216,7 @@ struct SettingsView: View {
             case .success(let url):
                 let scoped = url.startAccessingSecurityScopedResource()
                 defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-                // 恢复会覆盖当前学生的记录，先读进内存再要确认，不直接落库。
+
                 guard let data = try? Data(contentsOf: url) else {
                     importError = "读不到这个文件"
                     return
@@ -250,7 +250,7 @@ struct SettingsView: View {
         }
     }
 
-    // MARK: 模型代理
+
 
     private var proxy: some View {
         Surface {
@@ -303,7 +303,7 @@ struct SettingsView: View {
         .padding(.bottom, 14)
     }
 
-    // MARK: 说明
+
 
     private var textbook: some View {
         Surface {
@@ -334,7 +334,7 @@ struct SettingsView: View {
     }
 }
 
-/// 让两个 ButtonStyle 可以放在同一个三元表达式里
+
 struct AnyButtonStyle: ButtonStyle {
     private let make: (Configuration) -> AnyView
 

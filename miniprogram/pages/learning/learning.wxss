@@ -1,4 +1,3 @@
-/* learning.wxss —— 与 iOS 端 UI/Theme.swift 共用同一套令牌（rpx = pt × 2） */
 @import "./icons.wxss";
 
 page {
@@ -30,7 +29,7 @@ view, scroll-view, input, textarea, canvas { box-sizing: border-box; }
   overflow: hidden;
 }
 
-/* ---------- 顶栏 ---------- */
+
 .app-header {
   flex-shrink: 0;
   background: #fff;
@@ -43,7 +42,7 @@ view, scroll-view, input, textarea, canvas { box-sizing: border-box; }
   z-index: 5;
 }
 .nav-circle {
-  /* 44pt 点击区，字形本身裸放：iOS 导航栏按钮就是这样，加底圆反而是另一套语言 */
+
   width: 88rpx; height: 88rpx;
   margin-left: -8rpx;
   color: var(--primary);
@@ -81,7 +80,7 @@ view, scroll-view, input, textarea, canvas { box-sizing: border-box; }
 .nav-ring-num { font-size: 30rpx; font-weight: 700; }
 .nav-ring-unit { font-size: 18rpx; color: var(--sub); }
 
-/* ---------- 滚动区 ---------- */
+
 .scroll-body {
   flex: 1;
   height: 0;
@@ -89,7 +88,7 @@ view, scroll-view, input, textarea, canvas { box-sizing: border-box; }
 }
 .scroll-tail { height: 32rpx; }
 
-/* ---------- 通用 ---------- */
+
 .row { display: flex; align-items: center; gap: 18rpx; justify-content: space-between; }
 .grow { flex: 1; min-width: 0; }
 .sub { color: var(--sub); font-size: 26rpx; }
@@ -123,7 +122,7 @@ view, scroll-view, input, textarea, canvas { box-sizing: border-box; }
 }
 .bar-fill { height: 100%; display: block; background: var(--primary); border-radius: inherit; max-width: 100%; }
 
-/* 按钮语义（view 实现，避免原生 button 的默认宽度与居中） */
+
 .primary, .lightbtn, .warnbtn {
   padding: 22rpx 28rpx;
   border-radius: 24rpx;
@@ -139,7 +138,7 @@ view, scroll-view, input, textarea, canvas { box-sizing: border-box; }
 .load-more { display: block; width: 100%; margin-top: 22rpx; }
 .tap { opacity: 0.72; }
 
-/* ---------- 首页 hero ---------- */
+
 .hero {
   border-radius: 54rpx;
   background: linear-gradient(112deg, #053a28, #0a5f3e 60%, #14724a);
@@ -166,7 +165,7 @@ view, scroll-view, input, textarea, canvas { box-sizing: border-box; }
 .streak-num { font-size: 56rpx; font-weight: 800; line-height: 1.1; }
 .streak-label { font-size: 20rpx; }
 
-/* ---------- 今日任务 ---------- */
+
 .daily-task-list { display: grid; gap: 20rpx; }
 .daily-task {
   display: flex;
@@ -191,7 +190,7 @@ view, scroll-view, input, textarea, canvas { box-sizing: border-box; }
 .task-reason { font-size: 20rpx; color: #647a6e; line-height: 1.6; margin-top: 4rpx; }
 .task-arrow { font-size: 26rpx; color: var(--primary); flex-shrink: 0; }
 
-/* ---------- 学习状态环 ---------- */
+
 .home-status { display: flex; align-items: center; gap: 32rpx; }
 .rings { width: 216rpx; height: 216rpx; flex-shrink: 0; position: relative; display: flex; align-items: center; justify-content: center; }
 .rings .ring { position: absolute; top: 0; left: 0; right: 0; bottom: 0; border-radius: 50%; padding: 16rpx; }
@@ -208,7 +207,7 @@ view, scroll-view, input, textarea, canvas { box-sizing: border-box; }
 .status-name { color: var(--sub); }
 .status-num { font-weight: 650; }
 
-/* ---------- 模块卡 ---------- */
+
 .home-course-title { font-size: 32rpx; font-weight: 700; margin: 36rpx 6rpx 20rpx; }
 .modules { display: grid; grid-template-columns: 1fr 1fr; gap: 24rpx; }
 .module-card {
@@ -237,7 +236,7 @@ view, scroll-view, input, textarea, canvas { box-sizing: border-box; }
 .learned-small { font-size: 20rpx; color: var(--sub); }
 .module-summary { display: flex; justify-content: space-between; font-size: 20rpx; color: #647a6e; margin-top: 12rpx; }
 
-/* ---------- 顶栏科目切换菜单 ---------- */
+
 .module-menu {
   position: absolute;
   right: 32rpx;
@@ -263,7 +262,7 @@ view, scroll-view, input, textarea, canvas { box-sizing: border-box; }
 .module-menu-name { flex: 1; min-width: 0; }
 .module-menu-mark { font-size: 24rpx; color: var(--sub); flex-shrink: 0; }
 
-/* ---------- 底部 tab ---------- */
+
 .tabbar {
   display: flex;
   flex-shrink: 0;
@@ -288,13 +287,48 @@ view, scroll-view, input, textarea, canvas { box-sizing: border-box; }
 .tab-item.active { color: var(--primary); font-weight: 600; }
 .tab-item.active .i { transform: scale(1.06); }
 
-/* ---------- 卡组 ---------- */
+
 .card-pane { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 28rpx 32rpx 16rpx; }
 .card-fill { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-.flashcard-wrap { flex: 1; height: 0; min-height: 0; display: flex; }
-.card-pane .flashcard { flex: 1; min-height: 0; overflow: hidden; }
+.flashcard-wrap { flex: 1; height: 0; min-height: 0; perspective: 1600rpx; }
+.flip-scene {
+  position: relative;
+  width: 100%; height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 360ms cubic-bezier(.2, .8, .2, 1);
+}
+.flip-scene.is-flipped { transform: rotateY(180deg); }
+.card-pane .flashcard.card-face {
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  flex: none; width: 100%; height: 100%; min-height: 0; margin: 0;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+}
+.card-face.back { transform: rotateY(180deg); }
+
+.flip-scene .front { pointer-events: auto; }
+.flip-scene .back { pointer-events: none; }
+.flip-scene.is-flipped .front { pointer-events: none; }
+.flip-scene.is-flipped .back { pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) { .flip-scene, .face-label { transition: none; } }
 .card-heading { display: flex; align-items: center; gap: 16rpx; margin-bottom: 18rpx; }
 .card-heading-title { font-size: 26rpx; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.face-label-stack {
+  position: relative;
+  width: 220rpx; height: 64rpx;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 40rpx;
+  background: var(--soft);
+  color: var(--primary);
+  font-size: 22rpx; font-weight: 650;
+}
+.face-label {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  transition: opacity 180ms ease-out, transform 180ms ease-out;
+}
+.face-label.in { opacity: 1; transform: translateY(0); }
+.face-label.out { opacity: 0; transform: translateY(-100%); }
 .language-toggle { flex-shrink: 0; padding: 12rpx 22rpx; font-size: 23rpx; border-radius: 22rpx; }
 .flashcard {
   background: #fff;
@@ -335,7 +369,7 @@ view, scroll-view, input, textarea, canvas { box-sizing: border-box; }
 .empty-title { font-size: 40rpx; font-weight: 700; margin: 16rpx 0; }
 .empty-note { color: var(--sub); font-size: 26rpx; margin-bottom: 12rpx; }
 
-/* ---------- 知识点 ---------- */
+
 .points-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16rpx; margin-bottom: 20rpx; }
 .unitlabel { display: inline-block; padding: 6rpx 16rpx; border-radius: 14rpx; background: var(--soft); color: var(--primary); font-size: 20rpx; margin-bottom: 16rpx; }
 .grammar-point { padding: 22rpx; background: #f2f7f3; border-radius: 22rpx; margin-top: 16rpx; font-size: 26rpx; line-height: 1.8; }
@@ -344,7 +378,7 @@ view, scroll-view, input, textarea, canvas { box-sizing: border-box; }
 .term-h3 { font-size: 30rpx; font-weight: 700; margin-bottom: 6rpx; }
 .term-en { font-size: 26rpx; color: var(--primary); }
 
-/* ---------- 自测 ---------- */
+
 .quiz-compact { padding: 20rpx 24rpx; }
 .quiz-compact-row { display: flex; align-items: center; gap: 14rpx; }
 .quiz-config-summary {
@@ -395,7 +429,7 @@ view, scroll-view, input, textarea, canvas { box-sizing: border-box; }
 .feedback-answer { font-size: 32rpx; font-weight: 700; margin-top: 8rpx; }
 .next-question { margin-top: 8rpx; }
 
-/* ---------- 变位表 ---------- */
+
 .selector-row { display: grid; grid-template-columns: 96rpx 1fr; gap: 16rpx; align-items: center; margin-bottom: 18rpx; }
 .selector-label { font-size: 24rpx; color: var(--sub); }
 .select-box {
@@ -417,7 +451,7 @@ view, scroll-view, input, textarea, canvas { box-sizing: border-box; }
 .conj-person { width: 180rpx; flex-shrink: 0; color: var(--sub); }
 .conj-form { flex: 1; min-width: 0; color: var(--primary); }
 
-/* ---------- 复习计划 ---------- */
+
 .plan-bar { margin: 16rpx 0 24rpx; }
 .plan-quick { margin-top: 16rpx; gap: 16rpx; }
 .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14rpx; margin: 0 0 28rpx; }
@@ -432,7 +466,7 @@ view, scroll-view, input, textarea, canvas { box-sizing: border-box; }
 .plan-row-stage { font-size: 20rpx; color: var(--primary); white-space: nowrap; }
 .plan-empty { padding-top: 16rpx; }
 
-/* ---------- 讲解 ---------- */
+
 .explain-input {
   width: 100%;
   min-height: 250rpx;
@@ -445,13 +479,13 @@ view, scroll-view, input, textarea, canvas { box-sizing: border-box; }
   margin-top: 20rpx;
 }
 
-/* ---------- 设置 ---------- */
+
 .profile-options { display: flex; gap: 16rpx; margin: 16rpx 0; }
 .setting-modules { display: grid; gap: 16rpx; margin-top: 8rpx; font-size: 24rpx; }
 .settings-input { border: 1rpx solid #d8e5dd; border-radius: 20rpx; padding: 22rpx; font-size: 28rpx; background: #fff; margin-top: 16rpx; }
 .warn-text { color: var(--orange); font-size: 22rpx; }
 
-/* ---------- 学习记录 ---------- */
+
 .analytics-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16rpx; margin-bottom: 28rpx; }
 .analytics-kpis > view { background: #fff; border-radius: 24rpx; padding: 20rpx; box-shadow: 0 12rpx 32rpx rgba(18, 60, 37, 0.06); }
 .kpi-num { font-size: 46rpx; font-weight: 800; color: var(--primary); line-height: 1.2; }
@@ -470,7 +504,7 @@ view, scroll-view, input, textarea, canvas { box-sizing: border-box; }
 .hy-text { font-size: 26rpx; line-height: 1.8; margin-top: 16rpx; }
 .hy-error { font-size: 24rpx; color: var(--red); margin-top: 12rpx; overflow-wrap: anywhere; }
 
-/* ---------- 提示 ---------- */
+
 .notice {
   margin: 0 0 24rpx;
   padding: 24rpx;
@@ -481,7 +515,7 @@ view, scroll-view, input, textarea, canvas { box-sizing: border-box; }
   text-align: center;
 }
 
-/* ---------- 图标位置微调 ---------- */
+
 .caret { margin-left: 6rpx; vertical-align: -2rpx; }
 .caret-right { margin-left: 8rpx; vertical-align: -2rpx; }
 .caret-end { margin-left: auto; color: var(--sub); }

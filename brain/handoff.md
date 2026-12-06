@@ -1,0 +1,38 @@
+# handoff.md — 会话交接
+
+> 换会话前更新，控制在 1 页。新会话先读这里，再看 `AGENTS.md`。
+
+## 2026-12-06 当前交接
+
+**已决定**
+
+- 卡片翻转：正反面同时建模，3D 翻转 360ms；两端同构；Reduce Motion 直接换面。
+- pstack 只作为工程原则来源，不提供视觉 token。
+- 源码零注释：规则固化在 `LINT.md` + `tools/lint.py`，例外只能登记到 `LINT.md`，不能写在代码行间。
+- 本次新增 agent 体系：根 `AGENTS.md` + `brain/` + `skills/` + `evals/` + `briefs/` + `docs/AGENT-ARCHITECTURE.md`。
+
+**已完成**
+
+- 卡片翻转相关代码与文档已改；Swift typecheck、Swift 115 项断言、Node 12 项断言、WXML/WXSS 配平检查均通过。
+- `/tmp/mp/flip-preview.png` 已生成并检查。
+- 2026-12-06 agent 体系文件校验：24 个 Markdown 文件链接 0 broken；`node --test tests/*.test.cjs` 12/12；`./tools/test-core.sh` 通过；当前 39 个文件变更/新增均未 commit。
+- 2026-12-06 `plugins/pstack/` 已 vendored：643 个上游文件 + `README.local.md` 原样入库，固定 commit `ab87fbc` / 0.15.51 / MIT；`diff -rq` 与上游 0 差异；26 个本地 Markdown 链接 0 broken；测试仍全绿。
+- 2026-12-06 新增 `LINT.md` 与 `tools/lint.py`，扫描 78 个文件，删除 297 处源码注释（34 个文件含注释）；`lint --swift`、Node 12/12、Swift 115 项断言均通过；CI 已加 lint step。
+
+**未完成 / 下一步**
+
+- 10 个翻转相关文件 + 本次 agent 体系文件都尚未 commit；用户未要求提交。
+- 装机对照尚未做；若用户要求，走 `ios-v0.9.5` tag → Actions → `./ios/Tools/install_iphone.sh`。
+- `brain/me.md` / `facts.md` 中标「待确认」的条目需要用户校正。
+
+**关键文件**
+
+- `ios/ValenFrench/Core/LearningStore.swift`（`cardFront` / `cardBack` / `cardFaceLabel`）
+- `ios/ValenFrench/UI/CardPaneView.swift`（翻转动画）
+- `miniprogram/core/app.js`、`pages/learning/learning.{wxml,wxss}`
+- `docs/AGENT-ARCHITECTURE.md`（agent 架构总览）
+
+**试过但失败**
+
+- `WebFetch` 直取 x.com 与全文镜像失败（本地 fallback 被禁用）；改用 `curl` 下载镜像 HTML 后离线解析出全文。
+- `cdn.syndication.twimg.com/tweet-result?id=...` 返回 `{}`，无法取到推文原文。

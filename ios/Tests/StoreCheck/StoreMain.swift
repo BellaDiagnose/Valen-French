@@ -1,7 +1,7 @@
 import Foundation
 
-// LearningStore 的冒烟测试：在 macOS 上真实跑一遍交互路径。
-// 本机没有 Xcode / 模拟器，这是唯一能在装进手机前发现状态机崩溃的手段。
+
+
 
 struct MemoryStorage: LearningStorage {
     var database: LearningDatabase?
@@ -67,8 +67,12 @@ struct StoreCheck {
         check(screen.card?.item.id != firstId, "答完推进到下一张")
         check(screen.ring.done >= 1, "今日完成数增加")
 
+        check(store.screen.cardFront != nil && store.screen.cardBack != nil, "正反两面同时建模")
+        check(store.screen.cardFaceLabel == "词汇 · 记忆", "正面标签是记忆")
         store.flipCard()
         check(store.screen.flip, "翻转状态切换")
+        check(store.screen.cardFaceLabel == "例句 · 用法", "背面标签是例句")
+        check(store.screen.cardBack?.defLabel == "英文解释", "背面保留英文释义")
         store.previousCard()
         store.nextCard()
         check(store.screen.page == .study, "前后翻页不崩")
@@ -119,8 +123,11 @@ struct StoreCheck {
         screen = store.screen
         check(screen.moduleKind == .science, "生物是科学模块")
         check(screen.card != nil, "生物卡组有卡片")
+        check(store.screen.cardFront?.defLabel == "中文解释", "科学卡正面是中文")
+        check(store.screen.cardFaceLabel == "知识点 · 记忆", "科学卡正面标签")
         store.flipCard()
         check(store.screen.card?.defLabel == "英文解释", "翻转后显示英文解释")
+        check(store.screen.cardFaceLabel == "英文 · 补充", "科学卡背面标签")
         if let item = store.screen.card?.item {
             store.startExplain(item.id)
             check(store.screen.tab == .explain, "进入讲解页")

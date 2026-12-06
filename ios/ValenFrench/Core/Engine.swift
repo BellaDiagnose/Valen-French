@@ -59,12 +59,12 @@ struct ModuleStats {
     var graduated: Int
 }
 
-/// core/engine.js 的 Swift 版：记忆阶段、卡组、判分后的记录与事件。
-/// 全部是纯函数（除显式接收 inout Profile），便于在 macOS 上直接跑等价测试。
+
+
 enum Engine {
     static let days = [1, 2, 4, 7, 15, 30, 60]
 
-    // MARK: 分桶
+
 
     static func bucket(_ item: Item, _ profile: Profile, _ now: Double) -> Bucket {
         guard let record = profile.memory[item.id] else { return .fresh }
@@ -81,7 +81,7 @@ enum Engine {
         return buckets
     }
 
-    // MARK: 当日卡组
+
 
     @discardableResult
     static func ensurePlan(_ module: LearningModule, _ profile: inout Profile, _ now: Double = Clock.now()) -> ModulePlan {
@@ -124,7 +124,7 @@ enum Engine {
             .filter { Clock.dateKey(profile.memory[$0.id]?.lastReview ?? 0) != today }
     }
 
-    // MARK: 作答
+
 
     @discardableResult
     static func rate(_ profile: inout Profile, _ item: Item, remember: Bool,
@@ -217,7 +217,7 @@ enum Engine {
         return event
     }
 
-    // MARK: 展示与统计
+
 
     static func stageLabel(_ record: MemoryRecord?) -> String {
         guard let record else { return "新卡 · 未开始" }
@@ -252,7 +252,7 @@ enum Engine {
         return array
     }
 
-    // MARK: 出题
+
 
     static func question(module: LearningModule, way: Way, kind: QuizKind,
                          seen: [String] = [], candidateIds: [String]? = nil,

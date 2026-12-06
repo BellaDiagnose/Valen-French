@@ -1,6 +1,6 @@
 import SwiftUI
 
-// MARK: - 知识点
+
 
 struct PointsView: View {
     @EnvironmentObject private var store: LearningStore
@@ -9,7 +9,7 @@ struct PointsView: View {
     var body: some View {
         let screen = store.screen
         VStack(spacing: 0) {
-            // 超大字号下标题会被计数挤成两行，改纵向堆叠
+
             Group {
                 if typeSize.isAccessibilitySize {
                     VStack(alignment: .leading, spacing: 2) {
@@ -149,7 +149,7 @@ struct PointsView: View {
     }
 }
 
-// MARK: - 变位表
+
 
 struct ReferenceView: View {
     @EnvironmentObject private var store: LearningStore
@@ -272,7 +272,7 @@ struct ReferenceView: View {
     }
 }
 
-// MARK: - 复习计划
+
 
 struct PlanView: View {
     @EnvironmentObject private var store: LearningStore
@@ -314,7 +314,7 @@ struct PlanView: View {
             }
             .padding(.bottom, 14)
 
-            // 四个筛选块一行排不下时（超大字号）改两列，标签才不会被截成「今日待…」
+
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 7),
                                      count: typeSize.isAccessibilitySize ? 2 : 4),
                       spacing: 7) {
@@ -400,7 +400,7 @@ struct PlanView: View {
     }
 }
 
-// MARK: - 讲解
+
 
 struct ExplainView: View {
     @EnvironmentObject private var store: LearningStore

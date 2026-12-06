@@ -1,7 +1,7 @@
 import Foundation
 
-// Swift 内核的等价测试：在 macOS 上用 swiftc 直接编译运行，不依赖 XCTest。
-// 运行：./tools/test-core.sh
+
+
 
 var failures = 0
 var checks = 0
@@ -49,7 +49,7 @@ do {
 }
 let modules = catalog.modules
 
-// 1. 题库与空档案
+
 print("题库与空档案")
 let totals = Catalog.order.compactMap { modules[$0]?.all.count }
 checkEqual(totals, [613, 1141, 76, 56], "四模块条目数")
@@ -68,7 +68,7 @@ checkEqual(valen.settings.targetStage, "Primary", "Valen 目标学段")
 check(modules["enavant"]!.points.allSatisfy { $0.id.hasPrefix("e") }, "法语词 id 带 e 前缀")
 check(modules["bio"]!.formulas.allSatisfy { $0.id.hasPrefix("bio:formula:") }, "公式 id 归属课程")
 
-// 2. 记忆推进
+
 print("记忆推进")
 let word = modules["bio"]!.points[0]
 let now: Double = 1_790_000_000_000
@@ -82,7 +82,7 @@ profile.memory[word.id] = MemoryRecord(stage: 7, lastReview: now - 91 * Clock.da
 checkEqual(Engine.bucket(word, profile, now), .due, "固化 91 天后重新到期")
 checkEqual(Engine.stageLabel(profile.memory[word.id]), "已固化 · 90天抽查", "阶段文案")
 
-// 3. 每日计划的预算与已完成任务
+
 print("每日计划的预算与已完成任务")
 var plannerProfile = Profile()
 Planner.hydrate(&plannerProfile, name: "Bella")
@@ -105,7 +105,7 @@ let replanned = Planner.daily(&plannerProfile, modules, now, force: true)
 check(replanned.tasks.contains { $0.id == tasks[0].id && $0.status == .completed }, "重排后已完成任务保留")
 check(replanned.validation?.ok == true, "重排后仍在预算内")
 
-// 4. 判分
+
 print("默写判分")
 checkEqual(Recall.judge("Bonjour", "bonjour", "word"), .right, "大小写不计")
 checkEqual(Recall.judge("bonjour", "bonjour", "word"), .right, "完全一致")
@@ -120,7 +120,7 @@ check(Recall.hint("je m'appelle", "word").contains("2 个词"), "提示给出词
 check(Recall.isDictatableFormula("6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂"), "化学式可默写")
 check(!Recall.isDictatableFormula("二氧化碳 + 水 → 葡萄糖 + 氧气"), "含中文的表达式不可默写")
 
-// 5. 待核对不写入记忆、不进曲线
+
 print("待核对与统计口径")
 var statsProfile = Profile()
 Planner.hydrate(&statsProfile, name: "Bella")
@@ -139,7 +139,7 @@ checkEqual(analytics.curve.reduce(0) { $0 + $1.total }, 1, "曲线只计一次�
 checkEqual(analytics.curve[2].right, 1, "2–4 天区间命中")
 checkEqual(analytics.pending, 1, "待核对计数")
 
-// 6. 备份校验
+
 print("备份校验")
 let archive = Planner.archive(profile, "Bella")
 let encoder = JSONEncoder()
@@ -156,7 +156,7 @@ do {
     check(true, "未知知识点被拒绝：\(error.localizedDescription)")
 }
 
-// 7. 旧数据迁移
+
 print("旧数据迁移")
 var legacyProfile = Profile()
 var raw = LegacyMigration.Raw()
@@ -169,7 +169,7 @@ checkEqual(legacyProfile.memory["bio:b38"]?.stage, 3, "知识点记录映射到�
 checkEqual(legacyProfile.memory["bio:formula:f01"]?.stage, 1, "公式记录映射到 formula id")
 checkEqual(legacyProfile.memory["e1"]?.lastReview, 1_700_000_000_000, "秒转毫秒")
 
-// 8. 出题
+
 print("出题")
 var rng = LCG(state: 42)
 var questionProfile = Profile()
@@ -189,7 +189,7 @@ for (index, id) in Catalog.order.enumerated() {
 let recallQuestion = Engine.question(module: modules["bio"]!, way: .recall, kind: .formula, rng: &rng)
 check(recallQuestion.map { $0.answer.contains("→") } ?? false, "默写模式取公式原文")
 
-// 9. 卡组
+
 print("卡组")
 var deckProfile = Profile()
 Planner.hydrate(&deckProfile, name: "Bella")

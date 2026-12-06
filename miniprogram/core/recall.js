@@ -1,11 +1,3 @@
-// core/recall.js —— 自测「默写」模式：提示文案生成 + 答案比对
-// 纯函数、无 wx API，便于 Node 里直接测。
-//
-// 判分三档：
-//   right  完全写对（只放宽大小写、首尾空格、中文标点）
-//   near   差一点：重音、撇号、连字符、空格、冠词差别 —— 算对，但要重写一遍
-//   wrong  拼错/漏词
-
 const ACCENTS = {
   à: 'a', á: 'a', â: 'a', ä: 'a', å: 'a', ã: 'a',
   ç: 'c',
@@ -29,7 +21,7 @@ const SUPERSCRIPT = {
 
 const ARTICLES = /^(the|a|an)\s+/;
 
-// 统一大小写、空白、撇号与破折号
+
 function base(s) {
   return String(s == null ? '' : s)
     .replace(/[’‘`´]/g, "'")
@@ -42,19 +34,19 @@ function base(s) {
     .toLowerCase();
 }
 
-// 严格比对：只放过首尾/多余空格与句读
+
 function strict(s) {
   return base(s).replace(/[.,;:!?。；：！？]/g, '').trim();
 }
 
-// 宽松比对：再去掉重音、空格、连字符、撇号
+
 function loose(s) {
   let out = '';
   for (const ch of base(s)) out += (ACCENTS[ch] || ch);
   return out.replace(/[\s'-]/g, '');
 }
 
-// 化学式比对：下标上标还原成普通字符，箭头/等号统一，乘除号统一，空格全忽略
+
 function chem(s) {
   const raw = base(s)
     .replace(/[〖〗［］【】]/g, '')
@@ -74,9 +66,9 @@ function stripArticle(s) {
   return s.replace(ARTICLES, '');
 }
 
-// 判分：kind = 'word'（外语单词）| 'term'（LC 术语）| 'chem'（化学式/公式）
-// 法语词条的写法变体：ton/ta/tes、cadeau(x)、animal (animaux)、ami, e
-// 默写时任意一种写法都算对，避免「会但被判错」
+
+
+
 function wordVariants(answer) {
   const out = [];
   const push = (s) => {
@@ -87,7 +79,7 @@ function wordVariants(answer) {
     push(s);
     String(s).split('/').forEach((part) => {
       push(part);
-      // "ami, e" → ami / amie；"ancien, ne" → ancien / ancienne
+
       const comma = part.split(/,\s*/);
       if (comma.length === 2) {
         push(comma[0]);
@@ -96,7 +88,7 @@ function wordVariants(answer) {
     });
   };
   add(answer);
-  // 括号补充：cadeau(x) → cadeaux；animal (animaux) → animaux
+
   const m = String(answer).match(/^(.*?)\s*\(([^)]*)\)\s*(.*)$/);
   if (m) {
     const base = `${m[1]}${m[3]}`.trim();
@@ -156,8 +148,8 @@ function firstLetter(s) {
   return m ? m[0] : '';
 }
 
-// 提示：只给「骨架」，不给答案
-// word / term → 首字母 + 词数 + 字母数；chem → 箭头两边各几个物质
+
+
 function hintOf(answer, kind) {
   const text = String(answer || '').trim();
   if (kind === 'chem') {
@@ -176,7 +168,7 @@ function hintOf(answer, kind) {
   return parts.join(' · ');
 }
 
-// 公式类词条才适合默写：纯文字描述、列表、含中文的条目跳过
+
 function isDictatableFormula(formula) {
   const s = String(formula || '');
   if (s.length < 5) return false;

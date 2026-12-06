@@ -1,6 +1,6 @@
 import Foundation
 
-// MARK: - 题库条目
+
 
 enum ItemKind: String, Codable {
     case word, point, formula
@@ -15,8 +15,8 @@ struct Keyword: Codable, Hashable {
     let cn: String
 }
 
-/// 四门课程共用一种条目结构：法语词、科学知识点、公式都落在这里。
-/// 字段为可选，因为词条与知识点的字段本来不同；不做继承层级，避免解码分支。
+
+
 struct Item: Identifiable, Hashable {
     let id: String
     let kind: ItemKind
@@ -80,7 +80,7 @@ struct LearningModule: Identifiable {
     var all: [Item] { points + formulas }
 }
 
-// MARK: - 原始数据（Data.json）
+
 
 private struct RawFrench: Decodable {
     struct Source: Decodable {
@@ -185,7 +185,7 @@ private struct RawData: Decodable {
     let science: RawScience
 }
 
-// MARK: - 课程目录
+
 
 struct Catalog {
     static let order = ["enavant", "simple", "bio", "chem"]
@@ -209,7 +209,7 @@ struct Catalog {
 
     var allItems: [Item] { Self.order.flatMap { items($0) } }
 
-    /// 与 core/engine.js 的 catalog() 一一对应：id 前缀、unit 编号、公式归属都在这里决定。
+
     static func build(data: Data) throws -> Catalog {
         let raw = try JSONDecoder().decode(RawData.self, from: data)
         var modules: [String: LearningModule] = [:]

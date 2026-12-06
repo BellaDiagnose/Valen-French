@@ -1,6 +1,6 @@
 import Foundation
 
-/// core/planner.js 的 Swift 版：每日四模块计划、完成推进、备份与校验。
+
 enum Planner {
     struct TaskSeed {
         var key: String
@@ -14,7 +14,7 @@ enum Planner {
 
     static let ids = Catalog.order
 
-    // MARK: 档案
+
 
     static func hydrate(_ profile: inout Profile, name: String) {
         let defaults = Settings()
@@ -46,7 +46,7 @@ enum Planner {
         Set(task.evidence.map { $0.itemId }).count
     }
 
-    // MARK: 校验
+
 
     static func validate(_ tasks: [TaskPlan], _ profile: Profile,
                          _ modules: [String: LearningModule], budget: Int) -> Validation {
@@ -84,7 +84,7 @@ enum Planner {
             : Validation(ok: false, error: "计划超出时间预算", totalMinutes: nil)
     }
 
-    // MARK: 构造
+
 
     static func construct(_ profile: inout Profile, _ modules: [String: LearningModule],
                           _ now: Double = Clock.now()) -> [TaskPlan] {
@@ -209,7 +209,7 @@ enum Planner {
         }
     }
 
-    // MARK: 当日方案
+
 
     @discardableResult
     static func daily(_ profile: inout Profile, _ modules: [String: LearningModule],
@@ -270,7 +270,7 @@ enum Planner {
         return plan
     }
 
-    // MARK: 完成推进
+
 
     @discardableResult
     static func advance(_ profile: inout Profile, taskId: String, event: LearningEvent,
@@ -294,7 +294,7 @@ enum Planner {
         return task
     }
 
-    // MARK: 备份
+
 
     struct Archive: Codable {
         var format: String

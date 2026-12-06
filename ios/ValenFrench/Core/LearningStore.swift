@@ -2,7 +2,7 @@ import Foundation
 import CoreGraphics
 import Combine
 
-// MARK: - 界面状态
+
 
 enum ScreenPage {
     case home, study, settings, analytics
@@ -27,7 +27,7 @@ enum AnswerInput {
     case keyboard, handwriting
 }
 
-// MARK: - 视图快照
+
 
 struct ModuleRow: Identifiable {
     let id: String
@@ -158,6 +158,10 @@ struct Screen {
     var ring = RingInfo()
     var rings = RingSet()
     var card: CardModel?
+
+    var cardFront: CardModel?
+    var cardBack: CardModel?
+    var cardFaceLabel = ""
     var cardPane = false
     var grammar: [GrammarSection] = []
     var points: [PointRow] = []
@@ -202,7 +206,7 @@ struct Screen {
     var flip = false
 }
 
-// MARK: - 存储
+
 
 protocol LearningStorage {
     func load() -> LearningDatabase?
@@ -226,7 +230,7 @@ struct UserDefaultsStorage: LearningStorage {
     }
 }
 
-// MARK: - 学习状态机
+
 
 @MainActor
 final class LearningStore: ObservableObject {
@@ -246,7 +250,7 @@ final class LearningStore: ObservableObject {
     private var currentDeck: [Item] = []
     private var strokeFinished = true
 
-    // 瞬时 UI 状态（不进快照，避免每次输入都重算）
+
     private var page: ScreenPage = .home
     private var tab: StudyTab = .card
     private var moduleId = "enavant"
@@ -291,7 +295,7 @@ final class LearningStore: ObservableObject {
         rebuild()
     }
 
-    // MARK: 档案读写
+
 
     var student: String { database.student }
 
@@ -311,12 +315,12 @@ final class LearningStore: ObservableObject {
         catalog.modules[moduleId] ?? catalog.modules["enavant"]!
     }
 
-    // MARK: 快照
+
 
     private func rebuild() {
         let now = Clock.now()
         let module = self.module
-        let plan = Planner.daily(&self.profile, catalog.modules, now)   // 会写回 taskPlans
+        let plan = Planner.daily(&self.profile, catalog.modules, now)
         let profile = self.profile
 
         var screen = Screen()
@@ -340,7 +344,7 @@ final class LearningStore: ObservableObject {
             totals.graduated += row.graduated
         }
 
-        // 今日任务
+
         screen.tasks = plan.tasks.enumerated().map { offset, task in
             TaskRow(id: task.id, index: offset, title: task.title,
                     moduleName: catalog.modules[task.moduleId]?.name ?? task.moduleId,
@@ -352,7 +356,7 @@ final class LearningStore: ObservableObject {
                                     minutes: doneTasks.reduce(0) { $0 + $1.minutes },
                                     budget: plan.budget)
 
-        // 卡组与进度环
+
         var work = profile
         let queueInfo = Engine.ensurePlan(module, &work, now)
         let deck = deckItems(profile: work, module: module, plan: queueInfo, now: now)
@@ -372,11 +376,19 @@ final class LearningStore: ObservableObject {
             solid: Int((Double(screen.totals.graduated) / Double(max(1, screen.totals.total)) * 100).rounded())
         )
 
-        // 卡片
-        screen.card = index < deck.count ? cardModel(deck[index], profile: profile) : nil
+
+        let cardItem = index < deck.count ? deck[index] : nil
+        let front = cardModel(cardItem, profile: profile, english: false)
+        let back = cardModel(cardItem, profile: profile, english: true)
+        screen.cardFront = front
+        screen.cardBack = back
+        screen.card = flip ? back : front
+        screen.cardFaceLabel = flip
+            ? (module.kind == .french ? "例句 · 用法" : "英文 · 补充")
+            : (module.kind == .french ? "词汇 · 记忆" : "知识点 · 记忆")
         screen.cardPane = page == .study && (tab == .card || (tab == .reference && module.kind != .french))
 
-        // 知识点
+
         screen.grammar = module.id == "enavant" ? catalog.grammarEnavant
             : (module.id == "simple" ? catalog.grammarSimple : [])
         screen.points = module.points.prefix(limit).map { item in
@@ -384,7 +396,7 @@ final class LearningStore: ObservableObject {
         }
         screen.hasMorePoints = screen.points.count >= limit
 
-        // 复习计划
+
         let buckets = Engine.groups(module, profile, now)
         screen.groups = Bucket.allCases.map { BucketRow(id: $0.rawValue, label: $0.label, count: buckets[$0].count) }
         screen.dueCount = buckets.due.count
@@ -399,7 +411,7 @@ final class LearningStore: ObservableObject {
         }
         screen.hasMoreList = screen.list.count >= limit
 
-        // 变位表
+
         let verbs = catalog.verbs
         screen.verbs = verbs.map { $0.name + " · " + $0.cn }
         screen.tenses = catalog.tenseNames
@@ -418,7 +430,7 @@ final class LearningStore: ObservableObject {
             screen.verbForms = current.tenses[label] ?? []
         }
 
-        // 自测
+
         screen.way = way
         screen.quizKind = quizKind
         screen.inputMode = inputMode
@@ -497,9 +509,8 @@ final class LearningStore: ObservableObject {
         }
     }
 
-    private func cardModel(_ item: Item?, profile: Profile) -> CardModel? {
+    private func cardModel(_ item: Item?, profile: Profile, english: Bool) -> CardModel? {
         guard let item else { return nil }
-        let english = flip
         let title: String
         if let fr = item.fr { title = fr }
         else { title = english ? (item.en ?? item.cn) : item.cn }
@@ -532,7 +543,7 @@ final class LearningStore: ObservableObject {
             .filter { Clock.dateKey(profile.memory[$0.id]?.lastReview ?? 0) != today }
     }
 
-    // MARK: 动作
+
 
     func toggleMenu() {
         notice = ""
@@ -691,7 +702,7 @@ final class LearningStore: ObservableObject {
 
     func setSeconds(_ value: Int) { seconds = max(1, min(300, value)); rebuild() }
 
-    // MARK: 自测
+
 
     private func makeQuestion() {
         guard page == .study || page == .home else { return }
@@ -774,7 +785,7 @@ final class LearningStore: ObservableObject {
         commit()
     }
 
-    // MARK: 讲解
+
 
     func startExplain(_ id: String?) {
         detail = id.flatMap { catalog.item($0) } ?? screen.card?.item
@@ -812,7 +823,7 @@ final class LearningStore: ObservableObject {
 
     func setTense(_ value: Int) { tense = value; rebuild() }
 
-    // MARK: 计时
+
 
     func toggleTimer() {
         if !timed {
@@ -860,7 +871,7 @@ final class LearningStore: ObservableObject {
 
     func cancelTimer() { stopTimer() }
 
-    // MARK: 备份
+
 
     func exportArchive() -> Data? {
         try? JSONEncoder().encode(Planner.archive(profile, database.student))
@@ -874,7 +885,7 @@ final class LearningStore: ObservableObject {
         commit()
     }
 
-    // MARK: Hy 评估
+
 
     func evaluateWithCoach() async {
         guard !busyEvaluating else { return }
@@ -904,7 +915,7 @@ final class LearningStore: ObservableObject {
 
     func clearNotice() { notice = ""; rebuild() }
 
-    // MARK: 手写
+
 
     func appendInk(_ point: CGPoint) {
         if strokeFinished || inkStrokes.isEmpty {
@@ -924,7 +935,7 @@ final class LearningStore: ObservableObject {
         rebuild()
     }
 
-    // MARK: 设置
+
 
     func setBase(_ base: String) {
         var profile = self.profile

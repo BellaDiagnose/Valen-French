@@ -1,4 +1,3 @@
-<!-- 学习助手 · 视觉与 docs/Bella_Valen_Full_App_Prototype.html 对齐 -->
 <view class="app">
   <view class="app-header" style="padding-top:{{navTop}}px;padding-right:{{navRight}}px">
     <view class="nav-circle" bindtap="action" data-act="{{page==='home'?'settings':'home'}}" hover-class="tap"><view class="i {{page==='home'?'i-gear':'i-house'}}"></view></view>
@@ -7,7 +6,7 @@
       <view class="nav-ring-inner"><view class="nav-ring-num">{{ring.label}}</view><view class="nav-ring-unit">{{ring.unit}}</view></view>
     </view>
     <view wx:else class="nav-hole"></view>
-    <!-- 科目切换菜单：与原型 ringHTML/header 的 module-menu 一致 -->
+
     <view wx:if="{{menu}}" class="module-menu">
       <view wx:for="{{modules}}" wx:key="id" class="module-menu-item {{item.id===module?'active':''}}" data-act="module" data-value="{{item.id}}" bindtap="action" hover-class="tap">
         <view class="module-code" style="background:{{item.tint}};color:{{item.color}}">{{item.code}}</view>
@@ -18,7 +17,7 @@
   </view>
 
   <scroll-view wx:if="{{!cardPane}}" scroll-y class="scroll-body" enhanced show-scrollbar="{{false}}">
-    <!-- 首页 -->
+
     <block wx:if="{{page==='home'}}">
       <view class="hero task-hero">
         <view class="grow">
@@ -77,9 +76,9 @@
       </view>
     </block>
 
-    <!-- 学习页 -->
+
     <block wx:if="{{page==='study'}}">
-      <!-- 知识点 -->
+
       <block wx:if="{{tab==='points'}}">
         <block wx:if="{{moduleType==='french'}}">
           <view class="points-head">
@@ -115,7 +114,7 @@
         </view>
       </block>
 
-      <!-- 自测 -->
+
       <block wx:if="{{tab==='quiz'}}">
         <view class="surface quiz-compact">
           <view class="quiz-compact-row">
@@ -162,7 +161,7 @@
         <view wx:if="{{q&&q.answered}}" class="primary full next-question" data-act="nextQuestion" bindtap="action">下一题<view class="i i-xs i-chevron-right caret-right"></view></view>
       </block>
 
-      <!-- 变位表（法语） -->
+
       <block wx:if="{{tab==='reference'&&moduleType==='french'}}">
         <view class="surface">
           <view class="selector-row">
@@ -188,7 +187,7 @@
         </view>
       </block>
 
-      <!-- 复习计划 -->
+
       <block wx:if="{{tab==='plan'}}">
         <view class="surface">
           <view class="row"><view class="surface-strong">今日进度</view><view class="sub">{{ring.done}} / {{ring.total}}</view></view>
@@ -216,7 +215,7 @@
         </view>
       </block>
 
-      <!-- 讲解 -->
+
       <block wx:if="{{tab==='explain'}}">
         <view class="surface">
           <view class="pill">自由解释 · 与术语记忆分开</view>
@@ -231,7 +230,7 @@
       </block>
     </block>
 
-    <!-- 设置 -->
+
     <block wx:if="{{page==='settings'}}">
       <view class="surface">
         <view class="surface-h3">学习档案</view>
@@ -294,7 +293,7 @@
       </view>
     </block>
 
-    <!-- 学习记录 -->
+
     <block wx:if="{{page==='analytics'}}">
       <view class="analytics-kpis">
         <view><view class="kpi-num">{{analytics.due}}</view><view class="kpi-label">张到期</view></view>
@@ -336,40 +335,59 @@
   </scroll-view>
 
   <view wx:if="{{cardPane}}" class="card-pane">
-      <!-- 每日背诵 / 科学公式 -->
+
       <block wx:if="{{tab==='card'||(tab==='reference'&&moduleType!=='french')}}">
         <view wx:if="{{card}}" class="card-fill">
           <view class="card-heading">
             <view class="card-heading-title grow">{{title}} · 今日背诵</view>
+            <view class="face-label-stack" aria-label="当前卡面：{{cardFaceLabel}}">
+              <view class="face-label {{flip?'out':'in'}}">{{moduleType==='french'?'词汇 · 记忆':'知识点 · 记忆'}}</view>
+              <view class="face-label {{flip?'in':'out'}}">{{moduleType==='french'?'例句 · 用法':'英文 · 补充'}}</view>
+            </view>
             <view class="lightbtn language-toggle" data-act="flip" bindtap="action">{{flip?'收起':(moduleType==='french'?'例句':'补充')}}<view class="i i-xs {{flip?'i-chevron-up':'i-chevron-down'}} caret"></view></view>
           </view>
-          <view class="flashcard-wrap"><scroll-view scroll-y enhanced show-scrollbar="{{false}}" class="flashcard" data-act="flip" bindtap="action">
-            <view class="row"><view class="pill">{{card.stage}}</view><view class="tiny">{{card.meta}}</view></view>
+          <view class="flashcard-wrap" data-act="flip" bindtap="action">
+            <view class="flip-scene {{flip?'is-flipped':''}}">
+              <scroll-view scroll-y enhanced show-scrollbar="{{false}}" class="flashcard card-face front">
+                <view class="row"><view class="pill">{{cardFront.stage}}</view><view class="tiny">{{cardFront.meta}}</view></view>
 
-            <block wx:if="{{card.kind==='word'}}">
-              <view wx:if="{{!flip}}" class="card-center">
-                <view class="card-title-row"><view class="card-word grow">{{card.title}}</view></view>
-                <view wx:if="{{card.pos}}" class="sub">{{card.pos}}</view>
-              </view>
-              <block wx:else>
-                <view class="card-title-row"><view class="card-translation grow">{{card.title}}</view></view>
-                <view class="readable-block"><view class="label">法语例句</view><view class="definition">{{card.example}}</view></view>
-                <view wx:if="{{card.exampleCn}}" class="readable-block"><view class="label">例句译文</view><view class="definition">{{card.exampleCn}}</view></view>
-                <view wx:if="{{card.definition}}" class="readable-block"><view class="label">释义</view><view class="definition">{{card.definition}}</view></view>
-              </block>
-            </block>
+                <block wx:if="{{cardFront.kind==='word'}}">
+                  <view class="card-center">
+                    <view class="card-title-row"><view class="card-word grow">{{cardFront.title}}</view></view>
+                    <view wx:if="{{cardFront.pos}}" class="sub">{{cardFront.pos}}</view>
+                  </view>
+                </block>
+                <block wx:else>
+                  <view class="card-title-row"><view class="card-term grow">{{cardFront.title}}</view></view>
+                  <view wx:if="{{cardFront.subtitle}}" class="sub">{{cardFront.subtitle}}</view>
+                  <view wx:if="{{cardFront.formula}}" class="equation">{{cardFront.formula}}</view>
+                  <view wx:if="{{cardFront.expression}}" class="readable-block"><view class="label">{{cardFront.exprLabel}}</view><view class="definition">{{cardFront.expression}}</view></view>
+                  <view wx:if="{{cardFront.definition}}" class="readable-block"><view class="label">{{cardFront.defLabel}}</view><view class="definition">{{cardFront.definition}}</view></view>
+                </block>
+              </scroll-view>
 
-            <block wx:else>
-              <view class="card-title-row"><view class="card-term grow">{{card.title}}</view></view>
-              <view wx:if="{{card.subtitle}}" class="sub">{{card.subtitle}}</view>
-              <view wx:if="{{card.formula}}" class="equation">{{card.formula}}</view>
-              <view wx:if="{{card.expression}}" class="readable-block"><view class="label">{{card.exprLabel}}</view><view class="definition">{{card.expression}}</view></view>
-              <view wx:if="{{card.definition}}" class="readable-block"><view class="label">{{card.defLabel}}</view><view class="definition">{{card.definition}}</view></view>
-              <view wx:if="{{flip&&card.note}}" class="readable-block"><view class="label">补充</view><view class="definition">{{card.note}}</view></view>
-              <view wx:if="{{flip&&card.keywords.length}}" class="keyword-grid"><view wx:for="{{card.keywords}}" wx:key="en" class="keyword">{{item.en}} · {{item.cn}}</view></view>
-              <view wx:if="{{flip&&card.lcTip}}" class="answer-block"><view class="label">LC 答题提示</view><view class="definition">{{card.lcTip}}</view></view>
-            </block>
-          </scroll-view></view>
+              <scroll-view scroll-y enhanced show-scrollbar="{{false}}" class="flashcard card-face back">
+                <view class="row"><view class="pill">{{cardBack.stage}}</view><view class="tiny">{{cardBack.meta}}</view></view>
+
+                <block wx:if="{{cardBack.kind==='word'}}">
+                  <view class="card-title-row"><view class="card-translation grow">{{cardBack.title}}</view></view>
+                  <view class="readable-block"><view class="label">法语例句</view><view class="definition">{{cardBack.example}}</view></view>
+                  <view wx:if="{{cardBack.exampleCn}}" class="readable-block"><view class="label">例句译文</view><view class="definition">{{cardBack.exampleCn}}</view></view>
+                  <view wx:if="{{cardBack.definition}}" class="readable-block"><view class="label">释义</view><view class="definition">{{cardBack.definition}}</view></view>
+                </block>
+                <block wx:else>
+                  <view class="card-title-row"><view class="card-term grow">{{cardBack.title}}</view></view>
+                  <view wx:if="{{cardBack.subtitle}}" class="sub">{{cardBack.subtitle}}</view>
+                  <view wx:if="{{cardBack.formula}}" class="equation">{{cardBack.formula}}</view>
+                  <view wx:if="{{cardBack.expression}}" class="readable-block"><view class="label">{{cardBack.exprLabel}}</view><view class="definition">{{cardBack.expression}}</view></view>
+                  <view wx:if="{{cardBack.definition}}" class="readable-block"><view class="label">{{cardBack.defLabel}}</view><view class="definition">{{cardBack.definition}}</view></view>
+                  <view wx:if="{{cardBack.note}}" class="readable-block"><view class="label">补充</view><view class="definition">{{cardBack.note}}</view></view>
+                  <view wx:if="{{cardBack.keywords.length}}" class="keyword-grid"><view wx:for="{{cardBack.keywords}}" wx:key="en" class="keyword">{{item.en}} · {{item.cn}}</view></view>
+                  <view wx:if="{{cardBack.lcTip}}" class="answer-block"><view class="label">LC 答题提示</view><view class="definition">{{cardBack.lcTip}}</view></view>
+                </block>
+              </scroll-view>
+            </view>
+          </view>
 
           <view class="learning-tools">
             <view class="lightbtn grow" data-act="explain" data-value="{{card.id}}" bindtap="action">需要讲解</view>

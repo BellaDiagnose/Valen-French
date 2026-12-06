@@ -37,10 +37,10 @@ struct HomeView: View {
         .scrollIndicators(.hidden)
     }
 
-    // MARK: hero
+
 
     private func hero(_ screen: Screen) -> some View {
-        // 无障碍字号下横排会把主标题挤成三行，改为纵向堆叠
+
         Group {
             if typeSize.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: 14) {
@@ -59,8 +59,8 @@ struct HomeView: View {
         .padding(.vertical, 26)
         .frame(maxWidth: .infinity, minHeight: 150, alignment: .leading)
         .background(
-            // 文字只覆盖渐变进度 t≤0.35 的一段（startPoint→endPoint 投影），预算块在 t≈0.57。
-            // 终点取 #14724a：白字 5.94、副文 #dbefe3 4.94，都过 4.5；原 #37b17e 只有 2.71 / 2.25。
+
+
             LinearGradient(colors: [Color(hex: "#053a28"), Color(hex: "#0a5f3e"), Color(hex: "#14724a")],
                            startPoint: UnitPoint(x: 0.06, y: 0.1), endPoint: UnitPoint(x: 1, y: 0.95))
         )
@@ -90,8 +90,8 @@ struct HomeView: View {
         }
     }
 
-    /// 每日预算入口。常规字号是 76×80 方形数字块，无障碍字号下改成横向胶囊，
-    /// 否则 28pt 的数字会撑破固定框。
+
+
     private func budgetBadge(_ screen: Screen) -> some View {
         Menu {
             ForEach([10, 15, 20, 30, 40, 60], id: \.self) { minutes in
@@ -137,7 +137,7 @@ struct HomeView: View {
         .accessibilityLabel("每日时间预算，当前 \(screen.minutes) 分钟")
     }
 
-    // MARK: 今日任务
+
 
     @ViewBuilder
     private func tasks(_ screen: Screen) -> some View {
@@ -199,7 +199,7 @@ struct HomeView: View {
         .padding(.bottom, 14)
     }
 
-    // MARK: 学习状态
+
 
     private func status(_ screen: Screen) -> some View {
         Surface {
@@ -253,10 +253,10 @@ struct HomeView: View {
         .padding(.top, 6)
     }
 
-    // MARK: 模块卡
+
 
     private func modules(_ screen: Screen) -> some View {
-        // 两列在超大字号下会把模块名和百分比挤成多行，无障碍字号改单列
+
         let columns = typeSize.isAccessibilitySize
             ? [GridItem(.flexible())]
             : [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
