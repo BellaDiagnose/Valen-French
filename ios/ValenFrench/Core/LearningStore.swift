@@ -157,12 +157,11 @@ struct Screen {
     var today = TodaySummary()
     var ring = RingInfo()
     var rings = RingSet()
-    var card: CardModel?
-
     var cardFront: CardModel?
     var cardBack: CardModel?
     var cardFaceLabel = ""
     var cardPane = false
+    var card: CardModel? { flip ? cardBack : cardFront }
     var grammar: [GrammarSection] = []
     var points: [PointRow] = []
     var groups: [BucketRow] = []
@@ -382,7 +381,6 @@ final class LearningStore: ObservableObject {
         let back = cardModel(cardItem, profile: profile, english: true)
         screen.cardFront = front
         screen.cardBack = back
-        screen.card = flip ? back : front
         screen.cardFaceLabel = flip
             ? (module.kind == .french ? "例句 · 用法" : "英文 · 补充")
             : (module.kind == .french ? "词汇 · 记忆" : "知识点 · 记忆")

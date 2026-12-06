@@ -36,7 +36,7 @@
 
 ```bash
 python3 tools/lint.py                  # 源码零注释 / 空白 / JS / Python 语法
-python3 tools/lint.py --swift          # 追加 Swift 全量语法解析
+python3 tools/lint.py --swift          # 追加 Swift 全量 typecheck
 node --test tests/*.test.cjs           # 小程序内核 / 配置 / 行为
 ./tools/test-core.sh                   # Data.json 同源校验 + 115 项 Swift 断言
 node tools/export-data.cjs --check     # 只校验数据是否同源

@@ -35,14 +35,14 @@
 4. **语法可解析**
    - JS / CJS 必须通过 `node --check`。
    - Python 必须通过内置编译。
-   - Swift 可选加 `--swift` 调用 `xcrun swiftc -frontend -parse` 做全量语法解析。
+   - Swift 可选加 `--swift` 调用 `xcrun swiftc -parse-as-library -typecheck` 对 App 源码做全量类型检查；Tests 由 `test-core.sh` 单独编译。
 
 ## 使用
 
 ```bash
 python3 tools/lint.py          # 静态规则 + JS / Python 语法
 python3 tools/lint.py --fix    # 删除注释、修正空白，再重新检查
-python3 tools/lint.py --swift  # 追加 Swift 语法解析
+python3 tools/lint.py --swift  # 追加 Swift 全量类型检查
 ```
 
 `--fix` 只处理可机械修复的项：注释、CRLF、行末空白、文件末尾换行。命名不清、魔法值、错误兜底、重复分支等问题必须手工修，随后补测试证明行为不变。

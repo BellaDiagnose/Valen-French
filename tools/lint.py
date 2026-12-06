@@ -374,12 +374,17 @@ def swift_resource_dir():
     return resource
 
 
-def swift_parse_issues():
-    files = sorted(path for path in collect_files() if path.suffix.lower() == ".swift")
+def swift_typecheck_issues():
+    files = sorted(
+        path
+        for path in collect_files()
+        if path.suffix.lower() == ".swift"
+        and not relative(path).startswith("ios/Tests/")
+    )
     if not files or not shutil.which("xcrun"):
         return []
     resource_dir = swift_resource_dir()
-    command = ["xcrun", "swiftc", "-frontend", "-parse"]
+    command = ["xcrun", "swiftc", "-parse-as-library", "-typecheck"]
     if resource_dir:
         command.extend(["-resource-dir", str(resource_dir)])
     command.extend(str(path) for path in files)
@@ -395,12 +400,12 @@ def swift_parse_issues():
                     display_path(match.group(1)),
                     int(match.group(2)),
                     int(match.group(3)),
-                    "swift-parse",
+                    "swift-typecheck",
                     match.group(4),
                 )
             )
         else:
-            issues.append(Issue("swift", 0, 0, "swift-parse", line))
+            issues.append(Issue("swift", 0, 0, "swift-typecheck", line))
     return issues
 
 
@@ -430,7 +435,7 @@ def format_issue(issue):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--fix", action="store_true", help="remove comments and normalize whitespace")
-    parser.add_argument("--swift", action="store_true", help="also parse Swift sources with xcrun")
+    parser.add_argument("--swift", action="store_true", help="also typecheck Swift app sources with xcrun")
     args = parser.parse_args()
 
     files = collect_files()
@@ -454,7 +459,7 @@ def main():
         issues.extend(hygiene_issues(path, text))
         issues.extend(syntax_issues(path, text, language))
     if args.swift:
-        issues.extend(swift_parse_issues())
+        issues.extend(swift_typecheck_issues())
 
     for issue in sorted(issues, key=lambda item: (item.path, item.line, item.column, item.rule)):
         print(format_issue(issue))
