@@ -27,7 +27,7 @@ LANGUAGES = {
     ".md": "xml",
 }
 
-EXCLUDED_PARTS = {".git", ".workbuddy", "__pycache__", "node_modules", "plugins", "docs"}
+EXCLUDED_PARTS = {".git", ".workbuddy", "__pycache__", "node_modules", "plugins", "docs", "playwright-report", "test-results"}
 EXCLUDED_PREFIXES = ("ios/ValenFrench.xcodeproj/", "ios/ValenFrench/Resources/Data.json")
 @dataclass(frozen=True)
 class Issue:

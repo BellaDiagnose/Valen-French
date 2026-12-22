@@ -20,10 +20,12 @@
 - 2026-12-06 新增 `LINT.md` 与 `tools/lint.py`，扫描 78 个文件，删除 297 处源码注释（34 个文件含注释）；`lint --swift`、Node 12/12、Swift 115 项断言均通过；CI 已加 lint step。
 - 2026-12-06 08ce3b1 已提交（719 files changed），工作区当时 clean。
 - 2026-12-06 原则速查（subtract-before-you-add / minimize-reader-load / prove-it-works）：`Screen.card` 从 4 个 card 字段中的冗余存储字段改为计算属性 `{ flip ? cardBack : cardFront }`，删掉 `rebuild()` 同步赋值，UI 与 3 个消费者零改动；`tools/lint.py --swift` 从 `-frontend -parse` 升级为 `-parse-as-library -typecheck`（排除 Tests），并用临时类型错误文件证明门禁真的会失败。回归：lint 0 issue、Swift typecheck 0 issue、Node 12/12、Swift 62+53 项、数据同源、26 链接 0 broken。
+- 2026-12-06 iOS UI 测试：Playwright 官方无法控制原生 SwiftUI，选 Astur（Playwright Test API + XCUITest，免 Appium），走 CI 云端模拟器路线（本机无 Xcode）。新增 `e2e/ios/` 6 个用例、`playwright.config.mjs`、`package.json`、`ios-ui-tests.yml`；`.mjs` 保持 ESM 且不污染 CommonJS 的 `.js`（`package.json` 不能写 `type: module`，否则 miniprogram/server 的 require 全挂）。本机 `astur test --list` 收集 6/6；真实交互待首次 CI 跑通确认。
 
 **未完成 / 下一步**
 
 - 原则速查改动已提交：4803bfb（5 files），commit 后重跑 lint/typecheck/Node/Swift/数据/链接全绿；main 领先 origin/main 1 commit，未 push。
+- iOS UI 测试 12 个文件改动未 commit；首次 push/PR 触发 `ios-ui-tests.yml` 后需看 CI 结果，locator 可能按真实 XCUITest 树微调。
 - 装机对照尚未做；若用户要求，走 `ios-v0.9.5` tag → Actions → `./ios/Tools/install_iphone.sh`。
 - `brain/me.md` / `facts.md` 中标「待确认」的条目需要用户校正。
 

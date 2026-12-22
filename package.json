@@ -1,0 +1,13 @@
+{
+  "name": "valen-french-ios-e2e",
+  "private": true,
+  "scripts": {
+    "test:ios": "astur-mobile test --config=playwright.config.mjs",
+    "doctor:ios": "astur-mobile doctor"
+  },
+  "devDependencies": {
+    "@astur-mobile/test": "0.8.0-beta",
+    "@playwright/test": "1.65.2",
+    "astur-mobile": "0.8.0-beta"
+  }
+}

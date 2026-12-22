@@ -62,6 +62,16 @@ open ios/ValenFrench.xcodeproj
 
 家用侧载的固有限制（免费 Apple ID）：签名 **7 天过期**、同时最多 **3 个**侧载应用、iOS 16+ 需在「设置 → 隐私与安全性 → 开发者模式」打开开关。到期重跑一次 `install_iphone.sh` 即可续期，不必重新编译。
 
+### iOS UI 操作测试（GitHub Actions）
+
+Playwright 官方只驱动浏览器，无法控制原生 SwiftUI。这里用 [Astur](https://github.com/Astur-mobile/Astur)：它基于 Playwright Test，通过 XCUITest agent 直接控制模拟器上的 app，`getByLabel` / `getByText` / `expect` 语法相同，无需 Appium server。
+
+- 用例：`e2e/ios/*.test.mjs`（启动、设置导航、模块切换、卡片翻转、评分、空卡组）
+- 配置：`playwright.config.mjs`（iOS 模拟器 `.app`、免签名、failure 截图与录屏）
+- 触发：iOS 相关文件 push/PR 跑 `ios-ui-tests.yml`，或手动 Run workflow；macOS runner 自带 Xcode，构建 Debug-iphonesimulator `.app` 后运行
+- 本机只有 Command Line Tools，只能 `npx astur-mobile test --config=playwright.config.mjs --list` 校验配置与用例收集，真实交互必须等 CI 首次运行确认
+- 用例依赖 SwiftUI 视图已有的 `accessibilityLabel`；改标签文字需同步更新 `e2e/ios/`
+
 ## 功能
 
 | 模块 | 说明 |
@@ -173,6 +183,9 @@ Valen-French/
 │   ├── Tools/make_appicon.py        生成 AppIcon 1024 与主屏预览图
 │   └── Tools/install_iphone.sh      取最新 ipa → xtool 签名 → 装到 iPhone（7 天续期也用它）
 ├── .github/workflows/ios-ipa.yml    云端 macOS 构建 unsigned ipa
+├── .github/workflows/ios-ui-tests.yml  云端 Astur + 模拟器跑原生 UI 用例
+├── e2e/ios/                         Astur 用例（启动 / 导航 / 翻卡 / 评分）
+├── playwright.config.mjs            Astur 的 iOS 模拟器配置
 ├── tools/                           export-data / gen-xcodeproj / test-core / lint
 ├── LINT.md                          源码规范；tools/lint.py 的可执行规则
 ├── project.config.json              仓库根工程配置（miniprogramRoot）

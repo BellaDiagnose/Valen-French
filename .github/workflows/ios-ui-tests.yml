@@ -1,0 +1,101 @@
+name: iOS UI tests (Astur)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'ios/ValenFrench/**'
+      - 'ios/ValenFrench.xcodeproj/**'
+      - 'ios/AGENTS.md'
+      - 'e2e/ios/**'
+      - 'playwright.config.mjs'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/ios-ui-tests.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'ios/ValenFrench/**'
+      - 'ios/ValenFrench.xcodeproj/**'
+      - 'e2e/ios/**'
+      - 'playwright.config.mjs'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/ios-ui-tests.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  ui-tests:
+    name: iOS simulator E2E
+    runs-on: macos-15
+    timeout-minutes: 45
+    concurrency:
+      group: ios-ui-${{ github.ref }}
+      cancel-in-progress: true
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show toolchain
+        run: |
+          xcodebuild -version
+          xcrun simctl list devices available | grep -i "iPhone 16 Pro" | head -3
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build simulator app
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project ValenFrench.xcodeproj \
+            -target ValenFrench \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            SYMROOT="$PWD/build" \
+            OBJROOT="$PWD/build/obj" \
+            build 2>&1 | tee ../xcodebuild-simulator.log
+
+      - name: Verify app bundle
+        run: |
+          APP="ios/build/Debug-iphonesimulator/ValenFrench.app"
+          if [ ! -d "$APP" ]; then
+            echo "::error::missing $APP"
+            exit 1
+          fi
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist"
+
+      - name: Astur doctor
+        run: npx astur-mobile doctor
+
+      - name: Run iOS UI tests
+        env:
+          ASTUR_APP_PATH: ./ios/build/Debug-iphonesimulator/ValenFrench.app
+          ASTUR_SIMULATOR: iPhone 16 Pro
+        run: npm run test:ios
+
+      - name: Upload report and artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-ui-report
+          path: |
+            playwright-report/ios/
+            test-results/ios/
+            xcodebuild-simulator.log
+          if-no-files-found: warn
+          retention-days: 14

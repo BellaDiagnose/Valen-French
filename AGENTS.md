@@ -41,9 +41,10 @@ node --test tests/*.test.cjs           # 小程序内核 / 配置 / 行为
 ./tools/test-core.sh                   # Data.json 同源校验 + 115 项 Swift 断言
 node tools/export-data.cjs --check     # 只校验数据是否同源
 python3 tools/gen-xcodeproj.py         # 增删 Swift 文件后重新生成 pbxproj
+npx astur-mobile test --config=playwright.config.mjs --list  # 列出 iOS UI 用例（无需 Xcode）
 ```
 
-Swift 全量 typecheck 的精确命令见 `ios/AGENTS.md`。CI：push/PR 跑 `learning-checks.yml`，`ios-v*` tag 触发 `ios-ipa.yml` 产出 unsigned ipa。
+Swift 全量 typecheck 的精确命令见 `ios/AGENTS.md`。CI：push/PR 跑 `learning-checks.yml`，iOS 相关改动跑 `ios-ui-tests.yml`（macOS runner + Astur + 模拟器），`ios-v*` tag 触发 `ios-ipa.yml` 产出 unsigned ipa。Playwright 只驱动浏览器，原生 SwiftUI 控制由 Astur（Playwright Test API + XCUITest）完成；本机无 Xcode，UI 用例只能在 CI 跑。
 
 ## 自治边界
 
